@@ -2246,7 +2246,7 @@ function renderObs(){
   row.append(cb,label,select,up,down,font,px);box.append(row)
  }
 }
-$('obsUrl').value=new URL('obs.html?code='+obsCode,location.href).href;$('copyObs').onclick=async()=>{try{await navigator.clipboard.writeText($('obsUrl').value);status('OBS link copied')}catch(e){$('obsUrl').select();status('Select and copy the OBS link')}};
+$('obsUrl').value=new URL('obs.html?code='+obsCode+'&v=3',location.href).href;$('copyObs').onclick=async()=>{try{await navigator.clipboard.writeText($('obsUrl').value);status('OBS link copied')}catch(e){$('obsUrl').select();status('Select and copy the OBS link')}};
 $('obsKeepTogether').checked=obsConfig.keepTogether!==false;
 $('obsKeepTogether').onchange=e=>{obsConfig.keepTogether=e.target.checked;sendObsOptions()};
 $('connectObs').onclick=()=>connectProjection(obsCode,obsCode);renderObs();
