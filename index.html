@@ -1509,6 +1509,53 @@ function renderSearchResults(data,offline=false){
 function explicitShabadId(x){
  return x?.shabadId||x?.shabadID||x?.shabad_id||x?.verse?.shabadId||x?.verse?.shabadID||x?.shabad?.shabadId||x?.shabad?.id||null
 }
+const searchVerseId=x=>x?.verseId??x?.verseID??x?.verse?.verseId??x?.verse?.id;
+const searchVerseText=x=>verse(x).normalize('NFC').replace(/[\s\u200B-\u200D\uFEFF।॥|]/g,'');
+function matchAngVerse(page,selected){
+ const id=searchVerseId(selected);
+ if(id!=null){
+  const exact=page.find(row=>String(searchVerseId(row))===String(id));
+  if(explicitShabadId(exact))return exact;
+ }
+ const text=searchVerseText(selected);
+ if(!text)return null;
+ const matches=page.filter(row=>searchVerseText(row)===text);
+ const group=explicitShabadId(matches[0]);
+ return group&&matches.every(row=>String(explicitShabadId(row))===String(group))?matches[0]:null;
+}
+async function resolveAngSearchMatch(item){
+ if(explicitShabadId(item.row))return item.row;
+ const data=await loadJson('https://api.banidb.com/v2/angs/'+item.ang+'/G');
+ return matchAngVerse(data.page||[],item.row);
+}
+async function savedAngShabad(ang,selected){
+ const selectedId=searchVerseId(selected),shabadId=String(explicitShabadId(selected));
+ const firstPage=(await offlineGet('angs',ang))?.page||[];
+ const start=firstPage.findIndex(row=>selectedId!=null&&String(searchVerseId(row))===String(selectedId));
+ const index=start>=0?start:firstPage.indexOf(matchAngVerse(firstPage,selected));
+ if(index<0||String(explicitShabadId(firstPage[index]))!==shabadId)return null;
+ const [before,after]=await Promise.all([-1,1].map(async direction=>{
+  const result=[];
+  let page=firstPage,number=ang,position=index+direction;
+  for(;;){
+   while(position>=0&&position<page.length){
+    const row=page[position],id=explicitShabadId(row);
+    if(!id)return null;
+    if(String(id)!==shabadId)return result;
+    result.push({...row,pageNo:number});
+    position+=direction;
+   }
+   number+=direction;
+   if(number<1||number>1430)return result;
+   page=(await offlineGet('angs',number))?.page;
+   if(!page?.length)return null;
+   position=direction<0?page.length-1:0;
+  }
+ }));
+ if(!before||!after)return null;
+ const shabad=[...before.reverse(),{...firstPage[index],pageNo:ang},...after];
+ return {verses:shabad,shabadInfo:{source:{sourceId:'G',pageNo:shabad[0].pageNo}}};
+}
 async function openOfflineSearchResult(item){
  if(item.kind==='corpus'){
   const pack=await offlineGet('corpora',item.key);
@@ -1525,32 +1572,17 @@ async function openOfflineSearchResult(item){
   return
  }
  if(item.kind==='ang'){
-  const ang=await offlineGet('angs',item.ang);
-  if(!ang?.page)return status('Ang not downloaded');
-  const id=explicitShabadId(item.row);
-  if(id){
-   // A cached full Shabad has the most faithful verse boundaries.
-   const cached=await offlineGet('requests','https://api.banidb.com/v2/shabads/'+encodeURIComponent(id)).catch(()=>null);
-   if(cached?.data){await openShabad({shabadId:id,verse:verse(item.row)});return}
-   // Otherwise group Ang verses by source-provided Shabad ID, including adjacent Angs.
-   const angs=await offlineAllAngs(),group=[];
-   for(const page of angs)for(const line of page.page){
-    if(String(explicitShabadId(line)||'')===String(id))group.push({...line,pageNo:page.number})
-   }
-   if(group.length){
-    setReading(group,'ਸ਼ਬਦ · Offline',null);
-    shabadSourceInfo={name:'Sri Guru Granth Sahib Ji',ang:String(item.ang)};
-    shabadAng=item.ang;
-    const match=group.findIndex(x=>verse(x)===verse(item.row));
-    show(match>=0?match:0,false);
-    status('Offline Shabad · '+group.length+' saved lines'+(offlineCount<1430?' (download the full library for complete cross-Ang coverage)':''));
-    return
-   }
+  const nonce=++searchNonce;
+  status('ਪੂਰਾ ਸ਼ਬਦ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ… · Loading full Shabad…');
+  try{
+   const row=await resolveAngSearchMatch(item);
+   if(nonce!==searchNonce)return;
+   const id=explicitShabadId(row);
+   if(!id)throw Error('This line could not be matched to a complete Shabad');
+   await openShabad({...row,shabadId:id},false,null,()=>savedAngShabad(item.ang,row));
+  }catch(e){
+   if(nonce===searchNonce)status(navigator.onLine===false?fullShabadOfflineMessage:'Could not open full Shabad: '+e.message);
   }
-  // No reliable Shabad identifier: present the containing Ang, not an invented Shabad.
-  setReading(ang.page,'ਅੰਗ / Ang '+item.ang,item.ang);
-  show(item.index,false);
-  status('Offline Ang '+item.ang+' · selected matching line');
   return
  }
  if(item.kind==='anand'||item.kind==='sukhmani'){
@@ -1645,6 +1677,7 @@ $('search').onclick=async()=>{
  status('Searching Gurbani…');$('results').hidden=false;$('results').replaceChildren();
  const type=$('searchType').value;
  if(isSearcher&&type==='ang')return loadAng(q.replace(/[੦-੯]/g,d=>String('੦੧੨੩੪੫੬੭੮੯'.indexOf(d))));
+ ++searchNonce;
  // Prefer instant local search after the initial database install, even with internet.
  if(offlineCount>0){
   try{
@@ -2071,19 +2104,29 @@ $('nitnem').onclick=async()=>{
 };
 
 $('anandSix').onclick=()=>loadCanonicalBani('anand');$('sukhmani').onclick=()=>loadCanonicalBani('sukhmani');$('sehaj').onclick=()=>loadAng(stored('gb-sehaj-ang',1));$('angSearch').onclick=()=>loadAng($('angInput').value);$('prevAng').onclick=()=>loadAng((readingAng||Number($('angInput').value)||1)-1);$('nextAng').onclick=()=>loadAng((readingAng||Number($('angInput').value)||1)+1);
-async function openShabad(x,fromHistory=false,savedEntry=null){
+const fullShabadOfflineMessage='ਪੂਰਾ ਸ਼ਬਦ ਖੋਲ੍ਹਣ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ। · Connect to the internet to load the full Shabad.';
+async function openShabad(x,fromHistory=false,savedEntry=null,loadSavedShabad=null){
  const n=sid(x);if(!n)return status('No shabad ID available');
  const nonce=++searchNonce;
  try{
-  const d=await loadJson('https://api.banidb.com/v2/shabads/'+encodeURIComponent(n));
+  let d;
+  try{
+   d=await loadJson('https://api.banidb.com/v2/shabads/'+encodeURIComponent(n));
+   if(!Array.isArray(verses(d))||!verses(d).length)throw Error('No verses returned');
+  }catch(error){
+   if(nonce!==searchNonce)return;
+   d=await loadSavedShabad?.();
+   if(!d)throw error;
+  }
   if(nonce!==searchNonce)return;
-  const fetched=verses(d);if(isSearcher&&(!Array.isArray(fetched)||!fetched.length))throw Error('No verses returned');lineVisits.clear();lines=Array.isArray(fetched)?fetched:[];active=-1;readingAng=null;readingTitle='';asaStarts=[];sukhmaniSalokStarts=[];renderReadingNavigator();shabadAng=d?.shabadInfo?.source?.pageNo??null;
+  lineVisits.clear();lines=verses(d);active=-1;readingAng=null;readingTitle='';asaStarts=[];sukhmaniSalokStarts=[];renderReadingNavigator();shabadAng=d?.shabadInfo?.source?.pageNo??null;
   const rawSource=d?.shabadInfo?.source||{};
   const sourceId=String(rawSource.sourceId??rawSource.id??rawSource.source??'');
   const rawName=rawSource.name?.english??rawSource.name??rawSource.englishName??rawSource.title??'';
   shabadSourceInfo={name:typeof rawName==='string'&&rawName.trim()?rawName:sourceId==='G'?'Sri Guru Granth Sahib Ji':sourceId?'Source '+sourceId:'Source not specified',ang:Number(shabadAng)>0?String(shabadAng):''};
-  const matchId=x?.verseId||x?.verseID||x?.verse?.verseId||x?.verse?.id;
-  const match=lines.findIndex(v=>(matchId&&String(v.verseId||v.verseID||v.id)===String(matchId))||(verse(x)&&verse(v)===verse(x)));
+  const matchId=searchVerseId(x);
+  let match=matchId==null?-1:lines.findIndex(row=>String(searchVerseId(row)??row.id)===String(matchId));
+  if(match<0&&verse(x))match=lines.findIndex(row=>verse(row)===verse(x));
   const existing=history.find(h=>String(h.id)===String(n))||savedEntry;
   const main=existing?.mainIndex??(match>=0?match:0);
   currentShabad={id:n,title:verse(x)||existing?.title||verse(lines[0])||'Shabad',mainIndex:main,lastIndex:existing?.lastIndex??main,matchId:matchId||existing?.matchId||null};
@@ -2095,7 +2138,7 @@ async function openShabad(x,fromHistory=false,savedEntry=null){
   const index=fromHistory?currentShabad.lastIndex:(match>=0?match:currentShabad.mainIndex);
   if(lines.length)show(Math.max(0,Math.min(lines.length-1,index)),false);
   $('shabadCard').scrollIntoView({behavior:'smooth',block:'start'});
- }catch(e){status('Could not load shabad: '+e.message)}
+ }catch(e){if(nonce===searchNonce)status(navigator.onLine===false?fullShabadOfflineMessage:'Could not load shabad: '+e.message)}
 }
 function setMain(i){if(!currentShabad||!lines[i])return;currentShabad.mainIndex=i;saveHistory();renderHistory();renderLines();status('Main Line set to '+(i+1))}
 const lineVisits=new Map();
