@@ -1118,12 +1118,11 @@ $('closeReading').onclick=()=>{
  publish({content:null});status('Shabad / Path closed')
 };
 
-/* Offline-first BaniDB cache. Caches only source data returned by BaniDB;
-   user must explicitly download 1430 Angs online to enable complete SGGS Ang search. */
+/* Keep the downloaded corpus and full Shabad boundaries available in IndexedDB. */
 const OFFLINE_DB_NAME='gamesplanet-gurbani-offline-v1';
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
 const OFFLINE_DB_VERSION=3;
-let offlineDbPromise=null,offlineStopRequested=false,offlineDownloading=false,offlineCount=0;
+let offlineDbPromise=null,offlineStopRequested=false,offlineDownloading=false,offlineCount=0,offlineIndexedCount=0;
 function offlineDb(){
  if(offlineDbPromise)return offlineDbPromise;
  offlineDbPromise=new Promise((resolve,reject)=>{
@@ -1183,36 +1182,24 @@ async function offlineAllAngs(){
  }).catch(e=>{cachedOfflineAngs=null;throw e});
  return cachedOfflineAngs
 }
-const OPEN_GRANTH_CORPUS='https://raw.githubusercontent.com/opengranth/open-granth/main/corpus/';
-function parseOpenGranthAng(markdown,n){
- // Original Gurmukhi text remains unmodified; extraction follows Open Granth's LINE markers.
- if(typeof markdown!=='string'||!markdown.includes('<!-- LINE:'))throw Error('Invalid Open Granth Ang file '+n);
- const front=markdown.match(/^---\s*\n([\s\S]*?)\n---/);
- const author=front?.[1]?.match(/^author:\s*(.+)$/m)?.[1]?.trim()||'';
- const sections=markdown.split(/<!--\s*LINE:\s*(\d+)\s*-->/g),page=[];
- for(let i=1;i+1<sections.length;i+=2){
-  const body=sections[i+1],g=body.match(/^\*\*(.+?)\*\*\s*$/m);
-  if(!g)continue;
-  const gurmukhi=g[1],tail=body.slice(g.index+g[0].length),romanMatch=tail.match(/^\*(?!\*)(.*?)\*(?!\*)\s*$/m);
-  let english='';
-  if(romanMatch){
-   const afterRoman=tail.slice(romanMatch.index+romanMatch[0].length);
-   english=afterRoman.split(/\n\s*---\s*(?:\n|$)/)[0].trim();
-  }
-  const verseObject={verse:{unicode:gurmukhi},pageNo:n,source:{sourceId:'G',name:'Sri Guru Granth Sahib Ji'}};
-  if(romanMatch)verseObject.transliteration={english:romanMatch[1]};
-  if(english)verseObject.translation={en:{unicode:english}};
-  if(author)verseObject.writer={name:author};
-  page.push(verseObject);
- }
- if(page.length<5||!page.some(v=>verse(v)))throw Error('Incomplete Open Granth Ang '+n);
- return {page,source:'Open Granth (Shabad OS transcription)',number:n}
+function indexedAng(number,data){
+ const page=data?.page;
+ if(!Array.isArray(page)||!page.length||Number(data.count)!==page.length||page.some(row=>
+  Number(row.pageNo)!==number||!Number.isInteger(Number(row.verseId))||!row.verseId||!('shabadId' in row)||!verse(row)
+ ))throw Error('Incomplete BaniDB Ang '+number);
+ return {number,page,shabadIndexed:true,updatedAt:Date.now()};
 }
-async function offlineStoreAng(n,data){
- const angLines=Array.isArray(data?.page)?data.page:verses(data);
- if(!Array.isArray(angLines)||!angLines.some(x=>verse(x)))throw Error('Ang '+n+' returned empty/invalid lines');
- await offlineStore('angs','readwrite',store=>store.put({number:n,page:angLines,updatedAt:Date.now()}));
+async function saveIndexedAngs(entries){
+ await offlineStore('angs','readwrite',store=>entries.forEach(entry=>store.put(entry)));
  cachedOfflineAngs=null;
+}
+async function fetchBaniDbJson(url,timeout=8000){
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),timeout);
+ try{
+  const response=await fetch(url,{cache:'no-store',signal:abort.signal});
+  if(!response.ok)throw Error('BaniDB HTTP '+response.status);
+  return await response.json();
+ }finally{clearTimeout(timer)}
 }
 async function offlineLoadJson(url){
  if(navigator.onLine===false){
@@ -1223,14 +1210,15 @@ async function offlineLoadJson(url){
   throw Error('Offline data not downloaded for this shabad / Ang')
  }
  try{
-  const response=await fetch(url,{cache:'no-store'});
-  if(!response.ok)throw Error('BaniDB response '+response.status);
-  const data=await response.json();
+  const data=await fetchBaniDbJson(url);
   if(url.startsWith('https://api.banidb.com/v2/')){
    try{
     await offlineStore('requests','readwrite',store=>store.put({url,data,updatedAt:Date.now()}));
     const match=url.match(/\/v2\/angs\/(\d+)\/G(?:\?|$)/);
-    if(match)await offlineStoreAng(Number(match[1]),data)
+    if(match){
+     const number=Number(match[1]),saved=await offlineGet('angs',number);
+     if(!saved)await saveIndexedAngs([indexedAng(number,data)]);
+    }
    }catch(e){console.warn('Could not persist Gurbani response',e)}
   }
   return data
@@ -1291,10 +1279,10 @@ async function offlineSourceRecords(){
 }
 let offlineIndexPromise=null;
 async function prepareAngFirstLetterIndex(){
- if(offlineCount!==1430)return null;
+ if(offlineIndexedCount!==1430)return null;
  if(offlineIndexPromise)return offlineIndexPromise;
  offlineIndexPromise=(async()=>{
-  const saved=await offlineGet('fastIndex','SGGS-trigrams-v1').catch(()=>null);
+  const saved=await offlineGet('fastIndex','SGGS-trigrams-v2').catch(()=>null);
   if(saved?.pages===1430&&saved?.gurmukhi&&saved?.roman)return saved;
   const angs=await offlineAllAngs(),gurmukhi=Object.create(null),roman=Object.create(null);
   function addTerms(target,txt,ang,i){
@@ -1310,7 +1298,7 @@ async function prepareAngFirstLetterIndex(){
    addTerms(gurmukhi,x.first,page.number,i);
    addTerms(roman,x.romanFirst,page.number,i)
   }
-  const entry={key:'SGGS-trigrams-v1',pages:1430,gurmukhi,roman};
+  const entry={key:'SGGS-trigrams-v2',pages:1430,gurmukhi,roman};
   try{await offlineStore('fastIndex','readwrite',store=>store.put(entry))}catch(e){console.warn('Fast-index persistence unavailable',e)}
   return entry
  })().catch(e=>{offlineIndexPromise=null;throw e});
@@ -1318,7 +1306,7 @@ async function prepareAngFirstLetterIndex(){
 }
 async function fastAngSearch(query,type,limit){
  const needle=normalizeOfflineText(query);
- if(needle.length<3||!['0','7'].includes(type)||offlineCount!==1430)return null;
+ if(needle.length<3||!['0','7'].includes(type)||offlineIndexedCount!==1430)return null;
  const idx=await prepareAngFirstLetterIndex();
  if(!idx)return null;
  const hits=(type==='0'?idx.gurmukhi:idx.roman)[needle.slice(0,3)]||[];
@@ -1405,8 +1393,7 @@ async function readGithubPackManifest(){
  if(document.format!=='gamesplanet-gurbani-packs-v1')throw Error('Source manifest format is unsupported');
  return document
 }
-async function installGithubOfflineSource(){
- const src=corpusSource();
+async function installGithubOfflineSource(src=corpusSource()){
  if(src==='all')return status('Choose a specific source first (Dasam / Bhai Gurdas / Bhai Nand Lal)');
  if(src==='G')return downloadOfflineLibrary();
  if(navigator.onLine===false)return status('Connect to internet once to save selected source');
@@ -1439,7 +1426,7 @@ async function installGithubOfflineSource(){
  }catch(err){status('Offline source unavailable: '+err.message)}
  finally{offlineDownloading=false;offlineStopRequested=false;$('offlineSourceDownload').disabled=false}
 }
-$('offlineSourceDownload').onclick=installGithubOfflineSource;
+$('offlineSourceDownload').onclick=()=>installGithubOfflineSource();
 function verifyImportRow(row){
  if(typeof row==='string')return row.trim()?{verse:{unicode:row.trim()}}:null;
  if(!row||typeof row!=='object')return null;
@@ -1525,29 +1512,38 @@ function matchAngVerse(page,selected){
 }
 async function resolveAngSearchMatch(item){
  if(explicitShabadId(item.row))return item.row;
+ const saved=await offlineGet('angs',item.ang);
+ const local=matchAngVerse(saved?.page||[],item.row);
+ if(local)return local;
  const data=await loadJson('https://api.banidb.com/v2/angs/'+item.ang+'/G');
  return matchAngVerse(data.page||[],item.row);
 }
 async function savedAngShabad(ang,selected){
  const selectedId=searchVerseId(selected),shabadId=String(explicitShabadId(selected));
- const firstPage=(await offlineGet('angs',ang))?.page||[];
+ const first=(await offlineGet('angs',ang));
+ const firstPage=first?.page||[];
  const start=firstPage.findIndex(row=>selectedId!=null&&String(searchVerseId(row))===String(selectedId));
  const index=start>=0?start:firstPage.indexOf(matchAngVerse(firstPage,selected));
  if(index<0||String(explicitShabadId(firstPage[index]))!==shabadId)return null;
  const [before,after]=await Promise.all([-1,1].map(async direction=>{
   const result=[];
-  let page=firstPage,number=ang,position=index+direction;
+  let saved=first,page=firstPage,number=ang,position=index+direction;
   for(;;){
    while(position>=0&&position<page.length){
     const row=page[position],id=explicitShabadId(row);
-    if(!id)return null;
+    if(!id){
+     if(!saved?.shabadIndexed)return null;
+     position+=direction;
+     continue;
+    }
     if(String(id)!==shabadId)return result;
     result.push({...row,pageNo:number});
     position+=direction;
    }
    number+=direction;
    if(number<1||number>1430)return result;
-   page=(await offlineGet('angs',number))?.page;
+   saved=await offlineGet('angs',number);
+   page=saved?.page;
    if(!page?.length)return null;
    position=direction<0?page.length-1:0;
   }
@@ -1591,83 +1587,67 @@ async function openOfflineSearchResult(item){
  }
 }
 function showOfflineProgress(message){
- $('offlineProgress').value=offlineCount;
- $('offlineBadge').textContent=offlineCount+'/1430 Angs';
+ $('offlineProgress').value=offlineIndexedCount;
+ $('offlineBadge').textContent=offlineIndexedCount+'/1430 Shabad-ready Angs';
  if(message)$('offlineMessage').textContent=message;
  if(!$('databaseInstall').hidden&&message)$('installDetails').textContent=message
 }
 async function refreshOfflineProgress(){
- try{offlineCount=await offlineCountAngs();showOfflineProgress(offlineCount===1430?'Full Sri Guru Granth Sahib Ji offline Ang library ready.':'Downloaded Angs are searchable offline. The remainder requires internet.')}
- catch(e){$('offlineMessage').textContent='Offline storage unavailable: '+e.message}
+ try{
+  const records=await offlineAllAngs();
+  offlineCount=records.length;
+  offlineIndexedCount=records.filter(entry=>entry.shabadIndexed).length;
+  showOfflineProgress(offlineIndexedCount===1430?'Full Shabad search is ready offline.':
+   offlineCount+' Angs saved · '+offlineIndexedCount+'/1430 updated for full offline Shabads.');
+ }catch(e){$('offlineMessage').textContent='Offline storage unavailable: '+e.message}
 }
 const sleepOffline=ms=>new Promise(r=>setTimeout(r,ms));
+async function fetchIndexedAngs(start,end){
+ const range=start===end?String(start):start+'-'+end;
+ const data=await fetchBaniDbJson('https://api.banidb.com/v2/angs/'+range+'/G',25000);
+ if(start===end)return [indexedAng(start,data)];
+ if(!Array.isArray(data.pageNos)||!Array.isArray(data.pages)||data.pageNos.length!==end-start+1||data.pages.length!==data.pageNos.length)
+  throw Error('Incomplete BaniDB range '+range);
+ return data.pages.map((page,i)=>{
+  if(Number(data.pageNos[i])!==start+i)throw Error('Unexpected Ang order in range '+range);
+  return indexedAng(start+i,page);
+ });
+}
 async function downloadOfflineLibrary(){
  if(offlineDownloading)return;
- if(navigator.onLine===false)return status('Connect to internet once to install Gurbani Database');
+ if(navigator.onLine===false)return status('Connect to internet once to prepare the full offline Gurbani database');
  offlineDownloading=true;offlineStopRequested=false;$('offlineDownload').disabled=true;
  try{
-  offlineCount=await offlineCountAngs();
-  let manifest=null;
-  try{manifest=await readGithubPackManifest()}catch(e){console.info('Using direct Open Granth fallback; GitHub SGGS bundles not published yet',e)}
-  const published=manifest?.sources?.G?.parts;
-  if(Array.isArray(published)&&published.length){
-   // Fast first run: 20 verified Angs per GitHub bundle, resume skips already saved pages.
-   for(const part of published){
-    if(offlineStopRequested)break;
-    if(!/^G\/chunk-\d{4}\.json(?:\.gz)?$/.test(part.path))throw Error('Invalid SGGS pack path');
-    let complete=true;
-    for(let n=part.start;n<=part.end;n++){
-     if(!(await offlineGet('angs',n))){complete=false;break}
-    }
-    if(complete)continue;
-    const pack=await readCompressedGurbaniPack(part.path,part);
-    if(pack.format!=='gamesplanet-gurbani-angs-v1'||pack.source!=='G'||!Array.isArray(pack.pages)||pack.pages.length!==part.count)throw Error('Invalid SGGS pack: '+part.path);
-    for(const ang of pack.pages){
-     if(!Number.isInteger(ang.number)||ang.number<part.start||ang.number>part.end||!Array.isArray(ang.page)||ang.page.length<5)throw Error('Unverified Ang in '+part.path);
-     if(!(await offlineGet('angs',ang.number))){await offlineStoreAng(ang.number,ang);offlineCount++}
-    }
-    showOfflineProgress('Installing GitHub Gurbani pack '+part.path+' · '+offlineCount+'/1430 Angs');
-   }
-  }else{
-   // Reliable source fallback when the prebuilt Github pack has not been published.
-   // Bounded parallel downloads, resumable IndexedDB storage, no paid server.
-   $('offlineMessage').textContent='GitHub pack pending; downloading verified Open Granth Angs directly.';
-   const missing=[];
-   for(let n=1;n<=1430;n++)if(!(await offlineGet('angs',n)))missing.push(n);
-   let cursor=0,failure=null;
-   async function worker(){
-    while(!offlineStopRequested){
-     const i=cursor++;
-     if(i>=missing.length)return;
-     const n=missing[i];
-     let saved=false;
-     for(let retry=0;retry<3&&!saved&&!offlineStopRequested;retry++){
-      try{
-       const file='ang-'+String(n).padStart(4,'0')+'.md';
-       const response=await fetch(OPEN_GRANTH_CORPUS+file,{cache:'no-store'});
-       if(!response.ok)throw Error('HTTP '+response.status);
-       const obj=parseOpenGranthAng(await response.text(),n);
-       await offlineStoreAng(n,obj);saved=true;offlineCount++;
-       if(offlineCount%5===0||offlineCount===1430)showOfflineProgress('Installing Gurbani · '+offlineCount+' / 1430 Angs')
-      }catch(e){
-       if(retry>=2){failure=Error('Ang '+n+': '+e.message);offlineStopRequested=true;break}
-       await sleepOffline(500*(retry+1))
-      }
-     }
-     await sleepOffline(140)
+  const existing=await offlineAllAngs();
+  const indexed=new Set(existing.filter(entry=>entry.shabadIndexed).map(entry=>entry.number));
+  const downloaded=new Set(existing.map(entry=>entry.number));
+  offlineIndexedCount=indexed.size;offlineCount=downloaded.size;
+  for(let start=1;start<=1430&&!offlineStopRequested;start+=10){
+   const end=Math.min(start+9,1430);
+   const missing=Array.from({length:end-start+1},(_,i)=>start+i).filter(n=>!indexed.has(n));
+   if(!missing.length)continue;
+   showOfflineProgress('Preparing full offline Shabads · '+offlineIndexedCount+'/1430 Angs');
+   let batch;
+   for(let attempt=1;!offlineStopRequested;attempt++){
+    try{batch=await fetchIndexedAngs(missing[0],missing.at(-1));break}
+    catch(error){
+     if(attempt===3||navigator.onLine===false)throw error;
+     await sleepOffline(1500*attempt);
     }
    }
-   await Promise.all(Array.from({length:4},worker));
-   if(failure)throw failure
+   if(offlineStopRequested)break;
+   const newEntries=batch.filter(entry=>!indexed.has(entry.number));
+   await saveIndexedAngs(newEntries);
+   for(const entry of newEntries){indexed.add(entry.number);downloaded.add(entry.number)}
+   offlineIndexedCount=indexed.size;offlineCount=downloaded.size;
   }
-  offlineCount=await offlineCountAngs();
-  showOfflineProgress(offlineCount===1430?'Sri Guru Granth Sahib Ji complete — 1430 Angs saved on this device.':'Downloaded '+offlineCount+'/1430 Angs. Resume to finish.');
-  if(offlineCount!==1430)throw Error('Database incomplete: '+offlineCount+'/1430 Angs. Resume required.');
-  status('Sri Guru Granth Sahib Ji offline database installed')
- }catch(e){status('Gurbani Database download incomplete: '+e.message);$('offlineMessage').textContent=e.message}
+  const ready=offlineIndexedCount===1430;
+  const message=ready?'Full Shabad search is ready offline · 1430/1430 Angs':
+   'Offline download paused · '+offlineIndexedCount+'/1430 Angs ready for full Shabad search';
+  showOfflineProgress(message);status(message);
+ }catch(e){showOfflineProgress('Offline download paused at '+offlineIndexedCount+'/1430 Angs · '+e.message)}
  finally{offlineDownloading=false;$('offlineDownload').disabled=false;offlineStopRequested=false}
 }
-$('offlineDownload').onclick=downloadOfflineLibrary;
 $('offlineStop').onclick=()=>{offlineStopRequested=true;$('offlineMessage').textContent='Pausing after the current Ang…'};
 $('offlineRefresh').onclick=refreshOfflineProgress;
 $('search').onclick=async()=>{
@@ -1678,26 +1658,25 @@ $('search').onclick=async()=>{
  const type=$('searchType').value;
  if(isSearcher&&type==='ang')return loadAng(q.replace(/[੦-੯]/g,d=>String('੦੧੨੩੪੫੬੭੮੯'.indexOf(d))));
  ++searchNonce;
- // Prefer instant local search after the initial database install, even with internet.
- if(offlineCount>0){
-  try{
-   const fast=await offlineSearch(q,type);
-   if(fast.length){renderSearchResults(fast,true);status(fast.length+' matches from device database · '+offlineCount+'/1430 Angs; more results may be available online');return}
-  }catch(error){console.warn('Local search fallback unavailable',error)}
- }
- // When completely offline, search the device database without contacting the internet.
- if(navigator.onLine===false){
-  try{const matches=await offlineSearch(q,type);renderSearchResults(matches,true);status(matches.length+' offline matches · '+offlineCount+' Angs saved')}
-  catch(e){status('Offline search failed: '+e.message)}
-  return
+ const nonce=searchNonce,source=corpusSource();
+ let local=[];
+ try{local=await offlineSearch(q,type)}
+ catch(e){console.warn('Local search unavailable',e)}
+ if(nonce!==searchNonce)return;
+ if(local.length||navigator.onLine===false||(source==='G'&&offlineIndexedCount===1430)){
+  renderSearchResults(local,true);
+  status(local.length+' matches from the device database');
+  return;
  }
  try{
-  const d=await loadJson('https://api.banidb.com/v2/search/'+encodeURIComponent(q)+'?searchtype='+type+'&source='+encodeURIComponent(corpusSource())+'&results=40');
-  const data=verses(d);renderSearchResults(data);
-  status(data.length+' online matching results')
+  const data=verses(await loadJson('https://api.banidb.com/v2/search/'+encodeURIComponent(q)+'?searchtype='+type+'&source='+encodeURIComponent(source)+'&results=40'));
+  if(nonce!==searchNonce)return;
+  renderSearchResults(data);
+  status(data.length+' online matching results');
  }catch(e){
-  try{const matches=await offlineSearch(q,type);renderSearchResults(matches,true);status(matches.length+' matches from saved offline Angs')}
-  catch(err){status('Online and offline searches unavailable: '+err.message)}
+  if(nonce!==searchNonce)return;
+  renderSearchResults(local,true);
+  status('No matching lines in the saved database');
  }
 };
 refreshOfflineProgress();refreshSourcesAvailability();
@@ -1727,15 +1706,13 @@ async function autoInstallDatabase(force=false){
  if(!force&&localStorage.getItem('gb-offline-autodownload-paused')==='yes')return;
  if(automaticInstallRunning||offlineDownloading||navigator.onLine===false)return;
  automaticInstallRunning=true;
- const selection=$('corpusSource'),originalSelection=selection.value;
  try{
-  offlineCount=await offlineCountAngs();
-  showOfflineProgress();
-  if(offlineCount<1430){
-   dbManagerStatus('Downloading & installing Gurbani database automatically · '+offlineCount+'/1430 Angs');
+  await refreshOfflineProgress();
+  if(offlineIndexedCount<1430){
    await downloadOfflineLibrary();
   }
-  if(offlineCount===1430){try{await prepareAngFirstLetterIndex()}catch(e){console.warn('Index will build on next search',e)}}
+  if(offlineIndexedCount<1430)return;
+  try{await prepareAngFirstLetterIndex()}catch(e){console.warn('Index will build on next search',e)}
   if(navigator.onLine===false)return;
   let manifest;
   try{manifest=await readGithubPackManifest()}catch(e){
@@ -1745,9 +1722,8 @@ async function autoInstallDatabase(force=false){
   for(const key of ['D','B','N','A']){
    if(!manifest.sources?.[key]?.parts?.length||navigator.onLine===false)continue;
    if(await sourcePackInstalled(key,manifest))continue;
-   selection.value=key;
    dbManagerStatus('Installing '+SOURCE_META[key].label+' from GitHub…');
-   await installGithubOfflineSource();
+   await installGithubOfflineSource(key);
   }
   await refreshSourcesAvailability();
   if(offlineCount===1430){
@@ -1755,7 +1731,7 @@ async function autoInstallDatabase(force=false){
    dbManagerStatus(pending.length?'SGGS ready offline. Unpublished sources pending: '+pending.map(k=>SOURCE_META[k].label).join(', '):'Published Gurbani databases installed. Missing text can still be searched online.')
   }
  }catch(error){dbManagerStatus('Automatic download paused: '+error.message+'. Will resume on next opening or Retry.')}
- finally{selection.value=originalSelection;automaticInstallRunning=false}
+ finally{automaticInstallRunning=false}
 }
 async function deleteOfflineDatabase(){
  if(!confirm('Delete ALL downloaded Gurbani texts and cached Shabads from this device? You will need internet to download them again.'))return;
@@ -1770,7 +1746,7 @@ async function deleteOfflineDatabase(){
   await offlineStore('corpora','readwrite',store=>store.clear());
   await offlineStore('requests','readwrite',store=>store.clear());
   cachedOfflineAngs=null;cachedOfflineCorpora=null;
-  offlineCount=0;
+  offlineCount=0;offlineIndexedCount=0;
   await refreshOfflineProgress();await refreshSourcesAvailability();
   dbManagerStatus('Database deleted. Auto-download paused on this device. Online search remains available; tap Download to restore.');
  }catch(error){dbManagerStatus('Database delete failed: '+error.message)}
@@ -1945,7 +1921,7 @@ function markAng(n){
 }
 function unpackBaniLine(x){return x?.verse?.verse?{...x,...x.verse}:x}
 function setReading(items,title,ang,sections=[]){if(!Array.isArray(items)||!items.length)throw Error('No verses returned');if(isSearcher)enterSearcherReading();lineVisits.clear();lines=items;asaStarts=sections;active=-1;currentShabad=null;readingAng=ang||null;readingTitle=title;shabadAng=ang||null;shabadSourceInfo=null;sukhmaniSalokStarts=title.startsWith('ਸੁਖਮਨੀ')?salokIndices(lines):[];$('results').hidden=true;renderReadingNavigator();renderLines();show(0,false);$('shabadCard').scrollIntoView({behavior:'smooth',block:'start'})}
-async function loadAng(value){const n=Number(value);if(!Number.isInteger(n)||n<1||n>1430)return status('Enter an Ang from 1 to 1430');const nonce=++searchNonce;status('Loading Ang '+n+'…');try{const d=await loadJson('https://api.banidb.com/v2/angs/'+n+'/G');if(nonce!==searchNonce)return;const arr=Array.isArray(d.page)?d.page:verses(d);setReading(arr,'ਅੰਗ / Ang '+n,n);$('angInput').value=n;put('gb-sehaj-ang',n);status('Ang '+n+' loaded · '+arr.length+' lines')}catch(e){status('Could not load Ang '+n+': '+e.message)}}
+async function loadAng(value){const n=Number(value);if(!Number.isInteger(n)||n<1||n>1430)return status('Enter an Ang from 1 to 1430');const nonce=++searchNonce;status('Loading Ang '+n+'…');try{const saved=await offlineGet('angs',n).catch(()=>null);const d=saved?.page?.length?saved:await loadJson('https://api.banidb.com/v2/angs/'+n+'/G');if(nonce!==searchNonce)return;const arr=Array.isArray(d.page)?d.page:verses(d);setReading(arr,'ਅੰਗ / Ang '+n,n);$('angInput').value=n;put('gb-sehaj-ang',n);status('Ang '+n+' loaded · '+arr.length+' lines')}catch(e){status('Could not load Ang '+n+': '+e.message)}}
 // BaniDB reference routes. The source verses remain unmodified; no Gurbani is invented.
 const BANI_SOURCE={
  anand:{title:'ਅਨੰਦ ਸਾਹਿਬ · 6 ਪਉੜੀਆਂ',baniId:10,angs:'917-922',source:'Sri Guru Granth Sahib Ji',selection:'pauris 1–5 and 40'},
@@ -2104,20 +2080,21 @@ $('nitnem').onclick=async()=>{
 };
 
 $('anandSix').onclick=()=>loadCanonicalBani('anand');$('sukhmani').onclick=()=>loadCanonicalBani('sukhmani');$('sehaj').onclick=()=>loadAng(stored('gb-sehaj-ang',1));$('angSearch').onclick=()=>loadAng($('angInput').value);$('prevAng').onclick=()=>loadAng((readingAng||Number($('angInput').value)||1)-1);$('nextAng').onclick=()=>loadAng((readingAng||Number($('angInput').value)||1)+1);
-const fullShabadOfflineMessage='ਪੂਰਾ ਸ਼ਬਦ ਖੋਲ੍ਹਣ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ। · Connect to the internet to load the full Shabad.';
+const fullShabadOfflineMessage='ਪੂਰਾ ਸ਼ਬਦ ਹਾਲੇ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਇਆ। · Finish the one-time offline Shabad download in Gurbani Database.';
 async function openShabad(x,fromHistory=false,savedEntry=null,loadSavedShabad=null){
  const n=sid(x);if(!n)return status('No shabad ID available');
- const nonce=++searchNonce;
+ const nonce=++searchNonce,url='https://api.banidb.com/v2/shabads/'+encodeURIComponent(n);
+ const savedAng=savedEntry?.matchAng;
  try{
-  let d;
-  try{
-   d=await loadJson('https://api.banidb.com/v2/shabads/'+encodeURIComponent(n));
-   if(!Array.isArray(verses(d))||!verses(d).length)throw Error('No verses returned');
-  }catch(error){
-   if(nonce!==searchNonce)return;
-   d=await loadSavedShabad?.();
-   if(!d)throw error;
+  const cached=await offlineGet('requests',url).catch(()=>null);
+  let d=cached?.data;
+  if(!Array.isArray(verses(d))||!verses(d).length){
+   const local=loadSavedShabad||(savedAng?()=>savedAngShabad(savedAng,x):null);
+   if(local)d=await local().catch(()=>null);
   }
+  if(nonce!==searchNonce)return;
+  if(!d)d=await loadJson(url);
+  if(!Array.isArray(verses(d))||!verses(d).length)throw Error('No verses returned');
   if(nonce!==searchNonce)return;
   lineVisits.clear();lines=verses(d);active=-1;readingAng=null;readingTitle='';asaStarts=[];sukhmaniSalokStarts=[];renderReadingNavigator();shabadAng=d?.shabadInfo?.source?.pageNo??null;
   const rawSource=d?.shabadInfo?.source||{};
@@ -2129,7 +2106,8 @@ async function openShabad(x,fromHistory=false,savedEntry=null,loadSavedShabad=nu
   if(match<0&&verse(x))match=lines.findIndex(row=>verse(row)===verse(x));
   const existing=history.find(h=>String(h.id)===String(n))||savedEntry;
   const main=existing?.mainIndex??(match>=0?match:0);
-  currentShabad={id:n,title:verse(x)||existing?.title||verse(lines[0])||'Shabad',mainIndex:main,lastIndex:existing?.lastIndex??main,matchId:matchId||existing?.matchId||null};
+  const matchAng=sourceId==='G'?(Number(lines[match]?.pageNo)||Number(existing?.matchAng)||null):null;
+  currentShabad={id:n,title:verse(x)||existing?.title||verse(lines[0])||'Shabad',mainIndex:main,lastIndex:existing?.lastIndex??main,matchId:matchId||existing?.matchId||null,matchAng};
   history=[currentShabad,...history.filter(h=>String(h.id)!==String(n))].slice(0,35);
   saveHistory();renderHistory();
   if(isSearcher)enterSearcherReading();
@@ -2543,10 +2521,10 @@ if(isSearcher){
   liveSearchTimer=setTimeout(async()=>{
    const type=$('searchType').value, source=corpusSource();
    try{
-    if(offlineCount>0||navigator.onLine===false){
-     const matches=await offlineSearch(text,type);
-     if(revision!==liveSearchRevision||!keyboardOpen)return;
-     if(matches.length||navigator.onLine===false){renderSearchResults(matches,true);return;}
+    const matches=await offlineSearch(text,type).catch(()=>[]);
+    if(revision!==liveSearchRevision||!keyboardOpen||type!==$('searchType').value||source!==corpusSource())return;
+    if(matches.length||navigator.onLine===false||(source==='G'&&offlineIndexedCount===1430)){
+     renderSearchResults(matches,true);return;
     }
     const response=await loadJson('https://api.banidb.com/v2/search/'+encodeURIComponent(text)+'?searchtype='+type+'&source='+encodeURIComponent(source)+'&results=40');
     if(revision===liveSearchRevision&&keyboardOpen&&type===$('searchType').value&&source===corpusSource())renderSearchResults(verses(response));

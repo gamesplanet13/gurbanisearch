@@ -1,5 +1,5 @@
 /* Games Planet Gurbani — offline app shell. Search corpus stored in IndexedDB by Controller. */
-const VERSION='gurbani-shell-2026-11-27-full-shabad-v20';
+const VERSION='gurbani-shell-2026-11-27-offline-shabad-v21';
 const CORE=[
  './','./index.html','./searcher.html','./sangat.html','./sangat.js','./sangat-control.js','./gurbani-searcher.css','./gurbani-searcher-sync.js','./projection.html','./book.html','./obs.html','./camera.html',
  './gurbani-desktop-preview.js','./gurbani-desktop-fullscreen.js','./gurbani-screen-preview.js','./gurbani-waheguru-wide.js','./gurbani-updates.js','./gurbani-camera.js','./gurbani-layout.js','./gurbani-book-motion.js','./gurbani-peer-manager.js','./peerjs-1.5.5.min.js',
@@ -14,6 +14,7 @@ self.addEventListener('install',event=>{
   await Promise.allSettled(CORE.map(async path=>{
    try{const response=await fetch(path,{cache:'reload'});if(response.ok)await cache.put(path,response)}catch(_){}
   }));
+  if(!(await cache.match('./index.html')))throw Error('Controller shell could not be cached');
   await self.skipWaiting()
  })())
 });
@@ -33,22 +34,18 @@ self.addEventListener('fetch',event=>{
  if(!url.pathname.startsWith(scopePath))return;
  event.respondWith((async()=>{
   const cache=await caches.open(VERSION);
+  const navigation=request.mode==='navigate';
+  const cached=await cache.match(request,{ignoreSearch:true});
+  const abort=navigation&&cached?new AbortController():null;
+  const timer=abort?setTimeout(()=>abort.abort(),3000):null;
   try{
-   const response=await fetch(request);
-   if(request.mode==='navigate'&&response.status>=500){
-    const cached=await cache.match(request,{ignoreSearch:true});
-    if(cached)return cached;
-   }
-   if(response.ok&&response.type==='basic')cache.put(request,response.clone()).catch(()=>{});
+   const response=await fetch(request,abort?{signal:abort.signal}:undefined);
+   if(navigation&&response.status>=500&&cached)return cached;
+   if(response.ok&&response.type==='basic')await cache.put(request,response.clone()).catch(()=>{});
    return response
   }catch(error){
-   const cached=await cache.match(request,{ignoreSearch:true});
    if(cached)return cached;
-   if(request.mode==='navigate'){
-    const fallback=await cache.match('./index.html');
-    if(fallback)return fallback
-   }
    throw error
-  }
+  }finally{if(timer!==null)clearTimeout(timer)}
  })())
 });
