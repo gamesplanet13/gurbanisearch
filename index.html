@@ -1044,9 +1044,13 @@ function receiveControlSelection(selection,content,source){
  if(sangatPublisher)sangatPublisher.send(content);
  if(projectionIsOn||content===null){
   for(const key of selected){
-   if(key===source||known[key]?.kind==='obs')continue;
+   if(key===source)continue;
    const link=connections.get(key);
    if(!authorizedDisplays.has(link))continue;
+   if(known[key]?.kind==='obs'){
+    if(content?.mode!=='waheguru')send(link,{type:'project',token:myToken,content});
+    continue;
+   }
    send(link,{type:'project',token:myToken,selection,
     content:displayContent(content,key),languages:deviceLanguages(key)});
   }
