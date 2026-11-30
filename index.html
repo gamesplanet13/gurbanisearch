@@ -269,6 +269,11 @@ let searcherFavorites=isSearcher?stored('gb-searcher-favorites',[]):[];
 let favoritesOpen=false;
 let history=stored('gb-history-v1',[]),currentShabad=null,searchNonce=0;
 function saveHistory(){put('gb-history-v1',history.slice(0,35))}
+function rememberShabad(entry){
+ currentShabad=entry;
+ history=[entry,...history.filter(h=>String(h.id)!==String(entry.id))].slice(0,35);
+ saveHistory();renderHistory();
+}
 function toggleHistory(open){
  $('historyCard').hidden=!open;$('historyToggle').setAttribute('aria-expanded',String(open));
  if(isSearcher)document.documentElement.classList.toggle('searcher-history-open',open);
@@ -309,7 +314,12 @@ function renderHistory(){
  if(!records.length){box.textContent=favoritesOpen?'ਕੋਈ ਮਨਪਸੰਦ ਨਹੀਂ · No favorites':'ਕੋਈ ਖੋਜ ਇਤਿਹਾਸ ਨਹੀਂ · No search history';return}
  for(const h of records){
   const btn=document.createElement('button');btn.className='historyItem';btn.textContent=(h.title||'Shabad')+(isSearcher?'':' · Line '+((h.lastIndex??h.mainIndex??0)+1));
-  btn.onclick=()=>{toggleHistory(false);openShabad({shabadId:h.id,verseId:h.matchId},true,h)};
+  if(h.sourceCode&&h.sourceCode!=='—')btn.textContent+=' · '+h.sourceCode;
+  btn.onclick=()=>{
+   toggleHistory(false);
+   if(h.offline)openOfflineSearchResult(h.offline,h);
+   else openShabad({shabadId:h.id,verseId:h.matchId},true,h);
+  };
   if(!isSearcher){box.append(btn);continue}
   const row=document.createElement('div');row.className='searcher-result-row';row.append(btn,favoriteButton(h));box.append(row);
  }
@@ -1511,7 +1521,7 @@ function renderSearchResults(data,offline=false,mixed=false){
   b.onclick=local?()=>openOfflineSearchResult(item):()=>openShabad(record);
   if(isSearcher&&!local&&sid(record)){
    const row=document.createElement('div');row.className='searcher-result-row';
-   row.append(b,favoriteButton({id:sid(record),title:verse(record),matchId:record.verseId??record.verseID??record.verse?.id}));
+   row.append(b,favoriteButton({id:sid(record),title:verse(record),matchId:searchVerseId(record),sourceCode:badge.textContent}));
    box.append(row);
   }else box.append(b);
  }
@@ -1576,19 +1586,41 @@ async function savedAngShabad(ang,selected){
  const shabad=[...before.reverse(),{...firstPage[index],pageNo:ang},...after];
  return {verses:shabad,shabadInfo:{source:{sourceId:'G',pageNo:shabad[0].pageNo}}};
 }
-async function openOfflineSearchResult(item){
+async function openOfflineSearchResult(item,savedEntry=null){
  if(item.kind==='corpus'){
-  const pack=await offlineGet('corpora',item.key);
-  if(!pack?.lines)return status('Offline source pack unavailable');
-  const selected=pack.lines[item.index],groupId=explicitShabadId(selected);
-  // Exported Shabad OS source packs never split a Shabad across pack boundaries.
-  const excerpt=groupId?pack.lines.filter(v=>String(explicitShabadId(v)||'')===String(groupId)):[selected];
-  const lineIndex=Math.max(0,excerpt.findIndex(v=>v.verseId===selected.verseId));
-  setReading(excerpt,pack.title+(selected.section?' · '+selected.section:''),null);
-  shabadSourceInfo={name:SOURCE_META[pack.source]?.label||pack.title,ang:''};
-  if(Number.isInteger(selected.pageNo)&&selected.pageNo>0)shabadAng=selected.pageNo;
-  show(lineIndex,false);
-  status(pack.title+' · '+excerpt.length+' lines · offline Shabad');
+  const nonce=++searchNonce;
+  try{
+   const pack=await offlineGet('corpora',item.key);
+   if(nonce!==searchNonce)return;
+   if(!pack?.lines?.length)throw Error('Download the original source pack to open this Shabad offline.');
+   let selected=pack.lines[item.index];
+   if(savedEntry){
+    const matches=row=>row&&String(explicitShabadId(row)??'')===item.groupId&&
+      (item.verseId!=null?String(searchVerseId(row))===String(item.verseId):verse(row)===item.text);
+    if(!matches(selected)){
+     const candidates=pack.lines.filter(matches);
+     selected=candidates.length===1?candidates[0]:null;
+    }
+   }
+   if(!selected)throw Error('This Shabad could not be found in the saved source pack.');
+   const groupId=String(explicitShabadId(selected)??'');
+   // Exported Shabad OS source packs never split a Shabad across pack boundaries.
+   const excerpt=groupId?pack.lines.filter(row=>String(explicitShabadId(row)??'')===groupId):[selected];
+   const index=pack.lines.indexOf(selected),lineIndex=excerpt.indexOf(selected);
+   const id='corpus:'+JSON.stringify([item.key,groupId?'shabad':'line',groupId||searchVerseId(selected)||index]);
+   const previous=history.find(h=>h.id===id)||savedEntry;
+   const entry={
+    id,title:previous?.title||verse(selected)||pack.title,
+    sourceCode:shortGurbaniSource(selected,{source:pack.source},true),
+    mainIndex:previous?.mainIndex??lineIndex,lastIndex:previous?.lastIndex??lineIndex,
+    offline:{kind:'corpus',key:item.key,index,groupId,verseId:searchVerseId(selected),text:verse(selected)}
+   };
+   const ang=Number.isInteger(selected.pageNo)&&selected.pageNo>0?selected.pageNo:null;
+   const sourceInfo={name:SOURCE_META[pack.source]?.label||pack.title,ang:''};
+   const title=pack.title+(selected.section?' · '+selected.section:'');
+   setReading(excerpt,title,null,[],{entry,firstLine:savedEntry?entry.lastIndex:lineIndex,sourceInfo,shabadAng:ang});
+   status(pack.title+' · '+excerpt.length+' lines · offline Shabad');
+  }catch(e){if(nonce===searchNonce)status('Could not open offline Shabad: '+e.message)}
   return
  }
  if(item.kind==='ang'){
@@ -1964,7 +1996,18 @@ function markAng(n){
  el.textContent=label?(isSearcher?'ਅੰਗ: '+label.replace(/[0-9]/g,n=>'੦੧੨੩੪੫੬੭੮੯'[n]):'(Ang '+label+')'):''
 }
 function unpackBaniLine(x){return x?.verse?.verse?{...x,...x.verse}:x}
-function setReading(items,title,ang,sections=[]){if(!Array.isArray(items)||!items.length)throw Error('No verses returned');if(isSearcher)enterSearcherReading();lineVisits.clear();lines=items;asaStarts=sections;active=-1;currentShabad=null;readingAng=ang||null;readingTitle=title;shabadAng=ang||null;shabadSourceInfo=null;sukhmaniSalokStarts=title.startsWith('ਸੁਖਮਨੀ')?salokIndices(lines):[];$('results').hidden=true;renderReadingNavigator();renderLines();show(0,false);$('shabadCard').scrollIntoView({behavior:'smooth',block:'start'})}
+function setReading(items,title,ang,sections=[],saved=null){
+ if(!Array.isArray(items)||!items.length)throw Error('No verses returned');
+ if(isSearcher)enterSearcherReading();
+ lineVisits.clear();lines=items;asaStarts=sections;active=-1;currentShabad=null;
+ readingAng=ang||null;readingTitle=title;shabadAng=saved?.shabadAng??ang??null;shabadSourceInfo=saved?.sourceInfo??null;
+ sukhmaniSalokStarts=title.startsWith('ਸੁਖਮਨੀ')?salokIndices(lines):[];
+ $('results').hidden=true;
+ if(saved?.entry)rememberShabad(saved.entry);
+ renderReadingNavigator();renderLines();
+ show(Math.max(0,Math.min(lines.length-1,saved?.firstLine??0)),false);
+ $('shabadCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
 async function loadAng(value){const n=Number(value);if(!Number.isInteger(n)||n<1||n>1430)return status('Enter an Ang from 1 to 1430');const nonce=++searchNonce;status('Loading Ang '+n+'…');try{const saved=await offlineGet('angs',n).catch(()=>null);const d=saved?.page?.length?saved:await loadJson('https://api.banidb.com/v2/angs/'+n+'/G');if(nonce!==searchNonce)return;const arr=Array.isArray(d.page)?d.page:verses(d);setReading(arr,'ਅੰਗ / Ang '+n,n);$('angInput').value=n;put('gb-sehaj-ang',n);status('Ang '+n+' loaded · '+arr.length+' lines')}catch(e){status('Could not load Ang '+n+': '+e.message)}}
 // BaniDB reference routes. The source verses remain unmodified; no Gurbani is invented.
 const BANI_SOURCE={
@@ -2151,9 +2194,9 @@ async function openShabad(x,fromHistory=false,savedEntry=null,loadSavedShabad=nu
   const existing=history.find(h=>String(h.id)===String(n))||savedEntry;
   const main=existing?.mainIndex??(match>=0?match:0);
   const matchAng=sourceId==='G'?(Number(lines[match]?.pageNo)||Number(existing?.matchAng)||null):null;
-  currentShabad={id:n,title:verse(x)||existing?.title||verse(lines[0])||'Shabad',mainIndex:main,lastIndex:existing?.lastIndex??main,matchId:matchId||existing?.matchId||null,matchAng};
-  history=[currentShabad,...history.filter(h=>String(h.id)!==String(n))].slice(0,35);
-  saveHistory();renderHistory();
+  const resolvedSourceCode=shortGurbaniSource({source:rawSource},{source:sourceId},true);
+  const sourceCode=resolvedSourceCode==='—'?(existing?.sourceCode||shortGurbaniSource(x,x,false)):resolvedSourceCode;
+  rememberShabad({id:n,title:verse(x)||existing?.title||verse(lines[0])||'Shabad',sourceCode,mainIndex:main,lastIndex:existing?.lastIndex??main,matchId:matchId||existing?.matchId||null,matchAng});
   if(isSearcher)enterSearcherReading();
   $('results').hidden=true;if(!isSearcher)$('results').replaceChildren();
   renderLines();status(lines.length+' lines loaded');
