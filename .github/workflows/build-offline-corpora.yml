@@ -5,7 +5,6 @@ on:
   push:
     paths:
       - "scripts/export_shabados_offline.py"
-      - "scripts/build_offline_sggs.py"
       - ".github/workflows/build-offline-corpora.yml"
 
 permissions:
@@ -20,47 +19,52 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
-      - name: Checkout Games Planet project
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: true
-      - name: Obtain official Shabad OS Unicode source corpus
+      - name: Obtain Shabad OS Unicode corpus
         run: |
           git clone --depth=1 --filter=blob:none --sparse https://github.com/shabados/shabados.git /tmp/shabados
           cd /tmp/shabados
-          git sparse-checkout set --no-cone 'database/collections/**' '/.gitignore'
-          test -f database/collections/sources/SDGR.toml
-          test -f database/collections/sources/VBGJ.toml
-      - name: Export Dasam, Bhai Gurdas, Bhai Nand Lal to compact Unicode packs
+          git sparse-checkout set database/collections
+      - name: Build and publish each source independently
+        shell: bash
         run: |
-          python3 scripts/export_shabados_offline.py --collections /tmp/shabados/database/collections --output data/offline-packs
-          python3 - <<'PY'
-          import json
-          m=json.load(open('data/offline-packs/manifest.json'))
-          for k in ('D','B','N'):
-              assert m['sources'][k]['lines']>0
-              assert m['sources'][k]['parts']
-          print({k:(v['lines'],len(v['parts'])) for k,v in m['sources'].items()})
-          PY
-      - name: Build compact SGGS 1430-Ang GitHub packs from Open Granth
-        run: |
-          python3 scripts/build_offline_sggs.py --output data/offline-packs
-          python3 - <<'PY'
-          import json
-          m=json.load(open("data/offline-packs/manifest.json"))
-          g=m["sources"]["G"]
-          assert g["pages"]==1430 and sum(p["count"] for p in g["parts"])==1430
-          assert all(m["sources"][k]["parts"] for k in ("D","B","N"))
-          print("Valid SGGS packs:",len(g["parts"]))
-          PY
-      - name: Upload packs to this GitHub repository
-        run: |
+          set -euo pipefail
           git config user.name "gamesplanet-offline-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/offline-packs/
-          if git diff --cached --quiet; then
-            echo "No source pack changes"
-          else
-            git commit -m "Publish Shabad OS source-separated offline Gurmukhi packs"
-            git push
-          fi
+          failed=0
+          for source in D B N; do
+            if python3 scripts/export_shabados_offline.py --collections /tmp/shabados/database/collections --output data/offline-packs --source "$source"; then
+              python3 - "$source" <<'PY'
+          import json, pathlib, hashlib, gzip, sys
+          root=pathlib.Path("data/offline-packs")
+          source=sys.argv[1]
+          manifest=json.loads((root/"manifest.json").read_text())
+          item=manifest["sources"][source]
+          assert item["lines"]>0 and item["parts"]
+          total=0
+          for part in item["parts"]:
+              raw=(root/part["path"]).read_bytes()
+              assert len(raw)==part["bytes"] and hashlib.sha256(raw).hexdigest()==part["sha256"]
+              pack=json.loads(gzip.decompress(raw))
+              assert pack["source"]==source and len(pack["lines"])==part["lines"]
+              total+=len(pack["lines"])
+          assert total==item["lines"]
+          print(source,total,"verified lines")
+          PY
+              git add "data/offline-packs/$source/" data/offline-packs/manifest.json
+              if ! git diff --cached --quiet; then
+                git commit -m "Publish verified offline Gurbani source $source"
+                git pull --rebase origin main
+                git push origin HEAD:main
+              fi
+            else
+              echo "::error::Offline export failed for source $source; continuing with remaining sources"
+              git restore --worktree -- data/offline-packs/
+              git clean -fd -- "data/offline-packs/$source/"
+              failed=1
+            fi
+          done
+          exit "$failed"
