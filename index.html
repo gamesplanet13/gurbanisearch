@@ -1251,14 +1251,14 @@ const offlineIndexedRows=new WeakMap();
 function indexedOfflineRow(row){
  let entry=offlineIndexedRows.get(row);if(entry)return entry;
  const line=verse(row),roman=getScript(row,'english');
- entry={line:normalizeOfflineText(line),roman:normalizeOfflineText(roman),first:firstLetters(line),romanFirst:firstLetters(roman)};
+ entry={line:normalizeOfflineText(line),roman:normalizeOfflineText(roman),first:firstLetters(line),romanFirst:firstLetters(roman),approximateFirst:approximateRomanInitials(line)};
  offlineIndexedRows.set(row,entry);
  return entry
 }
 function offlineMatch(row,query,type){
  const x=indexedOfflineRow(row),needle=normalizeOfflineText(query);
  if(!needle)return false;
- if(type==='7'){const n=needle.replace(/\s/g,'').replace(/w/g,'v');return x.romanFirst.replace(/w/g,'v').includes(n)||approximateRomanInitials(verse(row)).includes(n)}
+ if(type==='7'){const n=needle.replace(/\s/g,'').replace(/w/g,'v');return x.romanFirst.replace(/w/g,'v').includes(n)||x.approximateFirst.includes(n)}
  if(type==='0')return x.first.includes(needle.replace(/\s/g,''));
  if(type==='2')return x.line.includes(needle);
  if(type==='4')return x.roman.includes(needle);
@@ -1374,12 +1374,21 @@ async function refreshSourcesAvailability(){
   const counts={G:pageCount,D:0,B:0,N:0,A:0,S:0,R:0};
   for(const pack of packs)counts[pack.source]=(counts[pack.source]||0)+pack.lines.length;
   $('sourceAvailability').textContent=
-   'SGGS '+pageCount+'/1430 Angs · Dasam '+counts.D+' lines · Bhai Gurdas '+counts.B+' · Nand Lal '+counts.N+' · Other '+counts.A+' saved locally';
+   'SGGS '+pageCount+'/1430 Angs · Dasam '+counts.D+' lines · Bhai Gurdas '+counts.B+' · Nand Lal '+counts.N+' · Amrit Keertan '+counts.A+' · Bhai Gurdas Singh '+counts.S+' · Other '+counts.R+' saved locally';
  }catch(e){$('sourceAvailability').textContent='Offline source status unavailable: '+e.message}
 }
 
+const latestPackBase='https://raw.githubusercontent.com/gamesplanet13/gurbanisearch/main/data/offline-packs/';
+async function fetchLatestPack(path){
+ const suffix=path==='manifest.json'?'?v='+Math.floor(Date.now()/60000):'';
+ try{
+  const response=await fetch(latestPackBase+path+suffix,{cache:'no-store'});
+  if(response.ok)return response
+ }catch(_){}
+ return fetch('data/offline-packs/'+path,{cache:'no-store'})
+}
 async function readCompressedGurbaniPack(path,expected){
- const response=await fetch('data/offline-packs/'+path,{cache:'no-store'});
+ const response=await fetchLatestPack(path);
  if(!response.ok)throw Error('GitHub Gurbani pack unavailable: '+path+' · HTTP '+response.status);
  const bytes=await response.arrayBuffer();
  if(expected?.bytes&&bytes.byteLength!==expected.bytes)throw Error('Incomplete Gurbani pack: '+path);
@@ -1397,7 +1406,7 @@ async function readCompressedGurbaniPack(path,expected){
  return JSON.parse(new TextDecoder('utf-8').decode(bytes))
 }
 async function readGithubPackManifest(){
- const response=await fetch('data/offline-packs/manifest.json',{cache:'no-store'});
+ const response=await fetchLatestPack('manifest.json');
  if(!response.ok)throw Error('GitHub source manifest unavailable');
  const document=await response.json();
  if(document.format!=='gamesplanet-gurbani-packs-v1')throw Error('Source manifest format is unsupported');
@@ -1471,7 +1480,7 @@ function shortGurbaniSource(row,item,offline){
  const t=String(raw||'').toUpperCase();
  if(['G','SGGS','SRI GURU GRANTH SAHIB JI'].includes(t))return 'SGGS';
  if(['D','SDGR','DG','DASAM','DASAM GRANTH'].includes(t))return 'DG';
- if(['B','VBGJ','BGV','VGRG','BHAI GURDAS'].includes(t))return 'BGV';
+ if(['B','VBGJ','KSBG','BGV','VGRG','BHAI GURDAS'].includes(t))return 'BGV';
  if(['N','BNL','GJNL','BHAI NAND LAL'].includes(t))return 'BNL';
  if(t==='A')return 'AK';
  if(t==='S')return 'BGS';
@@ -1693,7 +1702,7 @@ $('search').onclick=async()=>{
  if(!missing.length){status(local.length+' matches from installed sources');return}
  status(local.length+' offline matches · checking additional sources online…');
  const seen=new Set();
- function key(row,k){return k+':'+verse(row).normalize('NFC').replace(/[\s\u200B-\u200D\uFEFF।॥|]/g,'')}
+ function key(row,k){return k+':'+String(explicitShabadId(row)||'')+':'+String(searchVerseId(row)||'')+':'+verse(row).normalize('NFC').replace(/[\s\u200B-\u200D\uFEFF।॥|]/g,'')}
  local.forEach(item=>seen.add(key(item.row,item.source)));
  const merged=local.slice();
  const jobs=await Promise.allSettled(missing.map(async k=>{
