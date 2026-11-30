@@ -13,8 +13,8 @@ android {
     productFlavors {
         controller {
             dimension 'role'
-            versionCode 20261135
-            versionName '2026.11.30.1'
+            versionCode 20261136
+            versionName '2026.11.30.2'
             applicationIdSuffix '.controller'
             resValue 'string', 'app_name', 'Gurbani Searching Control'
             buildConfigField 'String', 'START_PAGE', '"index.html"'
@@ -22,8 +22,8 @@ android {
         }
         searcher {
             dimension 'role'
-            versionCode 20261135
-            versionName '2026.11.30.1'
+            versionCode 20261136
+            versionName '2026.11.30.2'
             applicationIdSuffix '.searcher'
             resValue 'string', 'app_name', 'Gurbani Searcher'
             buildConfigField 'String', 'START_PAGE', '"searcher.html"'
