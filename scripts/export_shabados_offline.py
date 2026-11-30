@@ -44,13 +44,18 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--collections", type=pathlib.Path, required=True)
     parser.add_argument("--output", type=pathlib.Path, default=pathlib.Path("data/offline-packs"))
+    parser.add_argument("--source", choices=SOURCE_IDS, action="append", help="Build only selected source(s), preserving other published sources")
     args = parser.parse_args()
     root, output = args.collections, args.output
     if not (root / "sources" / "SDGR.toml").exists():
         raise SystemExit("Missing Shabad OS collections/sources/SDGR.toml")
     output.mkdir(parents=True, exist_ok=True)
-    manifest={"format":"gamesplanet-gurbani-packs-v1","sourceRepository":"https://github.com/shabados/shabados","generatedAt":datetime.datetime.now(datetime.timezone.utc).isoformat(),"sources":{}}
-    for src, source_ids in SOURCE_IDS.items():
+    manifest_path=output/"manifest.json"
+    manifest=json.loads(manifest_path.read_text("utf-8")) if manifest_path.exists() else {"format":"gamesplanet-gurbani-packs-v1","sources":{}}
+    manifest.update(sourceRepository="https://github.com/shabados/shabados",generatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    manifest.setdefault("sources",{})
+    for src in (args.source or list(SOURCE_IDS)):
+        source_ids=SOURCE_IDS[src]
         target=output/src
         target.mkdir(parents=True, exist_ok=True)
         for old in target.glob("chunk-*.json*"): old.unlink()
@@ -81,7 +86,7 @@ def main() -> int:
                     for line_id in group.get("lines",[]):
                         record=read_toml(path_for(root,"lines",line_id))
                         content=record.get("content",[])
-                        primary=next((p for p in content if p.get("type")=="primary" and isinstance(p.get("data"),str)),None)
+                        primary=next((p for p in content if p.get("type")=="primary" and isinstance(p.get("data"),str) and re.search(r"[\u0a00-\u0a7f]",p["data"])),None)
                         if not primary: raise ValueError(f"Missing primary for {line_id}")
                         text=primary["data"].strip()
                         if not text or not re.search(r"[\u0a00-\u0a7f]",text):
@@ -95,6 +100,7 @@ def main() -> int:
         flush()
         if not count or not parts:raise ValueError(f"Exported no lines for {src}")
         manifest["sources"][src]={"label":SOURCES[src],"lines":count,"parts":parts,"origin":source_ids}
+    manifest["status"]="published"
     (output/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Export complete: {json.dumps({k:v['lines'] for k,v in manifest['sources'].items()})}")
     return 0
