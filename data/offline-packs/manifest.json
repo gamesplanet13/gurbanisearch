@@ -2,7 +2,7 @@
   "format": "gamesplanet-gurbani-packs-v1",
   "sourceRepository": "https://github.com/shabados/shabados",
   "status": "published",
-  "generatedAt": "2026-11-30T15:05:27.164448+00:00",
+  "generatedAt": "2026-11-30T15:05:30.283187+00:00",
   "sources": {
     "D": {
       "label": "Sri Dasam Granth",
@@ -591,6 +591,21 @@
       "origin": [
         "VBGJ",
         "KSBG"
+      ]
+    },
+    "N": {
+      "label": "Bhai Nand Lal Ji - Ganj Nama",
+      "lines": 331,
+      "parts": [
+        {
+          "path": "N/chunk-0001.json.gz",
+          "lines": 331,
+          "bytes": 8437,
+          "sha256": "8358d77797435f1ee86579c79189939cd7e93431a9f52189c9165164c2b39164"
+        }
+      ],
+      "origin": [
+        "GJNL"
       ]
     }
   }
