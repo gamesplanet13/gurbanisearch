@@ -57,3 +57,8 @@ jobs:
         with:
           name: Gurbani-Searcher-APK
           path: android/app/build/outputs/apk/searcher/debug/*.apk
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: Android-APK-Signer
+          path: /usr/local/lib/android/sdk/build-tools/35.0.0/lib/apksigner.jar

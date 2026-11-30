@@ -2,7 +2,44 @@
 (function () {
   'use strict';
   const bridge = window.GurbaniNearby;
-  if (!bridge) return;
+  if (!bridge) {
+    function offer(after, role) {
+      if (!after) return;
+      const row = document.createElement('div');
+      const message = document.createElement('small');
+      message.textContent = 'ਬਿਨਾਂ ਰਾਊਟਰ TV ਜੋੜਨ ਲਈ Android ਐਪ ਚਾਹੀਦੀ ਹੈ। Nearby TV pairing uses the Android app.';
+      const update = document.createElement('button');
+      update.type = 'button';
+      update.textContent = 'Nearby · Android APK';
+      update.onclick = async () => {
+        if (window.GurbaniUpdates) {
+          window.GurbaniUpdates.check();
+          return;
+        }
+        try {
+          const response = await fetch('android-updates.json', {cache:'no-store'});
+          if (!response.ok) throw new Error('Update lookup failed');
+          const release = (await response.json())[role];
+          if (!release || release.versionCode < 20261134) {
+            message.textContent = 'The Nearby APK update is being prepared.';
+            return;
+          }
+          location.href = release.apkUrl;
+        } catch (_) {
+          message.textContent = 'Could not check the APK update. Try again online.';
+        }
+      };
+      row.append(update, document.createElement('br'), message);
+      if (role === 'controller') after.after(row);
+      else after.append(row);
+    }
+    window.GurbaniNearbyLink = {
+      controller(after) { offer(after, 'controller'); },
+      display(pairing, panel, connect, role) { offer(panel, role); },
+      advertise() {}
+    };
+    return;
+  }
   const connections = new Map();
   const found = new Map();
   let status = () => {};
