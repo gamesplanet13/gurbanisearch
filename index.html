@@ -221,7 +221,7 @@ main{width:100%;max-width:none;margin:3px auto;padding:0 4px;gap:4px;align-items
  <p id="desktopPreviewStatus" class="small" role="status"></p>
 </aside>
 <script src="gurbani-layout.js?v=3"></script><script src="gurbani-book-motion.js?v=3"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
-<script src="sangat-control.js?v=2026111602"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
+<script src="sangat-control.js?v=2026111602"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=2"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const isSearcher=document.documentElement.classList.contains('searcher');
@@ -549,7 +549,8 @@ function retryUnpairs(){
 }
 function removeDevice(key){
  const c=connections.get(key),code=known[key]?.code;
- if(/^\d{5}$/.test(code||'')&&known[key]?.kind!=='obs'){pendingUnpairs[key]=code;put('gb-pending-device-unpairs',pendingUnpairs)}
+ if(c?.nearby&&c.open)send(c,{type:'remove-pairing',token:myToken});
+ else if(/^\d{5}$/.test(code||'')&&known[key]?.kind!=='obs'){pendingUnpairs[key]=code;put('gb-pending-device-unpairs',pendingUnpairs)}
  else if(c?.open)send(c,{type:'remove-pairing',token:myToken});
  delete known[key];selected.delete(key);connections.delete(key);delete autoReconnect[key];delete deviceView[key];delete perDeviceSettings[key];if(openDeviceSettingsKey===key)openDeviceSettingsKey=null;persistDeviceSettings();put('gb-auto-reconnect',autoReconnect);
  put('gb-known-devices',known);put('gb-selected-devices',[...selected]);
@@ -640,7 +641,7 @@ if(m.type==='accepted')authorizedDisplays.add(conn);
 if(m.type==='accepted'&&m.kind==='obs')send(conn,{type:'project',token:myToken,obsSettings:obsValues(),...(lastContent&&lastContent.mode!=='waheguru'?{content:lastContent}:{})});
 if(m.type==='accepted'&&m.kind!=='obs'){
  if(!m.multiController)setTimeout(()=>{if(connections.get(key)===conn)sendOneDeviceSettings(key,true)},0);
- else if(m.lastWriter===myToken||(!m.hasContent&&projectionIsOn&&lastContent)){
+ else if(conn.nearby||m.lastWriter===myToken||(!m.hasContent&&projectionIsOn&&lastContent)){
   setTimeout(()=>{
    if(connections.get(key)!==conn)return;
    const content=projectionIsOn&&lastContent?displayContent(lastContent,key):null;
@@ -1767,7 +1768,7 @@ if(!isSearcher){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoInstallDatabase,400)});
 }
 $('offlineRefresh').addEventListener('click',refreshSourcesAvailability);
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(e=>console.warn('Offline app-shell cache unavailable',e))}
+if(!window.GurbaniNearby&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(e=>console.warn('Offline app-shell cache unavailable',e))}
 $('query').onkeydown=e=>{if(e.key==='Enter')$('search').click()};
 const KB_LAYOUT={
  en:['qwertyuiop','asdfghjkl','zxcvbnm'],
@@ -2560,6 +2561,16 @@ if(isSearcher){
  readerStyle();
 }
 renderHistory();
+if(window.GurbaniNearbyLink&&!isSearcher){
+ GurbaniNearbyLink.controller($('wifiResults'),(link,target)=>{
+  const previous=connections.get(target.code);
+  if(previous&&previous!==link){connections.delete(target.code);previous.close()}
+  if(pendingPair?.key===target.code)pendingPair=null;
+  connections.set(target.code,link);
+  setupConn(link,target.code,target.code);
+  renderDevices();
+ });
+}
 renderDevices();start();
 </script><script src="gurbani-desktop-fullscreen.js?v=5" defer></script></body></html>
 

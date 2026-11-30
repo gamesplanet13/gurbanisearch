@@ -31,6 +31,8 @@ public class MainActivity extends SessionActivity {
     private ValueCallback<Uri[]> fileCallback;
     private Updater updater;
     private WifiDiscovery wifiDiscovery;
+    private NearbyDisplays nearby;
+    private String bundledPageUrl;
     private static final String SITE = "https://gamesplanet13.github.io/gurbanisearch/";
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -50,8 +52,9 @@ public class MainActivity extends SessionActivity {
         retry.setOnClickListener(v -> {
             retry.setVisibility(View.GONE);
             web.setVisibility(View.VISIBLE);
-            if (web.getUrl() != null && web.getUrl().startsWith(SITE)) web.reload();
-            else web.loadUrl(SITE + BuildConfig.START_PAGE + "?app=" + BuildConfig.VERSION_CODE);
+            if (bundledPageUrl != null) openStartPage();
+            else if (web.getUrl() != null && web.getUrl().startsWith(SITE)) web.reload();
+            else openStartPage();
             web.requestFocus();
         });
         WebSettings settings=web.getSettings();
@@ -67,6 +70,10 @@ public class MainActivity extends SessionActivity {
         android.app.UiModeManager uiMode = getSystemService(android.app.UiModeManager.class);
         boolean tvProjection = ("projection".equals(BuildConfig.ROLE) || "book".equals(BuildConfig.ROLE)) && uiMode != null
                 && uiMode.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
+        String startUrl = SITE + BuildConfig.START_PAGE + "?app=" + BuildConfig.VERSION_CODE
+                + (tvProjection ? "&display=tv" : "");
+        if ("controller".equals(BuildConfig.ROLE) || "book".equals(BuildConfig.ROLE)
+                || "projection".equals(BuildConfig.ROLE)) bundledPageUrl = startUrl;
         web.setWebViewClient(new WebViewClient() {
             private void showRetry() {
                 web.setVisibility(View.GONE);
@@ -88,6 +95,10 @@ public class MainActivity extends SessionActivity {
                         return new android.webkit.WebResourceResponse("application/javascript", "UTF-8",
                                 getAssets().open("gurbani-waheguru-wide.js"));
                     } catch (java.io.IOException ignored) { }
+                }
+                if (bundledPageUrl != null && isTrustedOrigin(uri) && "GET".equals(request.getMethod())) {
+                    WebResourceResponse bundled = bundledResource(uri);
+                    if (bundled != null) return bundled;
                 }
                 return super.shouldInterceptRequest(view, request);
             }
@@ -135,6 +146,10 @@ public class MainActivity extends SessionActivity {
         });
         wifiDiscovery = new WifiDiscovery(this, web, BuildConfig.ROLE);
         web.addJavascriptInterface(wifiDiscovery, "GurbaniWifi");
+        if (bundledPageUrl != null) {
+            nearby = new NearbyDisplays(this, web, BuildConfig.ROLE);
+            web.addJavascriptInterface(nearby, "GurbaniNearby");
+        }
         setContentView(frame);
         updater = new Updater(this);
         web.addJavascriptInterface(new UpdateBridge(), "GurbaniUpdates");
@@ -142,8 +157,49 @@ public class MainActivity extends SessionActivity {
             Uri uri = Uri.parse(url);
             if (isGurbaniApk(uri)) updater.check(true);
         });
-        web.loadUrl(SITE + BuildConfig.START_PAGE + "?app=" + BuildConfig.VERSION_CODE + (tvProjection ? "&display=tv" : ""));
+        if (bundledPageUrl == null) web.loadUrl(startUrl);
+        else openStartPage();
     }
+    private void openStartPage() {
+        if (bundledPageUrl == null) {
+            web.loadUrl(SITE + BuildConfig.START_PAGE + "?app=" + BuildConfig.VERSION_CODE);
+            return;
+        }
+        try (java.io.InputStream stream = getAssets().open("web/" + BuildConfig.START_PAGE);
+                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
+            web.loadDataWithBaseURL(bundledPageUrl, bytes.toString("UTF-8"), "text/html", "UTF-8", bundledPageUrl);
+        } catch (java.io.IOException e) {
+            android.util.Log.w("Gurbani", "Bundled page unavailable", e);
+            web.loadUrl(bundledPageUrl);
+        }
+    }
+
+    boolean isNearbyPage() {
+        return bundledPageUrl != null && web != null && bundledPageUrl.equals(web.getUrl());
+    }
+
+    private WebResourceResponse bundledResource(Uri uri) {
+        String path = uri.getPath();
+        String prefix = "/gurbanisearch/";
+        if (path == null || !path.startsWith(prefix)) return null;
+        String asset = path.substring(prefix.length());
+        if (asset.isEmpty() || asset.contains("..") || asset.contains("\\")) return null;
+        String mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(
+                android.webkit.MimeTypeMap.getFileExtensionFromUrl(uri.toString().split("\\?", 2)[0]));
+        if (asset.endsWith(".js")) mime = "application/javascript";
+        if (asset.endsWith(".json")) mime = "application/json";
+        if (mime == null) return null;
+        try {
+            return new WebResourceResponse(mime, mime.startsWith("image/") ? null : "UTF-8",
+                    getAssets().open("web/" + asset));
+        } catch (java.io.IOException ignored) {
+            return null;
+        }
+    }
+
     private boolean routeWebLink(Uri uri, boolean mainFrame) {
         if (isGurbaniApk(uri)) {
             if (mainFrame && updater != null) updater.check(true);
@@ -184,6 +240,10 @@ public class MainActivity extends SessionActivity {
     }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results){
         super.onRequestPermissionsResult(requestCode,permissions,results);
+        if (requestCode == NearbyDisplays.PERMISSION_REQUEST && nearby != null) {
+            nearby.permissionsChanged();
+            return;
+        }
         if(requestCode != CAMERA_PERMISSION_REQUEST)return;
         PermissionRequest pending=pendingMediaPermission;
         pendingMediaPermission=null;
@@ -233,8 +293,10 @@ public class MainActivity extends SessionActivity {
         if(fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
         if(updater!=null) updater.close();
         if(wifiDiscovery!=null) wifiDiscovery.close();
+        if(nearby!=null) nearby.close();
         if(web!=null) {
             web.removeJavascriptInterface("GurbaniWifi");
+            web.removeJavascriptInterface("GurbaniNearby");
             web.removeJavascriptInterface("GurbaniUpdates");
         }
         if(web!=null){web.loadUrl("about:blank");web.destroy();}
