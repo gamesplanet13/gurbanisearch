@@ -50,7 +50,7 @@ final class NearbyDisplays {
     private final ConnectionsClient client;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<String, String> endpoints = new HashMap<>();
-    private final Set<String> pending = new HashSet<>();
+    private final Map<String, String> pending = new HashMap<>();
     private final Set<String> connected = new HashSet<>();
     private final Map<String, AlertDialog> dialogs = new HashMap<>();
     private final Map<String, Map<Long, Incoming>> receiving = new HashMap<>();
@@ -189,7 +189,9 @@ final class NearbyDisplays {
     @JavascriptInterface public void connect(String id) {
         if (!controller) return;
         activity.runOnUiThread(() -> {
-            if (!ready(false) || !endpoints.containsKey(id) || connected.contains(id) || !pending.add(id)) return;
+            String display = endpoints.get(id);
+            if (!ready(false) || display == null || connected.contains(id) || pending.containsKey(id)) return;
+            pending.put(id, display);
             status("Connecting to nearby display…");
             client.requestConnection("Gurbani Control", id, lifecycle)
                     .addOnFailureListener(e -> connectionFailed(id));
@@ -198,7 +200,7 @@ final class NearbyDisplays {
 
     private final ConnectionLifecycleCallback lifecycle = new ConnectionLifecycleCallback() {
         @Override public void onConnectionInitiated(String id, ConnectionInfo info) {
-            if (closed || (controller && (!pending.contains(id) || info.isIncomingConnection()))
+            if (closed || (controller && (!pending.containsKey(id) || info.isIncomingConnection()))
                     || (!controller && !info.isIncomingConnection())) {
                 client.rejectConnection(id);
                 return;
@@ -221,13 +223,13 @@ final class NearbyDisplays {
             AlertDialog dialog = dialogs.remove(id);
             if (dialog != null) dialog.dismiss();
             if (closed) return;
-            pending.remove(id);
+            String display = pending.remove(id);
             if (!result.getStatus().isSuccess()) {
                 connectionFailed(id);
                 return;
             }
             connected.add(id);
-            event("open", id, endpoints.containsKey(id) ? endpoints.get(id) : "");
+            event("open", id, display == null ? "" : display);
         }
 
         @Override public void onDisconnected(String id) {
@@ -259,7 +261,7 @@ final class NearbyDisplays {
     @JavascriptInterface public void send(String id, String message) {
         if (message == null || message.length() > CHUNK * MAX_PARTS) return;
         activity.runOnUiThread(() -> {
-            if (!connected.contains(id)) return;
+            if (!activity.isNearbyPage() || !connected.contains(id)) return;
             byte[] data = message.getBytes(StandardCharsets.UTF_8);
             int count = (data.length + CHUNK - 1) / CHUNK;
             if (count < 1 || count > MAX_PARTS) return;

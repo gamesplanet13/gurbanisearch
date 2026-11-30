@@ -106,7 +106,7 @@
       refresh = () => {
         results.replaceChildren();
         for (const [id, display] of found) {
-          const label = display.name + ' · ' + (display.kind === 'book' ? 'Granth View' : 'Projection');
+          const label = display.name + ' · ' + (display.kind === 'book' ? 'Granth View' : 'Projection') + ' · ' + display.code;
           const button = action(label, () => bridge.connect(id));
           button.disabled = connections.has(id);
           results.append(button);
