@@ -2,7 +2,7 @@
   "format": "gamesplanet-gurbani-packs-v1",
   "sourceRepository": "https://github.com/shabados/shabados",
   "status": "published",
-  "generatedAt": "2026-11-30T15:05:15.745076+00:00",
+  "generatedAt": "2026-11-30T15:05:27.164448+00:00",
   "sources": {
     "D": {
       "label": "Sri Dasam Granth",
@@ -503,6 +503,94 @@
       ],
       "origin": [
         "SDGR"
+      ]
+    },
+    "B": {
+      "label": "Bhai Gurdas Ji Vaaran and Kabit Savaiye",
+      "lines": 10346,
+      "parts": [
+        {
+          "path": "B/chunk-0001.json.gz",
+          "lines": 843,
+          "bytes": 27415,
+          "sha256": "3146d4d0bc9dbe767c0a7422245bf9e106322c93178706028f46be2af37cde16"
+        },
+        {
+          "path": "B/chunk-0002.json.gz",
+          "lines": 849,
+          "bytes": 27257,
+          "sha256": "a2b258ac829284d068a0fff5cf11eb60f5151fd01b44480bf38e143a85c28654"
+        },
+        {
+          "path": "B/chunk-0003.json.gz",
+          "lines": 846,
+          "bytes": 26085,
+          "sha256": "a1df238d0f0ecf09fe9e11b37426addd2012eda6067eddf0c99ed7c4e6210c39"
+        },
+        {
+          "path": "B/chunk-0004.json.gz",
+          "lines": 844,
+          "bytes": 25544,
+          "sha256": "36903446d5adbf980dcd3ad43fa559d2c9697a6f79005d98bc0c8cf10e69229b"
+        },
+        {
+          "path": "B/chunk-0005.json.gz",
+          "lines": 844,
+          "bytes": 22286,
+          "sha256": "a202cb7001f273a660ca180b19031558a65c2981d295d314ff7f84ba426304b9"
+        },
+        {
+          "path": "B/chunk-0006.json.gz",
+          "lines": 846,
+          "bytes": 26250,
+          "sha256": "3c3ae35b583e19b3b9930e77599ec1733cf4565d4f5324916b566afa102fe810"
+        },
+        {
+          "path": "B/chunk-0007.json.gz",
+          "lines": 843,
+          "bytes": 27275,
+          "sha256": "859ec7719521b6aeaef0f2731b119aa9c0a3982dd987273f400e61de4598b1df"
+        },
+        {
+          "path": "B/chunk-0008.json.gz",
+          "lines": 848,
+          "bytes": 26623,
+          "sha256": "ff79a21885e8807a12c06b02c75e1c971c048435012a6daa822d1543299c5d41"
+        },
+        {
+          "path": "B/chunk-0009.json.gz",
+          "lines": 846,
+          "bytes": 24793,
+          "sha256": "91319a6ff8107b21326403c892bb3f472568f56877e58dbac76770a705c4f326"
+        },
+        {
+          "path": "B/chunk-0010.json.gz",
+          "lines": 848,
+          "bytes": 34232,
+          "sha256": "7205aa39eaef09d071eb66af5eef8fdd9fe391eb15355c88263666fdb5a7ecfb"
+        },
+        {
+          "path": "B/chunk-0011.json.gz",
+          "lines": 849,
+          "bytes": 38739,
+          "sha256": "9c0202d6b0d87bbfd5a7ed3d859671608df5186a9d7d96bfc638d9fd1c706dd2"
+        },
+        {
+          "path": "B/chunk-0012.json.gz",
+          "lines": 848,
+          "bytes": 40657,
+          "sha256": "b1e6de0514b613c89640b2ac439687f42ebaa1c183da164b3d5851045715f46b"
+        },
+        {
+          "path": "B/chunk-0013.json.gz",
+          "lines": 192,
+          "bytes": 10139,
+          "sha256": "be2bb104a3eb8dd95a2f19b3902d9e6bb9ff88b63b7e694843a07cf5c7eada62"
+        }
+      ],
+      "origin": [
+        "VBGJ",
+        "KSBG"
       ]
     }
   }
