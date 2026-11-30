@@ -1,7 +1,509 @@
 {
   "format": "gamesplanet-gurbani-packs-v1",
   "sourceRepository": "https://github.com/shabados/shabados",
-  "status": "not-built",
-  "generatedAt": null,
-  "sources": {}
+  "status": "published",
+  "generatedAt": "2026-11-30T15:05:15.745076+00:00",
+  "sources": {
+    "D": {
+      "label": "Sri Dasam Granth",
+      "lines": 67758,
+      "parts": [
+        {
+          "path": "D/chunk-0001.json.gz",
+          "lines": 850,
+          "bytes": 13668,
+          "sha256": "fc8ca1a91ce7734226443b1bdd8a7052c8ee62fe98e89ca5e0075bc2632da76f"
+        },
+        {
+          "path": "D/chunk-0002.json.gz",
+          "lines": 800,
+          "bytes": 22462,
+          "sha256": "c8c65713ea01adef2e1549f98201a3235a52fa9a4d10002457ae11b5ee961a68"
+        },
+        {
+          "path": "D/chunk-0003.json.gz",
+          "lines": 850,
+          "bytes": 23993,
+          "sha256": "12d8552daa8a81c51aa479b0541d6dd50db2bf81073808f83c97771e88ab00a7"
+        },
+        {
+          "path": "D/chunk-0004.json.gz",
+          "lines": 846,
+          "bytes": 19721,
+          "sha256": "b18795271baf1657ec5ea5b7a7ac34a4fb835e06699b3a276a0b5129d006d3fe"
+        },
+        {
+          "path": "D/chunk-0005.json.gz",
+          "lines": 849,
+          "bytes": 24854,
+          "sha256": "2fbf520b2e576c47fec327a80e8427782618c0a881910b346ac32beed6fc05e5"
+        },
+        {
+          "path": "D/chunk-0006.json.gz",
+          "lines": 831,
+          "bytes": 27562,
+          "sha256": "4e66d9c473428a573326257553caba80e56a3450bec68e684214906a41f395e7"
+        },
+        {
+          "path": "D/chunk-0007.json.gz",
+          "lines": 845,
+          "bytes": 20496,
+          "sha256": "0b56e622093f830b98a19f847a75263abe8572a39d99bb39f70031e86ecab0f9"
+        },
+        {
+          "path": "D/chunk-0008.json.gz",
+          "lines": 838,
+          "bytes": 20869,
+          "sha256": "26ffb80b4fc3b4be11945a7f968e4e511338924e5caa73de984879e1ae4b4807"
+        },
+        {
+          "path": "D/chunk-0009.json.gz",
+          "lines": 835,
+          "bytes": 21788,
+          "sha256": "c4826992fe01ed951bdda3beeb133c0bda2199ff79a0cc4980a6a68d71dfa731"
+        },
+        {
+          "path": "D/chunk-0010.json.gz",
+          "lines": 839,
+          "bytes": 20503,
+          "sha256": "e41c9a48e3c80776cd94077b89d574c5b7b9bb65cd341aa74ecb1c4b5b1f0341"
+        },
+        {
+          "path": "D/chunk-0011.json.gz",
+          "lines": 846,
+          "bytes": 20734,
+          "sha256": "142d67f31110153d05e7ba7b38d86cdeb338c3426c94a33645c0e369e6e5a732"
+        },
+        {
+          "path": "D/chunk-0012.json.gz",
+          "lines": 833,
+          "bytes": 19903,
+          "sha256": "5842c6a73b6a4c94f113962eda29cdb3ebd8ace9fe92604a4026db9bc73f4e62"
+        },
+        {
+          "path": "D/chunk-0013.json.gz",
+          "lines": 848,
+          "bytes": 23596,
+          "sha256": "7564fe841f9e34c49b2dc8638820e505e2efca147406844a704a8daaf8b12028"
+        },
+        {
+          "path": "D/chunk-0014.json.gz",
+          "lines": 844,
+          "bytes": 22111,
+          "sha256": "49023fb36ffbc7f0cc2405f21f47775f74e9dba2ad0c1ed0818308e682229f92"
+        },
+        {
+          "path": "D/chunk-0015.json.gz",
+          "lines": 816,
+          "bytes": 19706,
+          "sha256": "8d1bf50f887daf8ccf826ab7f13ff0f5563178271147a22c3df1eee04bc1b7f9"
+        },
+        {
+          "path": "D/chunk-0016.json.gz",
+          "lines": 849,
+          "bytes": 22133,
+          "sha256": "6b39165779f6a9dc316808b7eef1b9fa3889b8efb333ccfee1cad8122e3ee144"
+        },
+        {
+          "path": "D/chunk-0017.json.gz",
+          "lines": 847,
+          "bytes": 30523,
+          "sha256": "f91574d98db95c528045115119f479061bb5a8fc68e435db548dfa69386d0d79"
+        },
+        {
+          "path": "D/chunk-0018.json.gz",
+          "lines": 825,
+          "bytes": 29766,
+          "sha256": "3a109cacc548b4caec4d58efb7bfbd5f5b00851ddcfa92db91fa0939570022e6"
+        },
+        {
+          "path": "D/chunk-0019.json.gz",
+          "lines": 814,
+          "bytes": 28845,
+          "sha256": "0830f7e4d5c8573893588b542fa9deb1cf57ad34cffc4f12da0b6b78e30af056"
+        },
+        {
+          "path": "D/chunk-0020.json.gz",
+          "lines": 841,
+          "bytes": 29878,
+          "sha256": "881edac1cc5f85ca2c21d4161e9a314a78127f5d0741edcbf5d71f7b11b82338"
+        },
+        {
+          "path": "D/chunk-0021.json.gz",
+          "lines": 845,
+          "bytes": 30345,
+          "sha256": "a0d28999762cb257563b427b9d6a35a6d483afdbb5701dfbc87eb3573fb5d8a6"
+        },
+        {
+          "path": "D/chunk-0022.json.gz",
+          "lines": 842,
+          "bytes": 30783,
+          "sha256": "da301b41bc7ed803e12d0aa34039aec35e60cd98046d8defc22842a841a567bb"
+        },
+        {
+          "path": "D/chunk-0023.json.gz",
+          "lines": 840,
+          "bytes": 28705,
+          "sha256": "c11fa89014e9536d2ce20153083a0a97c3015f27ec78f19982aefdd3257de070"
+        },
+        {
+          "path": "D/chunk-0024.json.gz",
+          "lines": 847,
+          "bytes": 28382,
+          "sha256": "7f0e4c0d528f190b0f3aed2a6f5727b8c5f5764fa27239d9863d58007928d2f0"
+        },
+        {
+          "path": "D/chunk-0025.json.gz",
+          "lines": 833,
+          "bytes": 28904,
+          "sha256": "809ff9709ef2d5be09425436021b0b3186e6532c311e2a843bb52df783ff36c6"
+        },
+        {
+          "path": "D/chunk-0026.json.gz",
+          "lines": 847,
+          "bytes": 30306,
+          "sha256": "717844d5bf11783086154a9ad405a8cd533f519e130eeace6239268e386dbdca"
+        },
+        {
+          "path": "D/chunk-0027.json.gz",
+          "lines": 848,
+          "bytes": 29486,
+          "sha256": "b78449a28bacfe2ee130a59970134fc027c71d3763357ea955228a114929e568"
+        },
+        {
+          "path": "D/chunk-0028.json.gz",
+          "lines": 841,
+          "bytes": 28950,
+          "sha256": "368ab82983c14946aabe2b5df7d9e08e4cf7c4ec1baa96203968ea05bf71cdf3"
+        },
+        {
+          "path": "D/chunk-0029.json.gz",
+          "lines": 848,
+          "bytes": 25058,
+          "sha256": "5f18d0185969d1d0253205013d6521da7094f4d001ce4b148e7d0473e5a02e5e"
+        },
+        {
+          "path": "D/chunk-0030.json.gz",
+          "lines": 774,
+          "bytes": 15436,
+          "sha256": "4e3ca281c45e241c8a0e236b77dfc81ed14ddc917da7d1ce07b8f8384c0cecf3"
+        },
+        {
+          "path": "D/chunk-0031.json.gz",
+          "lines": 846,
+          "bytes": 19295,
+          "sha256": "d4f336caa6bc871f2708cca53201889d64413ae558ac3cb40f635671ad4a6247"
+        },
+        {
+          "path": "D/chunk-0032.json.gz",
+          "lines": 813,
+          "bytes": 18323,
+          "sha256": "ce3e9588d43b4ab710dec3e28f8a44b689ddb0066bb8cb3320e9ee3adee5f083"
+        },
+        {
+          "path": "D/chunk-0033.json.gz",
+          "lines": 823,
+          "bytes": 19244,
+          "sha256": "e8de7c116e507fbb0b86aef41e13b9adee1f7e144b4c56a60cdc13282277592d"
+        },
+        {
+          "path": "D/chunk-0034.json.gz",
+          "lines": 846,
+          "bytes": 20564,
+          "sha256": "2eef000ce5a2844911901e38a529452eb44848f50671355b96616f61abfac3eb"
+        },
+        {
+          "path": "D/chunk-0035.json.gz",
+          "lines": 786,
+          "bytes": 15366,
+          "sha256": "01f3da8054fb62e134e597a33e2eefeb7abbd1d88433390543c3c5f5fcbe9063"
+        },
+        {
+          "path": "D/chunk-0036.json.gz",
+          "lines": 844,
+          "bytes": 20752,
+          "sha256": "03309e71ad311679b9f9cf0ce7820959a77440c1bd023c0360ac496e1dae200a"
+        },
+        {
+          "path": "D/chunk-0037.json.gz",
+          "lines": 687,
+          "bytes": 20706,
+          "sha256": "5ec3e7f2a5bced94deb8cc6b1ce340790746b1802c46931f9b87d15ba0bf0dae"
+        },
+        {
+          "path": "D/chunk-0038.json.gz",
+          "lines": 845,
+          "bytes": 23560,
+          "sha256": "d908f99817c729e1cc1695bb069fb0cbf0faa156176ddb7614a0403675b9d983"
+        },
+        {
+          "path": "D/chunk-0039.json.gz",
+          "lines": 824,
+          "bytes": 23815,
+          "sha256": "534f7474752eff47ae6ca5b1a8bc6ca1d2bff41d0ba8df001f0aa5e69bf32ced"
+        },
+        {
+          "path": "D/chunk-0040.json.gz",
+          "lines": 845,
+          "bytes": 15130,
+          "sha256": "bf2c9cb48357cc5a24300c7cbb0daa3ddddfdc161dc65c7aed552708dc37ad58"
+        },
+        {
+          "path": "D/chunk-0041.json.gz",
+          "lines": 835,
+          "bytes": 13454,
+          "sha256": "512b574faee5ec81c52f637a2bc80b567712c3b5fd6b025d89432a6ae12af063"
+        },
+        {
+          "path": "D/chunk-0042.json.gz",
+          "lines": 822,
+          "bytes": 12377,
+          "sha256": "03dc2206c2238c0675e727ce47c9e725e5aa2e977b26a09cf9b4a6805dc2ac1f"
+        },
+        {
+          "path": "D/chunk-0043.json.gz",
+          "lines": 848,
+          "bytes": 15058,
+          "sha256": "90779ade399bbb2a5e6d4244b53e23d51f63f793b00b136fb5daf8f016df8144"
+        },
+        {
+          "path": "D/chunk-0044.json.gz",
+          "lines": 850,
+          "bytes": 23827,
+          "sha256": "c2c2cd4b5554521d765574c5dc595bfb85189f4cb7d301bc5286538073749400"
+        },
+        {
+          "path": "D/chunk-0045.json.gz",
+          "lines": 850,
+          "bytes": 25468,
+          "sha256": "6324ed71e6ebfb01ab559dc19bf5bd7b4e325d7406f31845b374815ba7e9d4fd"
+        },
+        {
+          "path": "D/chunk-0046.json.gz",
+          "lines": 844,
+          "bytes": 21868,
+          "sha256": "fa83511b1d5c9c3130957d23333e84d50c7206b5529209192fea496288241fa2"
+        },
+        {
+          "path": "D/chunk-0047.json.gz",
+          "lines": 838,
+          "bytes": 21245,
+          "sha256": "637a3f4ac9b3ee7e14a154992193957616e799d3f3ec44a3cd63b971e99a6eee"
+        },
+        {
+          "path": "D/chunk-0048.json.gz",
+          "lines": 844,
+          "bytes": 21843,
+          "sha256": "57263bdfcfafbfe5e77670ad2d5f6f8a8fd99bbed79a65b53862b360cc53b90f"
+        },
+        {
+          "path": "D/chunk-0049.json.gz",
+          "lines": 850,
+          "bytes": 21857,
+          "sha256": "533e15c803b1b60156442bdb7cf4d92c7c624b8808477be82aa1f581cd5aba7a"
+        },
+        {
+          "path": "D/chunk-0050.json.gz",
+          "lines": 849,
+          "bytes": 22312,
+          "sha256": "54d38f7d352625572cf4cb15c570d2877ea221c9ac1f38b7d75857b93b4388dd"
+        },
+        {
+          "path": "D/chunk-0051.json.gz",
+          "lines": 820,
+          "bytes": 21152,
+          "sha256": "505010baed865a7f80adef23a9192c4542a8ee91d2000dc851f32519d6189bb7"
+        },
+        {
+          "path": "D/chunk-0052.json.gz",
+          "lines": 848,
+          "bytes": 21849,
+          "sha256": "0ad301dc0237face77348b9b0c210f3ee35c688f6d1293f8f1bb70dbf435cefd"
+        },
+        {
+          "path": "D/chunk-0053.json.gz",
+          "lines": 834,
+          "bytes": 24059,
+          "sha256": "cc4c45dc4a135d8aded6caa7de0ae25bfb3f2b504d27e6359c44ba3d38c7dd6b"
+        },
+        {
+          "path": "D/chunk-0054.json.gz",
+          "lines": 834,
+          "bytes": 23443,
+          "sha256": "6fa0a763c7821f435a7ae00e1383cfa25612ff72de44c78b94e081af23633507"
+        },
+        {
+          "path": "D/chunk-0055.json.gz",
+          "lines": 848,
+          "bytes": 22592,
+          "sha256": "bc9700c61d772b2e154a21ac4c51870b733f9b8b6fc38d8b3ddf0a04432809a8"
+        },
+        {
+          "path": "D/chunk-0056.json.gz",
+          "lines": 846,
+          "bytes": 22227,
+          "sha256": "c59bd2e0ade7447b90426bf83a668fe4d4c7380f8103709105c9b745eea206d0"
+        },
+        {
+          "path": "D/chunk-0057.json.gz",
+          "lines": 847,
+          "bytes": 22692,
+          "sha256": "9c8ae6a961d63c09294f2c6240787d6ee7922548f03904611526146ce27f5786"
+        },
+        {
+          "path": "D/chunk-0058.json.gz",
+          "lines": 834,
+          "bytes": 22614,
+          "sha256": "3d396a17b780eff41a2eefdcc06d6d22538ce1c32c4eb385da55c9294f50d621"
+        },
+        {
+          "path": "D/chunk-0059.json.gz",
+          "lines": 845,
+          "bytes": 21281,
+          "sha256": "d1b7124989da97ef22249be59cb06c0933da7d516a1864268431068efec7d91d"
+        },
+        {
+          "path": "D/chunk-0060.json.gz",
+          "lines": 848,
+          "bytes": 22223,
+          "sha256": "c9538ce777c140b0aafd07e74bb111999b0c507d9090a8d0aecbe97aaf53fad7"
+        },
+        {
+          "path": "D/chunk-0061.json.gz",
+          "lines": 829,
+          "bytes": 22080,
+          "sha256": "68735c59876f59156d8545829bdd83637d51fb36c5442631148bb1bea9e7258b"
+        },
+        {
+          "path": "D/chunk-0062.json.gz",
+          "lines": 838,
+          "bytes": 22807,
+          "sha256": "d511d0feb218343ed30ce17c9e9075ec0bd2b1c887c4e094ae8a8dbe3180b56f"
+        },
+        {
+          "path": "D/chunk-0063.json.gz",
+          "lines": 847,
+          "bytes": 22726,
+          "sha256": "dfeefa58d06d66ab64e41c0156a2382a4d5903006194f2c625bdbc8c418d5e1d"
+        },
+        {
+          "path": "D/chunk-0064.json.gz",
+          "lines": 846,
+          "bytes": 23268,
+          "sha256": "f077eed55bd59d86aa4756c6bea8e27ceb18784e1062b9180366ee0e23d54a6d"
+        },
+        {
+          "path": "D/chunk-0065.json.gz",
+          "lines": 844,
+          "bytes": 22519,
+          "sha256": "329d1571f2da04395ccb9f97e3ed9677ebd57cacd1e7aadf2197f04ed5dd25e0"
+        },
+        {
+          "path": "D/chunk-0066.json.gz",
+          "lines": 843,
+          "bytes": 21771,
+          "sha256": "be078d7f0c2b494bbca9c58f3685dbaf7183895539212a51e6777af50ad66e2d"
+        },
+        {
+          "path": "D/chunk-0067.json.gz",
+          "lines": 848,
+          "bytes": 23276,
+          "sha256": "1d8d7119736d4e7eaa58075d5bedc03065274d8417a700556fb43344d29995b1"
+        },
+        {
+          "path": "D/chunk-0068.json.gz",
+          "lines": 850,
+          "bytes": 21598,
+          "sha256": "b75acc26fabfeb6197e5921fe02ab3513774f938564fded5e4231fd47e39ae88"
+        },
+        {
+          "path": "D/chunk-0069.json.gz",
+          "lines": 769,
+          "bytes": 18920,
+          "sha256": "af7ea23f0a3186b013670ceb3c4efe5aceea045330f59f8a00cce2a8ebb508d9"
+        },
+        {
+          "path": "D/chunk-0070.json.gz",
+          "lines": 802,
+          "bytes": 19248,
+          "sha256": "52d81f6d4660ae9afe705dcbef52ab3fb0f77041df4e66b7724a223c42f13784"
+        },
+        {
+          "path": "D/chunk-0071.json.gz",
+          "lines": 849,
+          "bytes": 21144,
+          "sha256": "04da6fe4e376ecc2e3f0860f63192cf6b08efc89403f5a3d7d876afbe903099d"
+        },
+        {
+          "path": "D/chunk-0072.json.gz",
+          "lines": 812,
+          "bytes": 20270,
+          "sha256": "0c20d251cc2fa73d5a37870cd1ae40d67b77bb88f3c40c79712ed7d2c4681289"
+        },
+        {
+          "path": "D/chunk-0073.json.gz",
+          "lines": 822,
+          "bytes": 20848,
+          "sha256": "c063848db12e935df4aea341662b5b0debe18537568dba69697ceadf3bcc81d7"
+        },
+        {
+          "path": "D/chunk-0074.json.gz",
+          "lines": 812,
+          "bytes": 19953,
+          "sha256": "454c6061b933cc4bcf7ba5473e2551f7dbb5611b7261e19f76f3aa6f3fc68032"
+        },
+        {
+          "path": "D/chunk-0075.json.gz",
+          "lines": 834,
+          "bytes": 20188,
+          "sha256": "2ca0eb23bb79664ccb4da00d6976316797e84b08d89744fd2e5fd95780948dc1"
+        },
+        {
+          "path": "D/chunk-0076.json.gz",
+          "lines": 837,
+          "bytes": 20669,
+          "sha256": "ff73b1d28d90f012619b8dee0c15979f3909206fe1c16582fd851b81720ab20c"
+        },
+        {
+          "path": "D/chunk-0077.json.gz",
+          "lines": 810,
+          "bytes": 19744,
+          "sha256": "38fbf691e0a3ac4f59229bbeb850e52e0b525f32182cbfc3937baf6eaaff5a5c"
+        },
+        {
+          "path": "D/chunk-0078.json.gz",
+          "lines": 798,
+          "bytes": 19837,
+          "sha256": "64fb90e4ce2da16958bdd135075515fea7fc28d812442aa6900a6c8055d0188b"
+        },
+        {
+          "path": "D/chunk-0079.json.gz",
+          "lines": 850,
+          "bytes": 20586,
+          "sha256": "dbb5348795b587c70112087274cfc13cbf4e4157b2ddf4ef15d562f770d08bc2"
+        },
+        {
+          "path": "D/chunk-0080.json.gz",
+          "lines": 635,
+          "bytes": 16883,
+          "sha256": "cd0d3ce0533a762090832f0f99294275fbdff962d6947a84c7be5d88d35835e3"
+        },
+        {
+          "path": "D/chunk-0081.json.gz",
+          "lines": 756,
+          "bytes": 19744,
+          "sha256": "a4c8bbc42926c1f47f6e2f087504af3eefb89627e0c57a498caba373c1a95fc8"
+        },
+        {
+          "path": "D/chunk-0082.json.gz",
+          "lines": 523,
+          "bytes": 13618,
+          "sha256": "e21b99e93e32aecdf482a20921ac13a202d4fa3e04742341248a249fcc8ae7b8"
+        }
+      ],
+      "origin": [
+        "SDGR"
+      ]
+    }
+  }
 }
