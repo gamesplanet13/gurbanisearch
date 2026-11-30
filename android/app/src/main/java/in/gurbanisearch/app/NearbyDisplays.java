@@ -1,0 +1,332 @@
+package in.gurbanisearch.app;
+
+import android.Manifest;
+import android.app.AlertDialog;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
+import com.google.android.gms.nearby.Nearby;
+import com.google.android.gms.nearby.connection.AdvertisingOptions;
+import com.google.android.gms.nearby.connection.ConnectionInfo;
+import com.google.android.gms.nearby.connection.ConnectionLifecycleCallback;
+import com.google.android.gms.nearby.connection.ConnectionResolution;
+import com.google.android.gms.nearby.connection.ConnectionsClient;
+import com.google.android.gms.nearby.connection.DiscoveredEndpointInfo;
+import com.google.android.gms.nearby.connection.DiscoveryOptions;
+import com.google.android.gms.nearby.connection.EndpointDiscoveryCallback;
+import com.google.android.gms.nearby.connection.Payload;
+import com.google.android.gms.nearby.connection.PayloadCallback;
+import com.google.android.gms.nearby.connection.PayloadTransferUpdate;
+import com.google.android.gms.nearby.connection.Strategy;
+
+import org.json.JSONObject;
+
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+
+/** Encrypted, router-free transport for the existing Gurbani display messages. */
+final class NearbyDisplays {
+    static final int PERMISSION_REQUEST = 3806;
+    private static final String SERVICE = "in.gurbanisearch.displays.v1";
+    private static final Strategy STRATEGY = Strategy.P2P_CLUSTER;
+    private static final int HEADER = 12;
+    private static final int CHUNK = 24 * 1024;
+    private static final int MAX_PARTS = 48;
+    private final MainActivity activity;
+    private final WebView web;
+    private final String role;
+    private final boolean controller;
+    private final ConnectionsClient client;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Map<String, String> endpoints = new HashMap<>();
+    private final Set<String> pending = new HashSet<>();
+    private final Set<String> connected = new HashSet<>();
+    private final Map<String, AlertDialog> dialogs = new HashMap<>();
+    private final Map<String, Map<Long, Incoming>> receiving = new HashMap<>();
+    private boolean closed;
+    private boolean requesting;
+    private boolean permissionDeclined;
+    private String advertisement;
+    private String advertised;
+
+    NearbyDisplays(MainActivity activity, WebView web, String role) {
+        this.activity = activity;
+        this.web = web;
+        this.role = role;
+        controller = "controller".equals(role);
+        client = Nearby.getConnectionsClient(activity);
+    }
+
+    private void event(String event, String id, String value) {
+        if (!closed && activity.isNearbyPage()) {
+            web.evaluateJavascript("window.gbNearbyEvent && window.gbNearbyEvent("
+                    + JSONObject.quote(event) + "," + JSONObject.quote(id) + ","
+                    + JSONObject.quote(value) + ")", null);
+        }
+    }
+
+    private void status(String value) {
+        event("status", "", value);
+    }
+
+    private String[] permissions() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            return new String[]{Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT,
+                    Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.NEARBY_WIFI_DEVICES};
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            return new String[]{Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT,
+                    Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION};
+        }
+        return new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION};
+    }
+
+    private boolean ready(boolean ask) {
+        if (closed || !activity.isNearbyPage()) return false;
+        if (GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity) != ConnectionResult.SUCCESS) {
+            status("Nearby displays require Google Play services on this device.");
+            return false;
+        }
+        String[] permissions = permissions();
+        for (String permission : permissions) {
+            if (activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) continue;
+            if (ask && !requesting && !permissionDeclined) {
+                requesting = true;
+                activity.requestPermissions(permissions, PERMISSION_REQUEST);
+            } else if (!requesting) {
+                status("Allow Nearby device permissions to connect locally.");
+            }
+            return false;
+        }
+        return true;
+    }
+
+    void permissionsChanged() {
+        requesting = false;
+        if (!ready(false)) {
+            permissionDeclined = true;
+            return;
+        }
+        if (controller) startDiscovery();
+        else startAdvertising();
+    }
+
+    @JavascriptInterface public void advertise(String code, String name, boolean retry) {
+        if (controller || code == null || !code.matches("[0-9]{5}")) return;
+        activity.runOnUiThread(() -> {
+            String label = name == null || name.trim().isEmpty() ? role : name.trim();
+            String model = Build.MODEL == null ? "" : Build.MODEL;
+            if (!model.isEmpty() && !label.contains(model)) label += " · " + model;
+            while (label.getBytes(StandardCharsets.UTF_8).length > 60) {
+                label = label.substring(0, label.offsetByCodePoints(label.length(), -1));
+            }
+            advertisement = role + "|" + code + "|" + label;
+            if (retry) permissionDeclined = false;
+            if (ready(true)) startAdvertising();
+        });
+    }
+
+    private void startAdvertising() {
+        if (advertisement == null || advertisement.equals(advertised)) return;
+        if (advertised != null) client.stopAdvertising();
+        String value = advertisement;
+        advertised = value;
+        client.startAdvertising(value, SERVICE, lifecycle,
+                new AdvertisingOptions.Builder().setStrategy(STRATEGY).build())
+                .addOnSuccessListener(unused -> {
+                    if (value.equals(advertised)) status("Ready for Nearby Control");
+                })
+                .addOnFailureListener(e -> {
+                    if (!value.equals(advertised)) return;
+                    advertised = null;
+                    status("Nearby unavailable. Turn on Wi-Fi and Bluetooth, then try again.");
+                });
+    }
+
+    @JavascriptInterface public void search() {
+        if (!controller) return;
+        activity.runOnUiThread(() -> {
+            permissionDeclined = false;
+            if (ready(true)) startDiscovery();
+        });
+    }
+
+    private void startDiscovery() {
+        client.stopDiscovery();
+        endpoints.clear();
+        event("clear", "", "");
+        client.startDiscovery(SERVICE, discovery,
+                new DiscoveryOptions.Builder().setStrategy(STRATEGY).build())
+                .addOnSuccessListener(unused -> status("Searching for nearby displays…"))
+                .addOnFailureListener(e -> status("Nearby scan unavailable. Turn on Wi-Fi and Bluetooth, then try again."));
+    }
+
+    private final EndpointDiscoveryCallback discovery = new EndpointDiscoveryCallback() {
+        @Override public void onEndpointFound(String id, DiscoveredEndpointInfo info) {
+            String name = info.getEndpointName();
+            if (!SERVICE.equals(info.getServiceId()) || !name.matches("(projection|book)\\|[0-9]{5}\\|.{1,80}")) return;
+            endpoints.put(id, name);
+            event("found", id, name);
+        }
+        @Override public void onEndpointLost(String id) {
+            endpoints.remove(id);
+            event("lost", id, "");
+        }
+    };
+
+    @JavascriptInterface public void connect(String id) {
+        if (!controller) return;
+        activity.runOnUiThread(() -> {
+            if (!ready(false) || !endpoints.containsKey(id) || connected.contains(id) || !pending.add(id)) return;
+            status("Connecting to nearby display…");
+            client.requestConnection("Gurbani Control", id, lifecycle)
+                    .addOnFailureListener(e -> connectionFailed(id));
+        });
+    }
+
+    private final ConnectionLifecycleCallback lifecycle = new ConnectionLifecycleCallback() {
+        @Override public void onConnectionInitiated(String id, ConnectionInfo info) {
+            if (closed || (controller && (!pending.contains(id) || info.isIncomingConnection()))
+                    || (!controller && !info.isIncomingConnection())) {
+                client.rejectConnection(id);
+                return;
+            }
+            AlertDialog dialog = new AlertDialog.Builder(activity)
+                    .setTitle("ਨੇੜਲੀ ਸਕ੍ਰੀਨ ਜੋੜੋ · Nearby pairing")
+                    .setMessage("ਦੂਜੀ ਸਕ੍ਰੀਨ ’ਤੇ ਵੀ ਇਹੋ ਕੋਡ ਹੋਵੇ ਤਾਂ ਹੀ ਜੋੜੋ।\n"
+                            + "Confirm only if the other screen shows the same code.\n\n"
+                            + info.getAuthenticationDigits())
+                    .setPositiveButton("ਜੋੜੋ · Confirm", (d, w) -> client.acceptConnection(id, payloads)
+                            .addOnFailureListener(e -> connectionFailed(id)))
+                    .setNegativeButton("Cancel", (d, w) -> client.rejectConnection(id))
+                    .setOnCancelListener(d -> client.rejectConnection(id))
+                    .create();
+            dialogs.put(id, dialog);
+            dialog.show();
+        }
+
+        @Override public void onConnectionResult(String id, ConnectionResolution result) {
+            AlertDialog dialog = dialogs.remove(id);
+            if (dialog != null) dialog.dismiss();
+            if (closed) return;
+            pending.remove(id);
+            if (!result.getStatus().isSuccess()) {
+                connectionFailed(id);
+                return;
+            }
+            connected.add(id);
+            event("open", id, endpoints.containsKey(id) ? endpoints.get(id) : "");
+        }
+
+        @Override public void onDisconnected(String id) {
+            pending.remove(id);
+            connected.remove(id);
+            receiving.remove(id);
+            AlertDialog dialog = dialogs.remove(id);
+            if (dialog != null) dialog.dismiss();
+            event("close", id, "");
+        }
+    };
+
+    private void connectionFailed(String id) {
+        pending.remove(id);
+        event("close", id, "");
+        status("Nearby pairing did not complete. Try the display again.");
+    }
+
+    @JavascriptInterface public void disconnect(String id) {
+        activity.runOnUiThread(() -> {
+            if (connected.remove(id)) {
+                receiving.remove(id);
+                client.disconnectFromEndpoint(id);
+                event("close", id, "");
+            }
+        });
+    }
+
+    @JavascriptInterface public void send(String id, String message) {
+        if (message == null || message.length() > CHUNK * MAX_PARTS) return;
+        activity.runOnUiThread(() -> {
+            if (!connected.contains(id)) return;
+            byte[] data = message.getBytes(StandardCharsets.UTF_8);
+            int count = (data.length + CHUNK - 1) / CHUNK;
+            if (count < 1 || count > MAX_PARTS) return;
+            long sequence = ThreadLocalRandom.current().nextLong();
+            for (int index = 0; index < count; index++) {
+                int offset = index * CHUNK;
+                int length = Math.min(CHUNK, data.length - offset);
+                ByteBuffer frame = ByteBuffer.allocate(HEADER + length);
+                frame.putLong(sequence).putShort((short) index).putShort((short) count).put(data, offset, length);
+                client.sendPayload(id, Payload.fromBytes(frame.array()))
+                        .addOnFailureListener(e -> disconnect(id));
+            }
+        });
+    }
+
+    private final PayloadCallback payloads = new PayloadCallback() {
+        @Override public void onPayloadReceived(String id, Payload payload) {
+            byte[] bytes = payload.asBytes();
+            if (!connected.contains(id) || bytes == null || bytes.length <= HEADER || bytes.length > HEADER + CHUNK) return;
+            ByteBuffer frame = ByteBuffer.wrap(bytes);
+            long sequence = frame.getLong();
+            int index = frame.getShort(), count = frame.getShort();
+            if (count < 1 || count > MAX_PARTS || index < 0 || index >= count) return;
+            Map<Long, Incoming> fragments = receiving.get(id);
+            if (fragments == null) {
+                fragments = new HashMap<>();
+                receiving.put(id, fragments);
+            }
+            final Map<Long, Incoming> messages = fragments;
+            Incoming message = messages.get(sequence);
+            if (message == null) {
+                if (messages.size() >= 4) return;
+                message = new Incoming(count);
+                messages.put(sequence, message);
+                handler.postDelayed(() -> messages.remove(sequence), 15000);
+            }
+            if (message.parts.length != count || message.parts[index] != null) return;
+            byte[] part = new byte[frame.remaining()];
+            frame.get(part);
+            message.parts[index] = part;
+            message.size += part.length;
+            if (++message.received != count) return;
+            messages.remove(sequence);
+            ByteBuffer assembled = ByteBuffer.allocate(message.size);
+            for (byte[] chunk : message.parts) assembled.put(chunk);
+            event("data", id, new String(assembled.array(), StandardCharsets.UTF_8));
+        }
+        @Override public void onPayloadTransferUpdate(String id, PayloadTransferUpdate update) {}
+    };
+
+    private static final class Incoming {
+        final byte[][] parts;
+        int received;
+        int size;
+        Incoming(int count) { parts = new byte[count][]; }
+    }
+
+    void close() {
+        closed = true;
+        handler.removeCallbacksAndMessages(null);
+        for (AlertDialog dialog : dialogs.values()) dialog.dismiss();
+        dialogs.clear();
+        client.stopDiscovery();
+        client.stopAdvertising();
+        client.stopAllEndpoints();
+        pending.clear();
+        connected.clear();
+        receiving.clear();
+    }
+}

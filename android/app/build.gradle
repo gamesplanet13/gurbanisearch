@@ -66,3 +66,19 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-nearby:19.5.1'
+}
+
+def bundledWeb = layout.buildDirectory.dir('generated/gurbaniAssets')
+tasks.register('bundleGurbaniWeb', Sync) {
+    from(rootProject.projectDir.parentFile) {
+        include '*.html', '*.js', '*.css', 'assets/**'
+        include 'data/banis/**', 'data/anand-ending-salok.json'
+        into 'web'
+    }
+    into bundledWeb
+}
+android.sourceSets.main.assets.srcDir(bundledWeb)
+tasks.named('preBuild') { dependsOn('bundleGurbaniWeb') }

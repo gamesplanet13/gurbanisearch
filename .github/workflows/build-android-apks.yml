@@ -5,6 +5,14 @@ on:
     paths:
       - 'android/**'
       - '.github/workflows/build-android-apks.yml'
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'index.html'
+      - 'projection.html'
+      - 'book.html'
+      - 'gurbani-nearby.js'
+      - '.github/workflows/build-android-apks.yml'
   workflow_dispatch:
 jobs:
   build:
