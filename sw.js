@@ -1,5 +1,5 @@
 /* Games Planet Gurbani — offline app shell. Search corpus stored in IndexedDB by Controller. */
-const VERSION='gurbani-shell-2026-11-30-nearby-v23';
+const VERSION='gurbani-shell-2026-11-30-multisource-v24';
 const CORE=[
  './','./index.html','./searcher.html','./sangat.html','./sangat.js','./sangat-control.js','./gurbani-searcher.css','./gurbani-searcher-sync.js','./projection.html','./book.html','./obs.html','./camera.html',
  './gurbani-desktop-preview.js','./gurbani-desktop-fullscreen.js','./gurbani-screen-preview.js','./gurbani-waheguru-wide.js','./gurbani-updates.js','./gurbani-camera.js','./gurbani-layout.js','./gurbani-book-motion.js','./gurbani-peer-manager.js','./gurbani-nearby.js','./peerjs-1.5.5.min.js',
@@ -32,6 +32,8 @@ self.addEventListener('fetch',event=>{
  if(url.origin!==self.location.origin)return;
  const scopePath=new URL('./',self.location.href).pathname;
  if(!url.pathname.startsWith(scopePath))return;
+ // Corpus chunks are verified and stored in IndexedDB; do not duplicate them in Cache Storage.
+ if(url.pathname.startsWith(scopePath+'data/offline-packs/'))return;
  event.respondWith((async()=>{
   const cache=await caches.open(VERSION);
   const navigation=request.mode==='navigate';
