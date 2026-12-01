@@ -102,6 +102,9 @@ public class MainActivity extends SessionActivity {
                 }
                 return super.shouldInterceptRequest(view, request);
             }
+            @Override public void onPageFinished(WebView view, String url) {
+                if (isNearbyPage()) view.evaluateJavascript("window.GurbaniNearbyLink?.resume()", null);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
                 return routeWebLink(request.getUrl(), request.isForMainFrame());
             }
