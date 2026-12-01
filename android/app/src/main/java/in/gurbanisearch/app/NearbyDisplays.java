@@ -304,23 +304,28 @@ final class NearbyDisplays {
 
     private final ConnectionLifecycleCallback lifecycle = new ConnectionLifecycleCallback() {
         @Override public void onConnectionInitiated(String id, ConnectionInfo info) {
-            if (closed || (controller && (!pending.containsKey(id) || info.isIncomingConnection()))
+            if (closed || !activity.isNearbyPage() || (controller && (!pending.containsKey(id) || info.isIncomingConnection()))
                     || (!controller && !info.isIncomingConnection())) {
                 client.rejectConnection(id);
                 return;
             }
-            AlertDialog dialog = new AlertDialog.Builder(activity)
+            AlertDialog.Builder pairing = new AlertDialog.Builder(activity)
                     .setTitle("ਨੇੜਲੀ ਸਕ੍ਰੀਨ ਜੋੜੋ · Nearby pairing")
-                    .setMessage("ਦੂਜੀ ਸਕ੍ਰੀਨ ’ਤੇ ਵੀ ਇਹੋ ਕੋਡ ਹੋਵੇ ਤਾਂ ਹੀ ਜੋੜੋ।\n"
-                            + "Confirm only if the other screen shows the same code.\n\n"
-                            + info.getAuthenticationDigits())
-                    .setPositiveButton("ਜੋੜੋ · Confirm", (d, w) -> client.acceptConnection(id, payloads)
-                            .addOnFailureListener(e -> connectionFailed(id)))
                     .setNegativeButton("Cancel", (d, w) -> client.rejectConnection(id))
-                    .setOnCancelListener(d -> client.rejectConnection(id))
-                    .create();
+                    .setOnCancelListener(d -> client.rejectConnection(id));
+            String digits = info.getAuthenticationDigits();
+            if (controller) {
+                pairing.setMessage("ਦੂਜੀ ਸਕ੍ਰੀਨ ’ਤੇ ਵੀ ਇਹੋ ਕੋਡ ਹੋਵੇ ਤਾਂ ਹੀ ਜੋੜੋ।\n"
+                                + "Confirm only if the other screen shows the same code.\n\n" + digits)
+                        .setPositiveButton("ਜੋੜੋ · Confirm", (d, w) -> acceptNearby(id));
+            } else {
+                pairing.setMessage("ਕੰਟਰੋਲ ਐਪ ’ਤੇ ਇਹ ਕੋਡ ਮਿਲਾਓ।\n"
+                        + "Match this code in the Control app.\n\n" + digits);
+            }
+            AlertDialog dialog = pairing.create();
             dialogs.put(id, dialog);
             dialog.show();
+            if (!controller) acceptNearby(id);
         }
 
         @Override public void onConnectionResult(String id, ConnectionResolution result) {
@@ -346,7 +351,13 @@ final class NearbyDisplays {
         }
     };
 
+    private void acceptNearby(String id) {
+        client.acceptConnection(id, payloads).addOnFailureListener(error -> connectionFailed(id));
+    }
+
     private void connectionFailed(String id) {
+        AlertDialog dialog = dialogs.remove(id);
+        if (dialog != null) dialog.dismiss();
         pending.remove(id);
         event("close", id, "");
         status("Nearby pairing did not complete. Try the display again.");

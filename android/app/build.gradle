@@ -13,8 +13,8 @@ android {
     productFlavors {
         controller {
             dimension 'role'
-            versionCode 20261204
-            versionName '2026.12.01.4'
+            versionCode 20261205
+            versionName '2026.12.01.5'
             applicationIdSuffix '.controller'
             resValue 'string', 'app_name', 'Gurbani Searching Control'
             buildConfigField 'String', 'START_PAGE', '"index.html"'
@@ -40,8 +40,8 @@ android {
         }
         projection {
             dimension 'role'
-            versionCode 20261204
-            versionName '2026.12.01.4'
+            versionCode 20261205
+            versionName '2026.12.01.5'
             applicationIdSuffix '.projection'
             resValue 'string', 'app_name', 'Gurbani Searching Projection'
             buildConfigField 'String', 'START_PAGE', '"projection.html"'
@@ -56,8 +56,8 @@ android {
         }
         book {
             dimension 'role'
-            versionCode 20261204
-            versionName '2026.12.01.4'
+            versionCode 20261205
+            versionName '2026.12.01.5'
             applicationIdSuffix '.book'
             resValue 'string', 'app_name', 'Gurbani Granth View'
             buildConfigField 'String', 'START_PAGE', '"book.html"'
