@@ -128,12 +128,16 @@
   }
 
   window.GurbaniNearbyLink = {
-    controller(after, connect) {
+    controller(after, connect, searchWifi) {
       if (!after) return;
       const group = document.createElement('section');
       const results = document.createElement('div');
       const message = notice();
-      group.append(action('TV ਜੋੜੋ · Connect TV', () => bridge.search()), message, results);
+      group.append(action('TV ਜੋੜੋ · Connect TV', () => {
+        searchWifi?.();
+        status('Starting Nearby scan…');
+        bridge.search();
+      }), message, results);
       after.after(group);
       status = value => { message.textContent = value; };
       attach = (link, display) => {

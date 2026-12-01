@@ -104,13 +104,16 @@ final class NearbyDisplays {
                     Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION};
         }
-        return new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION};
+        if (Build.VERSION.SDK_INT >= 29) {
+            return new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION};
+        }
+        return new String[]{Manifest.permission.ACCESS_COARSE_LOCATION};
     }
 
     private boolean ready(boolean ask) {
         if (closed || !activity.isNearbyPage()) return false;
         if (GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity) != ConnectionResult.SUCCESS) {
-            status("Nearby displays require Google Play services on this device.");
+            status("Nearby requires Google Play services on this device. For a Gurbani receiver on the same network, use Wi-Fi search.");
             return false;
         }
         String[] permissions = permissions();
@@ -118,6 +121,7 @@ final class NearbyDisplays {
             if (activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) continue;
             if (ask && !requesting && !permissionDeclined) {
                 requesting = true;
+                status("Allow the Android permissions prompt to start Nearby pairing.");
                 activity.requestPermissions(permissions, PERMISSION_REQUEST);
             } else if (!requesting) {
                 status("Allow Nearby device permissions to connect locally.");
