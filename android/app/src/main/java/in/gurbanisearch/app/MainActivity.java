@@ -103,7 +103,7 @@ public class MainActivity extends SessionActivity {
                 return super.shouldInterceptRequest(view, request);
             }
             @Override public void onPageFinished(WebView view, String url) {
-                if (isNearbyPage()) view.evaluateJavascript("window.GurbaniNearbyLink?.resume()", null);
+                if (isNearbyPage()) view.evaluateJavascript("window.gbRefreshDisplayDiscovery?.()", null);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
                 return routeWebLink(request.getUrl(), request.isForMainFrame());
@@ -181,7 +181,10 @@ public class MainActivity extends SessionActivity {
     }
 
     boolean isNearbyPage() {
-        return bundledPageUrl != null && web != null && bundledPageUrl.equals(web.getUrl());
+        String current = web == null ? null : web.getUrl();
+        if (bundledPageUrl == null || current == null) return false;
+        Uri uri = Uri.parse(current);
+        return isTrustedOrigin(uri) && ("/gurbanisearch/" + BuildConfig.START_PAGE).equals(uri.getPath());
     }
 
     private WebResourceResponse bundledResource(Uri uri) {
@@ -285,7 +288,7 @@ public class MainActivity extends SessionActivity {
     @Override protected void onResume() {
         super.onResume();
         if (updater != null) updater.resume();
-        if(web!=null)web.evaluateJavascript("window.gbConnectionResume?.()",null);
+        if(web!=null)web.evaluateJavascript("window.gbConnectionResume?.();window.gbRefreshDisplayDiscovery?.()",null);
     }
     @Override protected void onPause() {
         if (updater != null) updater.pause();

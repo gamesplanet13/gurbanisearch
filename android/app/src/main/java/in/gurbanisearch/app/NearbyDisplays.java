@@ -71,6 +71,8 @@ final class NearbyDisplays {
     private boolean permissionDeclined;
     private String advertisement;
     private String advertised;
+    private boolean advertisingStarting;
+    private boolean advertisingRestarting;
 
     NearbyDisplays(MainActivity activity, WebView web, String role) {
         this.activity = activity;
@@ -146,21 +148,36 @@ final class NearbyDisplays {
             }
             advertisement = role + "|" + code + "|" + label;
             if (retry) permissionDeclined = false;
-            if (ready(true)) startAdvertising();
+            if (!ready(true)) return;
+            if (retry && advertised != null && !advertisingStarting && !advertisingRestarting) {
+                client.stopAdvertising();
+                advertised = null;
+                advertisingRestarting = true;
+                handler.postDelayed(() -> {
+                    advertisingRestarting = false;
+                    if (ready(false)) startAdvertising();
+                }, 500);
+                return;
+            }
+            startAdvertising();
         });
     }
 
     private void startAdvertising() {
-        if (advertisement == null || advertisement.equals(advertised)) return;
+        if (advertisement == null || advertisement.equals(advertised) || advertisingStarting || advertisingRestarting) return;
         if (advertised != null) client.stopAdvertising();
         String value = advertisement;
         advertised = value;
+        advertisingStarting = true;
         client.startAdvertising(value, SERVICE, lifecycle,
                 new AdvertisingOptions.Builder().setStrategy(STRATEGY).build())
                 .addOnSuccessListener(unused -> {
+                    advertisingStarting = false;
                     if (value.equals(advertised)) status("Ready for Nearby Control");
+                    if (!closed && !value.equals(advertisement)) startAdvertising();
                 })
                 .addOnFailureListener(e -> {
+                    advertisingStarting = false;
                     if (!value.equals(advertised)) return;
                     advertised = null;
                     status(nearbyError("TV advertising", e));
