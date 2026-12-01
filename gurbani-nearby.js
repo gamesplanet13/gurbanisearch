@@ -133,7 +133,7 @@
       const group = document.createElement('section');
       const results = document.createElement('div');
       const message = notice();
-      group.append(action('ਨੇੜਲੇ TV ਲੱਭੋ · Find Nearby TVs', () => bridge.search()), message, results);
+      group.append(action('TV ਜੋੜੋ · Connect TV', () => bridge.search()), message, results);
       after.after(group);
       status = value => { message.textContent = value; };
       attach = (link, display) => {
@@ -143,7 +143,7 @@
       refresh = () => {
         results.replaceChildren();
         for (const [id, display] of found) {
-          const label = display.name + ' · ' + (display.kind === 'book' ? 'Granth View' : 'Projection') + ' · ' + display.code;
+          const label = display.name + ' · ' + display.code;
           const button = action(label, () => bridge.connect(id));
           button.disabled = connections.has(id);
           results.append(button);
