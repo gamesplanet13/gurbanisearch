@@ -9,7 +9,9 @@
   <style>
     *{box-sizing:border-box}
     .searcher.sangat body{margin:0;color:#f5f3eb;background:#0b0b0b;font:16px system-ui,"Noto Sans Gurmukhi",sans-serif}
-    .sangat-bar{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:12px max(16px,env(safe-area-inset-left)) 10px;background:#171717;border-bottom:1px solid #373737}
+    .sangat-bar{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:30px 16px 10px;background:#171717;border-bottom:1px solid #373737}
+    .sangat-code{position:fixed;top:8px;left:12px;z-index:24;color:#ccc;font:400 14px/1.2 system-ui,sans-serif;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+    .sangat-day .sangat-code{color:#57493a}
     .sangat-bar h1{font-size:19px;font-weight:650;margin:0}
     .sangat-bar .state{color:#b9b3a5;font-size:12px;white-space:nowrap}
     .sangat-bar .state[data-live=true]{color:#efcf88}
@@ -38,9 +40,10 @@
   <script src="gurbani-book-motion.js" defer></script>
   <script src="peerjs-1.5.5.min.js?v=20261118" defer></script>
   <script src="gurbani-peer-manager.js?v=20261133" defer></script>
-  <script src="sangat.js?v=2026111603" defer></script>
+  <script src="sangat.js?v=2026120104" defer></script>
 </head>
 <body>
+  <span id="sangatCode" class="sangat-code" aria-label="Sangat View connection code">•••••</span>
   <button id="sangatMenuButton" class="sangat-menu-button" aria-label="Sangat View settings" aria-expanded="false" aria-controls="sangatSettings">☰</button>
   <aside id="sangatSettings" class="sangat-settings" hidden>
     <h2>ਸੰਗਤ ਵਿਊ · Display Settings</h2>
@@ -56,6 +59,7 @@
     <label><input type="checkbox" id="sangatLari"> ਲੜੀਵਾਰ · Ladisaar</label>
     <label><input type="checkbox" id="sangatDay"> Day theme · ਰੋਸ਼ਨੀ</label>
     <p>Only this viewer's display changes. The Controller remains in charge of the live shabad.</p>
+    <button id="sangatDisconnect" type="button" hidden>ਕੰਟਰੋਲ ਹਟਾਓ · Disconnect Control</button>
     <button id="sangatClose" type="button">Close</button>
   </aside>
   <div class="sangat-bar">

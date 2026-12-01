@@ -729,15 +729,15 @@ if(m.type==='code-change'&&/^\d{5}$/.test(m.code)&&known[key]){
 if(m.type==='identify'){known[key]={code:m.code||codeValue,name:m.name||'Projection',kind:m.kind||known[key]?.kind||'projection',localWaheguru:known[key]?.localWaheguru===true};put('gb-known-devices',known);renderDevices()}
 });
 conn.on('close',()=>{if(connections.get(key)===conn){connections.delete(key);const route=activeCameraRoutes.get(String(codeValue));if(route?.call)route.call.close();activeCameraRoutes.delete(String(codeValue))}renderDevices()});conn.on('error',e=>{if(connections.get(key)===conn)connections.delete(key);conn.close();status('Reconnecting: '+(e.message||'screen unavailable'));renderDevices()});}
-function connectProjection(key,codeValue){
+function connectProjection(key,codeValue,chooseView=false){
  if(pendingUnpairs[key]){
   delete pendingUnpairs[key];put('gb-pending-device-unpairs',pendingUnpairs);
   const old=unpairAttempts.get(key);unpairAttempts.delete(key);if(old)old.close();
  }
- if(!peer||peer.destroyed||peer.disconnected||!peer.open){pendingPair={key,codeValue};$('connStatus').textContent='Offline — reconnecting';status('Waiting for internet connection; pairing will retry');return}
+ if(!peer||peer.destroyed||peer.disconnected||!peer.open){pendingPair={key,codeValue,chooseView};$('connStatus').textContent='Offline — reconnecting';status('Waiting for internet connection; pairing will retry');return}
  const existing=connections.get(key);if(existing&&existing.open)return;if(existing){connections.delete(key);try{existing.close()}catch(_){}}
  status('Connecting to screen '+codeValue+'…');
- const c=peer.connect(peerPrefix+codeValue,{reliable:true,metadata:{controller:myCode}});connections.set(key,c);setupConn(c,key,codeValue);renderDevices();
+ const c=peer.connect(peerPrefix+codeValue,{reliable:true,metadata:{controller:myCode}});if(chooseView)awaitingTvView.add(c);connections.set(key,c);setupConn(c,key,codeValue);renderDevices();
  setTimeout(()=>{if(connections.get(key)===c&&!c.open){connections.delete(key);try{c.close()}catch(_){}renderDevices();status('Could not connect to '+codeValue+'. Connection timed out. Keep both apps online, check the code and try again.')}},20000)
 }
 
@@ -948,7 +948,7 @@ function start(){
  if(typeof GurbaniPeer==='undefined'){ $('connStatus').textContent='Connection library unavailable';return }
  GurbaniPeer.start({id:()=>controlPrefix+myCode,onPeer:p=>{peer=p;p.on('call',showCameraStream)},
  onStatus:message=>{$('connStatus').textContent=message;status(message)},
- onOpen:()=>{searcherSync.connect();retryUnpairs();$('connStatus').textContent='Online';status('Ready to connect');if(pendingCameraCode){const code=pendingCameraCode;pendingCameraCode='';connectCamera(code)}Object.entries(known).forEach(([key,d])=>{if(autoReconnect[key]!==false)connectProjection(key,d.code)});if(pendingPair){const p=pendingPair;pendingPair=null;connectProjection(p.key,p.codeValue)}},
+ onOpen:()=>{searcherSync.connect();retryUnpairs();$('connStatus').textContent='Online';status('Ready to connect');if(pendingCameraCode){const code=pendingCameraCode;pendingCameraCode='';connectCamera(code)}if(pendingPair){const p=pendingPair;pendingPair=null;connectProjection(p.key,p.codeValue,p.chooseView)}Object.entries(known).forEach(([key,d])=>{if(autoReconnect[key]!==false&&!connections.has(key))connectProjection(key,d.code)});},
  onConnection:c=>{
   if(searcherSync.accept(c))return;
   if(c.peer.startsWith(cameraPrefix)){handleCameraConnection(c,c.peer.slice(cameraPrefix.length));return}
@@ -1001,7 +1001,7 @@ function renderWifiDevices(){
    connectCamera(device.code);
   }else{
    status('Connecting to '+device.name+'…');
-   connectProjection(device.code,device.code);
+   connectProjection(device.code,device.code,!isSearcher);
   }};
   row.append(label,button);box.append(row)
  }
@@ -1011,8 +1011,23 @@ window.gbWifiFound=(code,name,kind)=>{
  if(kind==='projection'&&name.startsWith('Camera - ')){kind='camera';name=name.slice(9)}
  if(kind==='projection'&&name.startsWith('QR Payment - ')){kind='qr';name=name.slice(13)}
  wifiDevices.set(kind+':'+code,{code,name:name.slice(0,80),kind});renderWifiDevices();$('wifiStatus').textContent='ਜੋੜਨ ਲਈ ਸਕ੍ਰੀਨ ਚੁਣੋ। · Select a screen to connect.'};
-window.gbWifiFinished=(error)=>{if(error){$('wifiStatus').textContent=error;return}$('wifiStatus').textContent=wifiDevices.size?'ਜੋੜਨ ਲਈ ਸਕ੍ਰੀਨ ਚੁਣੋ। · Select a screen to connect.':'ਕੋਈ ਸਕ੍ਰੀਨ ਨਹੀਂ ਮਿਲੀ। ਪ੍ਰੋਜੈਕਸ਼ਨ ਜਾਂ ਗ੍ਰੰਥ ਵਿਊ ਇੱਕੋ ਵਾਈ-ਫਾਈ ’ਤੇ ਖੁੱਲ੍ਹਾ ਰੱਖੋ। · No devices found. Keep Projection, Granth View, Camera or QR Payment open on the same Wi-Fi.'};
-$('searchWifi').onclick=()=>{wifiDevices.clear();renderWifiDevices();if(!window.GurbaniWifi||typeof window.GurbaniWifi.search!=='function'){$('wifiStatus').textContent='Wi-Fi search is available in the Gurbani Android app. You can still enter a code.';return}$('wifiStatus').textContent='ਵਾਈ-ਫਾਈ ’ਤੇ ਲੱਭ ਰਹੇ ਹਾਂ… · Searching the same Wi-Fi…';try{window.GurbaniWifi.search()}catch(e){$('wifiStatus').textContent='Wi-Fi search unavailable. Use the code.'}};
+window.gbWifiFinished=error=>{
+ $('searchWifi').disabled=false;
+ $('wifiStatus').textContent=error||(
+  wifiDevices.size?'ਜੋੜਨ ਲਈ ਸਕ੍ਰੀਨ ਚੁਣੋ। · Select a screen to connect.':
+  'No Gurbani receiver replied on this network. Open Projection or Granth View on the TV and keep both devices on the same Wi-Fi.');
+};
+$('searchWifi').onclick=()=>{
+ if($('searchWifi').disabled)return;
+ if(typeof window.GurbaniWifi?.search!=='function'){
+  $('wifiStatus').textContent='Wi-Fi search is available in the Gurbani Android app. You can still enter a code.';
+  return;
+ }
+ wifiDevices.clear();renderWifiDevices();
+ $('searchWifi').disabled=true;
+ $('wifiStatus').textContent='ਵਾਈ-ਫਾਈ ’ਤੇ ਲੱਭ ਰਹੇ ਹਾਂ… · Searching the same Wi-Fi…';
+ try{window.GurbaniWifi.search()}catch(e){window.gbWifiFinished('Wi-Fi search unavailable. Enter the code shown on the display.')}
+};
 $('pair').onclick=()=>{const c=$('pairCode').value.trim();if(!/^\d{5}$/.test(c))return status('ਪੰਜ ਅੰਕ ਪਾਓ। · Enter five digits.');connectProjection(c,c)};
 function reconnectSaved(){searcherSync.connect();retryUnpairs();if(peer&&peer.open&&!peer.disconnected){for(const [key,d] of Object.entries(known))if(autoReconnect[key]!==false&&!connections.has(key))connectProjection(key,d.code)}}
 function probeAfterResume(){
@@ -2697,7 +2712,7 @@ if(window.GurbaniNearbyLink&&!isSearcher){
   connections.set(target.code,link);
   setupConn(link,target.code,target.code);
   renderDevices();
- });
+ },()=>$('searchWifi').click());
 }
 renderDevices();start();
 </script><script src="gurbani-desktop-fullscreen.js?v=5" defer></script></body></html>

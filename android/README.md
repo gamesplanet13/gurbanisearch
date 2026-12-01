@@ -10,6 +10,8 @@ The GitHub Actions workflow builds **three independent debug APKs**:
 
 All launch directly in fullscreen Android WebView, support portrait/landscape rotation, and use the same static GitHub Pages PeerJS/WebRTC system.
 
+For local Android builds, run `npm ci` in the repository root before running Gradle. The APK build prepares Projection and Granth View scripts for older Android WebViews.
+
 ## APK download
 
 Open [Actions](https://github.com/gamesplanet13/gurbanisearch/actions/workflows/build-android-apks.yml). Select a successful `Build Gurbani Controller Projection and Book APKs` run, then download:

@@ -8,7 +8,7 @@
   const style=document.createElement('style');
   style.textContent=`
   #gbScreenDim{position:fixed;inset:0;z-index:2147483000;background:#000;pointer-events:none;display:none}
-  #gbDisplayButton{position:fixed;left:8px;top:8px;z-index:2147483002;border:1px solid #87724e;background:#192437e8;color:#f7dea2;border-radius:7px;padding:5px 9px;font-size:13px;min-height:28px;cursor:pointer}
+  #gbDisplayButton{position:fixed;left:78px;top:8px;z-index:2147483002;border:1px solid #87724e;background:#192437e8;color:#f7dea2;border-radius:7px;padding:5px 9px;font-size:13px;min-height:28px;cursor:pointer}
   #gbDisplayPanel{position:fixed;left:8px;top:41px;z-index:2147483002;width:min(245px,calc(100vw - 16px));background:#122036f6;border:1px solid #80724f;border-radius:9px;color:#eee;padding:9px;font:12px system-ui;box-shadow:0 8px 25px #000b}
   #gbDisplayPanel[hidden]{display:none!important}
   #gbDisplayPanel label{display:block;color:#e9d499;margin:7px 0}

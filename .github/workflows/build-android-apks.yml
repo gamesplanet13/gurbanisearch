@@ -4,10 +4,16 @@ on:
     branches: [main]
     paths:
       - 'android/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/prepare-android-displays.mjs'
       - '.github/workflows/build-android-apks.yml'
   pull_request:
     paths:
       - 'android/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/prepare-android-displays.mjs'
       - 'index.html'
       - 'projection.html'
       - 'book.html'
@@ -21,6 +27,11 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
