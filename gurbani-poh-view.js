@@ -53,8 +53,11 @@
     overlay.className = 'gb-poh-pamphlet';
     overlay.hidden = true;
     overlay.setAttribute('aria-label', 'Upcoming Poh Samagam');
-    const image = document.createElement('div');
+    const frame = document.createElement('div');
+    frame.className = 'gb-poh-frame';
+    const image = document.createElement('img');
     image.className = 'gb-poh-art';
+    image.alt = '';
     const copy = document.createElement('div');
     copy.className = 'gb-poh-copy';
     const heading = document.createElement('p');
@@ -68,10 +71,22 @@
     const footer = document.createElement('p');
     footer.textContent = 'ਰਾਮਪੁਰ ਕੀਰਤਨੀ ਜੱਥਾ';
     copy.append(heading, series, title, time, venue, organizer, footer);
-    overlay.append(image, copy);
+    frame.append(image, copy);
+    overlay.append(frame);
     document.body.append(overlay);
     const toggle = window.GurbaniDisplayMenu.menuToggle(enabled, setEnabled);
     container.append(toggle.panel);
+
+    function fitCopy() {
+      if (overlay.hidden) return;
+      let size = frame.clientWidth * .021;
+      copy.style.fontSize = size + 'px';
+      while ((copy.scrollHeight > copy.clientHeight || copy.scrollWidth > copy.clientWidth ||
+             copy.firstElementChild.offsetTop < 0) && size > 1) {
+        size *= .9;
+        copy.style.fontSize = size + 'px';
+      }
+    }
 
     function update() {
       if (!(enabled || publicEnabled) || isBusy()) { overlay.hidden = true; return; }
@@ -84,7 +99,8 @@
         const amrit = /ਅੰਮ੍ਰਿਤ ਵੇਲਾ|amrit vela/i.test([event.titlePa,event.titleEn,event.occasionPa,event.occasionEn].join(' '));
         const gurdwara = !!event.gurdwaraNamePa || /^(?:ਗੁਰਦੁਆਰਾ|gurdwara)/i.test(address);
         const art = amrit ? 'amrit' : gurdwara ? 'gurdwara' : 'home';
-        image.style.backgroundImage = 'url("' + root + 'assets/poh-plate-' + art + '-wide.webp")';
+        const src = root + 'assets/poh-plate-' + art + '-wide.webp';
+        if (image.src !== src) image.src = src;
         title.textContent = name;
         const [year,month,day] = event.date.split('-').map(Number);
         const date = day+' '+months[month-1]+' '+year;
@@ -92,6 +108,7 @@
         venue.textContent = address;
         organizer.textContent = event.organizerLinePa || event.organizerLineEn || '';
         overlay.hidden = false;
+        fitCopy();
       });
     }
     function setEnabled(value) {
@@ -102,6 +119,8 @@
     }
     setInterval(update, 30000);
     window.addEventListener('online', update);
+    window.addEventListener('resize', fitCopy);
+    if (document.fonts) document.fonts.ready.then(fitCopy);
     update();
     return {update, setEnabled, setPublicEnabled(value){ publicEnabled=value;update(); }};
   }
