@@ -2,6 +2,7 @@
   'use strict';
   const root = 'https://gamesplanet13.github.io/Gamesplanet_in/poh-samagam/';
   const key = 'gb-poh-idle-pamphlet';
+  const months = ['ਜਨਵਰੀ','ਫ਼ਰਵਰੀ','ਮਾਰਚ','ਅਪ੍ਰੈਲ','ਮਈ','ਜੂਨ','ਜੁਲਾਈ','ਅਗਸਤ','ਸਤੰਬਰ','ਅਕਤੂਬਰ','ਨਵੰਬਰ','ਦਸੰਬਰ'];
   let schedule = [];
   let freshUntil = 0;
   let request;
@@ -85,7 +86,8 @@
         const art = amrit ? 'amrit' : gurdwara ? 'gurdwara' : 'home';
         image.style.backgroundImage = 'url("' + root + 'assets/poh-plate-' + art + '-wide.webp")';
         title.textContent = name;
-        const date = new Intl.DateTimeFormat('pa-IN', {day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'}).format(new Date(clock(event.date)));
+        const [year,month,day] = event.date.split('-').map(Number);
+        const date = day+' '+months[month-1]+' '+year;
         time.textContent = [date, event.endTime ? event.time+'–'+event.endTime : event.timeNote || event.time].filter(Boolean).join(' · ');
         venue.textContent = address;
         organizer.textContent = event.organizerLinePa || event.organizerLineEn || '';

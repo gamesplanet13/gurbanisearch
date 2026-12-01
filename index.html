@@ -1792,7 +1792,7 @@ refreshOfflineProgress();refreshSourcesAvailability();
 
 // Non-blocking database manager: move the existing Offline Library panel into the bottom hamburger section.
 $('menuDatabaseHost').append($('offlineToolsDetails'));
-$('offlineToolsDetails').open=true;
+$('offlineToolsDetails').open=isSearcher;
 $('databaseInstall').hidden=true;
 let automaticInstallRunning=false,automaticInstallTimer=null,onlineCorpusManifest=null;
 const dbManagerStatus=(message)=>{if(message)$('offlineMessage').textContent=message;};
@@ -2240,17 +2240,16 @@ async function openShabad(x,fromHistory=false,savedEntry=null,loadSavedShabad=nu
 function scrollOpenedReading(toLine){
  const box=$('lines'), selected=toLine&&!isSearcher?box.children[active]:null;
  box.style.paddingBottom='';
- const target=selected||$('shabadCard');
+ const card=$('shabadCard');
  requestAnimationFrame(()=>{
-  if(!target.isConnected)return;
-  if(selected){
-   const offset=(document.querySelector('header')?.getBoundingClientRect().bottom||0)+8;
-   selected.style.scrollMarginTop=offset+'px';
-   const available=document.documentElement.scrollHeight-innerHeight;
-   const needed=window.scrollY+selected.getBoundingClientRect().top-offset;
-   if(needed>available)box.style.paddingBottom=Math.ceil(needed-available)+'px';
+  if(!card.isConnected)return;
+  if(selected?.isConnected){
+   const top=box.scrollTop+selected.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientTop;
+   const available=box.scrollHeight-box.clientHeight;
+   if(top>available)box.style.paddingBottom=Math.ceil(top-available)+'px';
+   box.scrollTop=top;
   }
-  target.scrollIntoView({behavior:'smooth',block:'start'});
+  card.scrollIntoView({behavior:'smooth',block:'start'});
  });
 }
 function setMain(i){if(!currentShabad||!lines[i])return;currentShabad.mainIndex=i;saveHistory();renderHistory();renderLines();status('Main Line set to '+(i+1))}
