@@ -1,0 +1,47 @@
+.gb-menu-category { margin: .45em 0; }
+.gb-menu-category > summary { cursor: pointer; padding: .4em 0; font-weight: 600; }
+.gb-menu-category > a { display: inline-block; margin-top: .4em; color: inherit; }
+.gb-poh-pamphlet[hidden] { display: none !important; }
+.gb-poh-pamphlet {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  background: #17100c;
+  color: #fff0cf;
+  font: 400 2.8vh/1.35 "Noto Sans Gurmukhi", system-ui, sans-serif;
+  overflow: hidden;
+}
+.gb-poh-art {
+  flex: 0 0 53%;
+  background: #20160e center / contain no-repeat;
+}
+.gb-poh-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1 1 47%;
+  min-width: 0;
+  padding: 3vh 2.8vw;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+.gb-poh-copy h1 { font-size: 1.35em; line-height: 1.24; margin: .35em 0; }
+.gb-poh-copy p { margin: .32em 0; }
+.gb-poh-copy p:empty { display: none; }
+@media (orientation: portrait) {
+  .gb-poh-pamphlet {
+    width: 100vh;
+    height: 100vw;
+    top: 0;
+    left: 100vw;
+    transform: rotate(90deg);
+    transform-origin: top left;
+    font-size: 2.8vw;
+  }
+  .gb-poh-copy { padding: 2.7vw 2.8vh; }
+}

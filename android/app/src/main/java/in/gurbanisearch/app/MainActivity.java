@@ -33,9 +33,15 @@ public class MainActivity extends SessionActivity {
     private WifiDiscovery wifiDiscovery;
     private NearbyDisplays nearby;
     private String bundledPageUrl;
+    private String startPage;
+    private static final String VIEW_PREFERENCE = "display_view";
+    private static final boolean UNIFIED_DISPLAY = "projection".equals(BuildConfig.ROLE);
     private static final String SITE = "https://gamesplanet13.github.io/gurbanisearch/";
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        String launchRole = UNIFIED_DISPLAY && "book".equals(getPreferences(MODE_PRIVATE)
+                .getString(VIEW_PREFERENCE, BuildConfig.ROLE)) ? "book" : BuildConfig.ROLE;
+        startPage = "book".equals(launchRole) ? "book.html" : BuildConfig.START_PAGE;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
@@ -70,7 +76,7 @@ public class MainActivity extends SessionActivity {
         android.app.UiModeManager uiMode = getSystemService(android.app.UiModeManager.class);
         boolean tvProjection = ("projection".equals(BuildConfig.ROLE) || "book".equals(BuildConfig.ROLE)) && uiMode != null
                 && uiMode.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
-        String startUrl = SITE + BuildConfig.START_PAGE + "?app=" + BuildConfig.VERSION_CODE
+        String startUrl = SITE + startPage + "?app=" + BuildConfig.VERSION_CODE
                 + (tvProjection ? "&display=tv" : "");
         if ("controller".equals(BuildConfig.ROLE) || "book".equals(BuildConfig.ROLE)
                 || "projection".equals(BuildConfig.ROLE)) bundledPageUrl = startUrl;
@@ -147,12 +153,13 @@ public class MainActivity extends SessionActivity {
                 if (pendingMediaPermission == request) pendingMediaPermission = null;
             }
         });
-        wifiDiscovery = new WifiDiscovery(this, web, BuildConfig.ROLE);
+        wifiDiscovery = new WifiDiscovery(this, web, launchRole);
         web.addJavascriptInterface(wifiDiscovery, "GurbaniWifi");
         if (bundledPageUrl != null) {
-            nearby = new NearbyDisplays(this, web, BuildConfig.ROLE);
+            nearby = new NearbyDisplays(this, web, launchRole);
             web.addJavascriptInterface(nearby, "GurbaniNearby");
         }
+        if (UNIFIED_DISPLAY) web.addJavascriptInterface(new DisplayBridge(), "GurbaniDisplay");
         setContentView(frame);
         updater = new Updater(this);
         web.addJavascriptInterface(new UpdateBridge(), "GurbaniUpdates");
@@ -165,10 +172,10 @@ public class MainActivity extends SessionActivity {
     }
     private void openStartPage() {
         if (bundledPageUrl == null) {
-            web.loadUrl(SITE + BuildConfig.START_PAGE + "?app=" + BuildConfig.VERSION_CODE);
+            web.loadUrl(SITE + startPage + "?app=" + BuildConfig.VERSION_CODE);
             return;
         }
-        try (java.io.InputStream stream = getAssets().open("web/" + BuildConfig.START_PAGE);
+        try (java.io.InputStream stream = getAssets().open("web/" + startPage);
                 java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream()) {
             byte[] buffer = new byte[8192];
             int count;
@@ -184,7 +191,7 @@ public class MainActivity extends SessionActivity {
         String current = web == null ? null : web.getUrl();
         if (bundledPageUrl == null || current == null) return false;
         Uri uri = Uri.parse(current);
-        return isTrustedOrigin(uri) && ("/gurbanisearch/" + BuildConfig.START_PAGE).equals(uri.getPath());
+        return isTrustedOrigin(uri) && ("/gurbanisearch/" + startPage).equals(uri.getPath());
     }
 
     private WebResourceResponse bundledResource(Uri uri) {
@@ -222,6 +229,16 @@ public class MainActivity extends SessionActivity {
         String path = uri.getPath();
         return isTrustedOrigin(uri) && path != null && path.startsWith("/gurbanisearch/apk/")
                 && path.endsWith(".apk");
+    }
+    public final class DisplayBridge {
+        @android.webkit.JavascriptInterface public void switchView(String view) {
+            if (!"projection".equals(view) && !"book".equals(view)) return;
+            runOnUiThread(() -> {
+                if (!isNearbyPage() || startPage.equals(view + ".html")) return;
+                getPreferences(MODE_PRIVATE).edit().putString(VIEW_PREFERENCE, view).apply();
+                recreate();
+            });
+        }
     }
     public final class UpdateBridge {
         @android.webkit.JavascriptInterface public void check() {

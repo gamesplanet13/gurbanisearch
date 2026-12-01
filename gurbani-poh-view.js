@@ -1,0 +1,110 @@
+(function () {
+  'use strict';
+  const root = 'https://gamesplanet13.github.io/Gamesplanet_in/poh-samagam/';
+  const key = 'gb-poh-idle-pamphlet';
+  const months = ['ਜਨਵਰੀ','ਫ਼ਰਵਰੀ','ਮਾਰਚ','ਅਪ੍ਰੈਲ','ਮਈ','ਜੂਨ','ਜੁਲਾਈ','ਅਗਸਤ','ਸਤੰਬਰ','ਅਕਤੂਬਰ','ਨਵੰਬਰ','ਦਸੰਬਰ'];
+  let schedule = [];
+  let freshUntil = 0;
+  let request;
+
+  function clock(date, time) {
+    return Date.parse(date + 'T' + (time || '00:00').padStart(5, '0') + ':00+05:30');
+  }
+
+  function endTime(event) {
+    const start = clock(event.date, event.time);
+    let end = event.endTime;
+    const range = /[-–—]\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i.exec(event.timeNote || '');
+    if (!end && range) {
+      const hours = Number(range[1]) % 12 + (range[3].toUpperCase() === 'PM' ? 12 : 0);
+      end = String(hours).padStart(2, '0') + ':' + (range[2] || '00');
+    }
+    if (!end) return clock(event.date) + 86400000;
+    const finish = clock(event.date, end);
+    return finish + (finish < start ? 86400000 : 0);
+  }
+
+  function loadSchedule() {
+    if (Date.now() < freshUntil) return Promise.resolve(schedule);
+    if (request) return request;
+    request = fetch(root + 'programs-2026.js', {cache:'no-cache'})
+      .then(response => {
+        if (!response.ok) throw Error('Poh schedule unavailable');
+        return response.text();
+      })
+      .then(source => {
+        const match = /window\.POH_INITIAL_PROGRAMS\s*=\s*(\[[\s\S]*?\n\]);/.exec(source);
+        if (!match) throw Error('Poh schedule format changed');
+        schedule = JSON.parse(match[1]).filter(event => !event.noProgram && Number.isFinite(endTime(event)));
+        schedule.sort((a,b) => clock(a.date,a.time)-clock(b.date,b.time));
+        freshUntil = Date.now() + 5 * 60000;
+        return schedule;
+      }).catch(() => schedule).then(events => {
+        request = null;
+        return events;
+      });
+    return request;
+  }
+
+  function create(container, isBusy) {
+    let enabled = localStorage.getItem(key) === 'true';
+    let publicEnabled = false;
+    const overlay = document.createElement('section');
+    overlay.className = 'gb-poh-pamphlet';
+    overlay.hidden = true;
+    overlay.setAttribute('aria-label', 'Upcoming Poh Samagam');
+    const image = document.createElement('div');
+    image.className = 'gb-poh-art';
+    const copy = document.createElement('div');
+    copy.className = 'gb-poh-copy';
+    const heading = document.createElement('p');
+    heading.textContent = 'ਦੀਨ ਦਇਆਲ ਭਰੋਸੇ ਤੇਰੇ ॥ ਸਭੁ ਪਰਵਾਰੁ ਚੜਾਇਆ ਬੇੜੇ ॥';
+    const series = document.createElement('div');
+    series.textContent = 'ਸਫ਼ਰ-ਏ-ਸ਼ਹਾਦਤ 2026 · ਪੋਹ ਮਹੀਨੇ ਦੇ ਗੁਰਮਤਿ ਸਮਾਗਮ';
+    const title = document.createElement('h1');
+    const time = document.createElement('p');
+    const venue = document.createElement('p');
+    const organizer = document.createElement('p');
+    const footer = document.createElement('p');
+    footer.textContent = 'ਰਾਮਪੁਰ ਕੀਰਤਨੀ ਜੱਥਾ';
+    copy.append(heading, series, title, time, venue, organizer, footer);
+    overlay.append(image, copy);
+    document.body.append(overlay);
+    const toggle = window.GurbaniDisplayMenu.menuToggle(enabled, setEnabled);
+    container.append(toggle.panel);
+
+    function update() {
+      if (!(enabled || publicEnabled) || isBusy()) { overlay.hidden = true; return; }
+      loadSchedule().then(events => {
+        const now = Date.now();
+        const event = events.find(row => (row.time ? clock(row.date,row.time) : endTime(row)) > now);
+        if (!event || !(enabled || publicEnabled) || isBusy()) { overlay.hidden = true; return; }
+        const name = event.gurdwaraNamePa || event.titlePa || event.titleEn || '';
+        const address = event.addressPa || event.address || event.addressEn || '';
+        const amrit = /ਅੰਮ੍ਰਿਤ ਵੇਲਾ|amrit vela/i.test([event.titlePa,event.titleEn,event.occasionPa,event.occasionEn].join(' '));
+        const gurdwara = !!event.gurdwaraNamePa || /^(?:ਗੁਰਦੁਆਰਾ|gurdwara)/i.test(address);
+        const art = amrit ? 'amrit' : gurdwara ? 'gurdwara' : 'home';
+        image.style.backgroundImage = 'url("' + root + 'assets/poh-plate-' + art + '-wide.webp")';
+        title.textContent = name;
+        const [year,month,day] = event.date.split('-').map(Number);
+        const date = day+' '+months[month-1]+' '+year;
+        time.textContent = [date, event.endTime ? event.time+'–'+event.endTime : event.timeNote || event.time].filter(Boolean).join(' · ');
+        venue.textContent = address;
+        organizer.textContent = event.organizerLinePa || event.organizerLineEn || '';
+        overlay.hidden = false;
+      });
+    }
+    function setEnabled(value) {
+      enabled = value;
+      toggle.checkbox.checked = value;
+      localStorage.setItem(key, String(value));
+      update();
+    }
+    setInterval(update, 30000);
+    window.addEventListener('online', update);
+    update();
+    return {update, setEnabled, setPublicEnabled(value){ publicEnabled=value;update(); }};
+  }
+
+  window.GurbaniPohView = {create};
+})();

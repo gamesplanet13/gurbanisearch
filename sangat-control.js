@@ -1,6 +1,6 @@
 'use strict';
 
-window.setupSangatPublisher = function (menu, currentContent) {
+window.setupSangatPublisher = function (menu, currentContent, showPamphlet = () => false) {
   const base = 'https://sangat-view-live.gamesplanet.chatgpt.site';
   const endpoint = base + '/live';
   const grantStorage = 'gb-sangat-control-approval';
@@ -166,6 +166,7 @@ window.setupSangatPublisher = function (menu, currentContent) {
         })):[]
       };
     }
+    if(!selection&&showPamphlet())selection={mode:"poh-idle",verse:"",bookLines:[]};
     latestSelection=selection;
     broadcastPublic();
     if(legacyKey){
