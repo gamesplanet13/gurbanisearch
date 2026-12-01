@@ -171,8 +171,9 @@ function acceptControl(connection){
   if(message.type==='project'){
    if('content' in message){
     const next=message.content;
-    if(next!==null&&(typeof next!=='object'||!Array.isArray(next.bookLines)||
-      next.bookLines.length>400||next.bookLines.some(row=>typeof row!=='string'||row.length>500)))return;
+    if(next!==null&&(typeof next!=='object'||(Array.isArray(next.bookLines)
+      ? next.bookLines.length>400||next.bookLines.some(row=>typeof row!=='string'||row.length>500)
+      : typeof next.verse!=='string'||next.verse.length>8000)))return;
     content=next;render(content);setLive(true);
    }
    if(message.rev!==undefined)send({type:'applied',rev:message.rev});
