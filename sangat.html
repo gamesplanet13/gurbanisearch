@@ -40,25 +40,26 @@
   <script src="gurbani-book-motion.js" defer></script>
   <script src="peerjs-1.5.5.min.js?v=20261118" defer></script>
   <script src="gurbani-peer-manager.js?v=20261133" defer></script>
-  <script src="sangat.js?v=2026120105" defer></script>
-</head>
+  <script src="gurbani-display-menu.js"></script><script src="gurbani-poh-view.js"></script>
+  <script src="sangat.js?v=2026120201" defer></script>
+<link rel="stylesheet" href="gurbani-display-menu.css"></head>
 <body>
   <span id="sangatCode" class="sangat-code" aria-label="Sangat View connection code">•••••</span>
   <button id="sangatMenuButton" class="sangat-menu-button" aria-label="Sangat View settings" aria-expanded="false" aria-controls="sangatSettings">☰</button>
   <aside id="sangatSettings" class="sangat-settings" hidden>
     <h2>ਸੰਗਤ ਵਿਊ · Display Settings</h2>
-    <strong>Shabad · ਸ਼ਬਦ</strong>
+    <details class="gb-menu-category"><summary>Shabad · ਸ਼ਬਦ</summary>
     <label><input type="checkbox" data-field="sg" checked> Gurmukhi · ਗੁਰਮੁਖੀ</label>
     <label><input type="checkbox" data-field="sh"> Hindi · हिन्दी</label>
     <label><input type="checkbox" data-field="se"> English / Roman</label>
-    <strong>Arth · ਅਰਥ</strong>
+    </details><details class="gb-menu-category"><summary>Arth · ਅਰਥ</summary>
     <label><input type="checkbox" data-field="mp"> Punjabi / Gurmukhi</label>
     <label><input type="checkbox" data-field="mh"> Hindi · हिन्दी</label>
     <label><input type="checkbox" data-field="me"> English</label>
-    <h2>Reading</h2>
+    </details><details class="gb-menu-category"><summary>Reading</summary>
     <label><input type="checkbox" id="sangatLari"> ਲੜੀਵਾਰ · Ladisaar</label>
     <label><input type="checkbox" id="sangatDay"> Day theme · ਰੋਸ਼ਨੀ</label>
-    <p>Only this viewer's display changes. The Controller remains in charge of the live shabad.</p>
+    </details>
     <button id="sangatDisconnect" type="button" hidden>ਕੰਟਰੋਲ ਹਟਾਓ · Disconnect Control</button>
     <button id="sangatClose" type="button">Close</button>
   </aside>

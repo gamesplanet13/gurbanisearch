@@ -58,7 +58,12 @@ function textRow(fragment,kind,text){
 }
 let displayed = [];
 let highlighted = null;
+let latestPohContent=null;
+const pohView=GurbaniPohView.create(menu,()=>!!(latestPohContent&&(latestPohContent.mode==='waheguru'||
+  latestPohContent.verse||latestPohContent.bookLines?.length)));
 function render(content) {
+ latestPohContent=content;
+ pohView.setPublicEnabled(content?.mode==='poh-idle');
  const blessing=content?.mode==='waheguru';
  const rows=(!blessing&&content)?(Array.isArray(content.bookLines)&&content.bookLines.length?content.bookLines:(content.verse?[content.verse]:[])):[];
  const detailsByLine=Array.isArray(content?.lineData)?content.lineData:[];
@@ -167,6 +172,7 @@ function acceptControl(connection){
    return;
   }
   if(!authorized||directConnection!==connection||token!==owner)return;
+  if(message.type==='poh-pamphlet'&&typeof message.enabled==='boolean'){pohView.setEnabled(message.enabled);return}
   if(message.type==='ping'){send({type:'pong',id:message.id});return}
   if(message.type==='project'){
    if('content' in message){
