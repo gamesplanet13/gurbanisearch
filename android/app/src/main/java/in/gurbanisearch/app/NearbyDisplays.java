@@ -2,6 +2,9 @@ package in.gurbanisearch.app;
 
 import android.Manifest;
 import android.app.AlertDialog;
+import android.bluetooth.BluetoothManager;
+import android.net.wifi.WifiManager;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
@@ -11,6 +14,8 @@ import android.webkit.WebView;
 
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.nearby.connection.ConnectionsStatusCodes;
 import com.google.android.gms.nearby.Nearby;
 import com.google.android.gms.nearby.connection.AdvertisingOptions;
 import com.google.android.gms.nearby.connection.ConnectionInfo;
@@ -56,6 +61,13 @@ final class NearbyDisplays {
     private final Map<String, Map<Long, Incoming>> receiving = new HashMap<>();
     private boolean closed;
     private boolean requesting;
+    private boolean startingDiscovery;
+    private boolean discovering;
+    private final Runnable emptyScanNotice = () -> {
+        if (discovering && endpoints.isEmpty() && pending.isEmpty()) {
+            status("Scan is running. Open Gurbani Projection or Granth View on the TV and select Nearby pairing.");
+        }
+    };
     private boolean permissionDeclined;
     private String advertisement;
     private String advertised;
@@ -151,7 +163,7 @@ final class NearbyDisplays {
                 .addOnFailureListener(e -> {
                     if (!value.equals(advertised)) return;
                     advertised = null;
-                    status("Nearby unavailable. Turn on Wi-Fi and Bluetooth, then try again.");
+                    status(nearbyError("TV advertising", e));
                 });
     }
 
@@ -163,22 +175,93 @@ final class NearbyDisplays {
         });
     }
 
+    private boolean bluetoothOn() {
+        BluetoothManager manager = activity.getSystemService(BluetoothManager.class);
+        try {
+            return manager != null && manager.getAdapter() != null && manager.getAdapter().isEnabled();
+        } catch (SecurityException denied) {
+            return false;
+        }
+    }
+
+    private boolean wifiOn() {
+        WifiManager manager = (WifiManager) activity.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        return manager != null && manager.isWifiEnabled();
+    }
+
     private void startDiscovery() {
-        client.stopDiscovery();
+        if (startingDiscovery) return;
+        if (!bluetoothOn() && !wifiOn()) {
+            status("Turn on Wi-Fi and Bluetooth, then tap Connect TV. Joining a Wi-Fi network is optional.");
+            return;
+        }
+        startingDiscovery = true;
+        handler.removeCallbacks(emptyScanNotice);
+        if (discovering) {
+            client.stopDiscovery();
+            discovering = false;
+            handler.postDelayed(() -> discover(true), 500);
+        } else {
+            discover(true);
+        }
+    }
+
+    private static int statusCode(Exception error) {
+        return error instanceof ApiException ? ((ApiException) error).getStatusCode() : -1;
+    }
+
+    private String nearbyError(String operation, Exception error) {
+        int code = statusCode(error);
+        android.util.Log.w("GurbaniNearby", operation + " failed (" + code + ")", error);
+        String reason = code < 0 ? error.getClass().getSimpleName()
+                : ConnectionsStatusCodes.getStatusCodeString(code) + " " + code;
+        if (error instanceof SecurityException || reason.contains("MISSING_PERMISSION")) {
+            return operation + " needs permission. Allow Nearby devices in Android app settings (" + reason + ").";
+        }
+        if (code == ConnectionsStatusCodes.STATUS_BLUETOOTH_ERROR || !bluetoothOn() || !wifiOn()) {
+            return operation + " could not start. Turn on Wi-Fi and Bluetooth and try again (" + reason + ").";
+        }
+        return operation + " could not start (" + reason + ").";
+    }
+
+    private void discover(boolean canRetry) {
+        if (!ready(false)) {
+            startingDiscovery = false;
+            return;
+        }
         endpoints.clear();
         event("clear", "", "");
+        status("Searching for nearby Gurbani TVs…");
         client.startDiscovery(SERVICE, discovery,
                 new DiscoveryOptions.Builder().setStrategy(STRATEGY).build())
-                .addOnSuccessListener(unused -> status("Searching for nearby displays…"))
-                .addOnFailureListener(e -> status("Nearby scan unavailable. Turn on Wi-Fi and Bluetooth, then try again."));
+                .addOnSuccessListener(unused -> {
+                    if (closed) return;
+                    startingDiscovery = false;
+                    discovering = true;
+                    handler.postDelayed(emptyScanNotice, 12000);
+                })
+                .addOnFailureListener(error -> {
+                    if (closed) return;
+                    int code = statusCode(error);
+                    if (canRetry && (code == ConnectionsStatusCodes.STATUS_ALREADY_DISCOVERING
+                            || code == ConnectionsStatusCodes.STATUS_BLUETOOTH_ERROR)) {
+                        client.stopDiscovery();
+                        handler.postDelayed(() -> discover(false), 700);
+                        return;
+                    }
+                    startingDiscovery = false;
+                    status(nearbyError("Nearby scan", error));
+                });
     }
 
     private final EndpointDiscoveryCallback discovery = new EndpointDiscoveryCallback() {
         @Override public void onEndpointFound(String id, DiscoveredEndpointInfo info) {
             String name = info.getEndpointName();
             if (!SERVICE.equals(info.getServiceId()) || !name.matches("(projection|book)\\|[0-9]{5}\\|.{1,80}")) return;
+            if (closed) return;
             endpoints.put(id, name);
             event("found", id, name);
+            status("Select a TV to connect.");
         }
         @Override public void onEndpointLost(String id) {
             endpoints.remove(id);
