@@ -1129,10 +1129,10 @@ function receiveControlSelection(selection,content,source){
 function publish(payload,projectionOnly=false,force=false,fromSync=false){
  // Public Sangat broadcast follows the Controller's current selection independently
  // of the private Projection ON/OFF switch. Viewers never need pairing.
- if(!isSearcher&&sangatPublisher&&Object.hasOwn(payload,'content'))sangatPublisher.send(payload.content);
+ if(!isSearcher&&sangatPublisher&&Object.prototype.hasOwnProperty.call(payload,'content'))sangatPublisher.send(payload.content);
  if(!projectionIsOn&&!force&&payload.content!==null)return 0;
- const synced=!fromSync&&Object.hasOwn(payload,'content')&&(!payload.content||payload.content.mode==='waheguru'||Array.isArray(payload.content.bookLines))&&searcherSync.send(payload.content);
- const syncSelection=Object.hasOwn(payload,'content')&&
+ const synced=!fromSync&&Object.prototype.hasOwnProperty.call(payload,'content')&&(!payload.content||payload.content.mode==='waheguru'||Array.isArray(payload.content.bookLines))&&searcherSync.send(payload.content);
+ const syncSelection=Object.prototype.hasOwnProperty.call(payload,'content')&&
   (payload.content===null||payload.content.mode==='waheguru'||payload.content.mode==='custom'||Array.isArray(payload.content.bookLines));
  if(syncSelection){
   lastSelection={time:Math.max(Date.now(),(lastSelection?.time||0)+1),id:randomId()};
