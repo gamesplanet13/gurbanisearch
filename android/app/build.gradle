@@ -83,6 +83,15 @@ tasks.register('bundleGurbaniWeb', Sync) {
         into 'web'
     }
     into bundledWeb
+    inputs.files rootProject.file('../scripts/prepare-android-displays.mjs'),
+        rootProject.file('../package-lock.json')
+    doLast {
+        project.exec {
+            workingDir rootProject.projectDir.parentFile
+            commandLine 'node', 'scripts/prepare-android-displays.mjs',
+                bundledWeb.get().dir('web').asFile.absolutePath
+        }
+    }
 }
 android.sourceSets.main.assets.srcDir(bundledWeb)
 tasks.named('preBuild') { dependsOn('bundleGurbaniWeb') }

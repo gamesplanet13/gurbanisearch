@@ -103,12 +103,92 @@ try {
     render(content);
   }
 } catch (_) {}
-// Internet-based public viewing with no login, pairing or editing controls.
+// The public viewer automatically receives the live feed when no direct Control is paired.
 // PeerJS is an independent fallback for an unavailable hosted live service.
 const broadcasterId='gurbani-sangat-public-v1';
-let viewerPeer=null,liveChannel=null,lastPeerAt=0;
+let viewerPeer=null,liveChannel=null,lastPeerAt=0,directConnection=null;
+const codeKey='gb-sangat-display-code', ownerKey='gb-sangat-display-owner';
+function preference(key,value){
+ try{
+  if(value===undefined)return localStorage.getItem(key);
+  if(value===null)localStorage.removeItem(key);
+  else localStorage.setItem(key,value);
+ }catch(_){}
+}
+let pairingCode=preference(codeKey),owner=preference(ownerKey);
+const disconnectControl=document.getElementById('sangatDisconnect');
+disconnectControl.hidden=!owner;
+function saveOwner(token){
+ owner=token;preference(ownerKey,token);
+ disconnectControl.hidden=!token;
+}
+disconnectControl.onclick=()=>{
+ const connection=directConnection;
+ saveOwner(null);
+ if(connection?.open)connection.send({type:'unpaired'});
+ if(connection)setTimeout(()=>connection.close(),250);
+};
+function showPairingCode(){
+ if(!/^[0-9]{5}$/.test(pairingCode||'')){
+  pairingCode=String(10000+(crypto.getRandomValues(new Uint32Array(1))[0]%90000));
+  preference(codeKey,pairingCode);
+ }
+ document.getElementById('sangatCode').textContent=pairingCode;
+}
+showPairingCode();
+
+function acceptControl(connection){
+ let authorized=false;
+ const send=packet=>{if(connection.open)connection.send(packet)};
+ const identify={kind:'sangat',name:'Sangat View',code:pairingCode,deviceId:pairingCode};
+ const deadline=setTimeout(()=>{if(!authorized)connection.close()},25000);
+ connection.on('open',()=>send({...identify,type:'hello'}));
+ connection.on('data',message=>{
+  if(!message||typeof message!=='object')return;
+  const token=message.token;
+  if(message.type==='auth'&&typeof token==='string'&&token.length>0&&token.length<=128){
+   if((owner&&owner!==token)||(!owner&&!window.confirm('ਇਸ ਕੰਟਰੋਲ ਨੂੰ ਜੋੜਨਾ ਹੈ? · Connect this Gurbani Control?'))){
+    send({type:'rejected'});setTimeout(()=>connection.close(),250);return;
+   }
+   clearTimeout(deadline);
+   saveOwner(token);authorized=true;
+   const previous=directConnection;
+   directConnection=connection;
+   if(previous&&previous!==connection)previous.close();
+   send({...identify,type:'accepted'});
+   setLive(true);
+   return;
+  }
+  if(message.type==='remove-pairing'&&owner&&token===owner){
+   saveOwner(null);
+   send({type:'unpaired'});
+   if(directConnection&&directConnection!==connection)directConnection.close();
+   setTimeout(()=>connection.close(),250);
+   return;
+  }
+  if(!authorized||directConnection!==connection||token!==owner)return;
+  if(message.type==='ping'){send({type:'pong',id:message.id});return}
+  if(message.type==='project'){
+   if('content' in message){
+    const next=message.content;
+    if(next!==null&&(typeof next!=='object'||!Array.isArray(next.bookLines)||
+      next.bookLines.length>400||next.bookLines.some(row=>typeof row!=='string'||row.length>500)))return;
+    content=next;render(content);setLive(true);
+   }
+   if(message.rev!==undefined)send({type:'applied',rev:message.rev});
+  }
+ });
+ const drop=()=>{
+  clearTimeout(deadline);
+  if(directConnection!==connection)return;
+  directConnection=null;lastPeerAt=0;etag=null;revision=null;
+  content=null;render(content);sync();
+ };
+ connection.on('close',drop);
+ connection.on('error',()=>{drop();connection.close()});
+}
 function acceptLive(packet){
-  if(!packet||packet.type!=='sangat-live'||!Number.isFinite(packet.revision))return;
+  if(directConnection||!packet||packet.type!=='sangat-live'||!Number.isFinite(packet.revision))return;
   const next=packet.content;
   if(next!==null&&(typeof next!=='object'||!Array.isArray(next.bookLines)||
       next.bookLines.length>400||next.bookLines.some(v=>typeof v!=='string'||v.length>500)))return;
@@ -134,14 +214,11 @@ function connectPublic(){
 }
 if(window.GurbaniPeer&&typeof window.Peer==='function'){
   window.GurbaniPeer.start({
-    id:()=>{
-      const bytes=crypto.getRandomValues(new Uint8Array(12));
-      return 'gurbani-sangat-view-'+Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
-    },
+    id:()=> 'gurbani-projection-v1-'+pairingCode,
     onPeer:p=>{viewerPeer=p},
     onOpen:connectPublic,
-    onConnection:c=>c.close(),
-    onCollision:()=>{},
+    onConnection:acceptControl,
+    onCollision:()=>{pairingCode=null;showPairingCode()},
     onTargetUnavailable:()=>{},
     onStatus:()=>{}
   });
@@ -149,7 +226,7 @@ if(window.GurbaniPeer&&typeof window.Peer==='function'){
 }
 function setLive(online) {
   const activePeer=liveChannel?.open&&Date.now()-lastPeerAt<45000;
-  const live=online||activePeer;
+  const live=!!directConnection||online||activePeer;
   status.dataset.live=String(live&&!!content);
   status.textContent=live?(content?'● ਲਾਈਵ':'ਉਡੀਕ ਜਾਰੀ ਹੈ'):'ਦੁਬਾਰਾ ਜੁੜ ਰਹੇ ਹਾਂ…';
 }
@@ -166,7 +243,7 @@ async function sync() {
       const packet = await response.json();
       etag = response.headers.get('etag');
       // Prefer active Internet live updates over an older hosted snapshot.
-      if(Date.now()-lastPeerAt>45000&&revision!==packet.revision){
+      if(!directConnection&&Date.now()-lastPeerAt>45000&&revision!==packet.revision){
         revision=packet.revision;
         content=packet.content;
         render(content);
