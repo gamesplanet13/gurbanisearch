@@ -2,13 +2,23 @@ package in.gurbanisearch.app;
 
 import android.app.Activity;
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.wifi.WifiManager;
+import android.os.SystemClock;
 import android.os.Build;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.net.Inet4Address;
 import java.net.InetAddress;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.net.InetSocketAddress;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
@@ -27,11 +37,10 @@ public final class WifiDiscovery {
     private volatile String code = "";
     private volatile String deviceName = "";
     private volatile DatagramSocket listener;
-    private WifiManager.MulticastLock lock;
+    private boolean listening;
 
     WifiDiscovery(Activity activity, WebView web, String role) {
         this.activity = activity; this.web = web; this.role = role;
-        if (advertises(role)) listen();
     }
     private static boolean advertises(String role) {
         return "projection".equals(role) || "book".equals(role) || "camera".equals(role);
@@ -43,41 +52,131 @@ public final class WifiDiscovery {
         if (!advertises(role) || value == null || !value.matches("[0-9]{5}")) return;
         code = value;
         deviceName = name == null ? "" : name.trim().substring(0, Math.min(name.trim().length(), 50));
+        listen();
     }
     @JavascriptInterface public void search() {
         if (!("controller".equals(role) || "searcher".equals(role))) return;
         synchronized (this) { if (scanning) return; scanning = true; }
         new Thread(() -> {
             String error = "";
-            String nonce = UUID.randomUUID().toString();
-            try (DatagramSocket socket = new DatagramSocket()) {
-                socket.setBroadcast(true); socket.setSoTimeout(600);
-                byte[] query = (QUERY + nonce).getBytes(StandardCharsets.UTF_8);
-                InetAddress broadcast = InetAddress.getByName("255.255.255.255");
-                long until = System.currentTimeMillis() + 7000, next = 0;
-                while (running && System.currentTimeMillis() < until) {
-                    if (System.currentTimeMillis() >= next) {
-                        socket.send(new DatagramPacket(query, query.length, broadcast, PORT));
-                        next = System.currentTimeMillis() + 1500;
-                    }
-                    try {
-                        byte[] data = new byte[1200]; DatagramPacket packet = new DatagramPacket(data, data.length); socket.receive(packet);
-                        JSONObject reply = new JSONObject(new String(packet.getData(), 0, packet.getLength(), StandardCharsets.UTF_8));
-                        String c = reply.optString("code", ""), n = reply.optString("name", "Projection"), k = reply.optString("role", "");
-                        if (!nonce.equals(reply.optString("nonce")) || !"GURBANI_DISPLAY_V1".equals(reply.optString("type")) || !c.matches("[0-9]{5}") || !("book".equals(k) || "projection".equals(k))) continue;
-                        n = n.substring(0, Math.min(80, n.length()));
-                        callback("if(window.gbWifiFound)window.gbWifiFound(" + JSONObject.quote(c) + "," + JSONObject.quote(n) + "," + JSONObject.quote(k) + ")");
-                    } catch (SocketTimeoutException ignored) {} catch (org.json.JSONException ignored) {}
+            List<ScanSocket> sockets = new ArrayList<>();
+            try {
+                openLanSockets(sockets);
+                if (sockets.isEmpty()) {
+                    error = "No usable local Wi-Fi or Ethernet. Connect this phone and the TV to the same network.";
+                } else {
+                    scan(sockets);
                 }
-            } catch (Exception e) { error = "Wi-Fi search unavailable. Check Wi-Fi and try again."; }
-            finally {
+            } catch (Exception e) {
+                android.util.Log.w("GurbaniWifi", "Wi-Fi scan failed", e);
+                error = "Wi-Fi scan could not start: " + e.getClass().getSimpleName();
+            } finally {
+                for (ScanSocket socket : sockets) socket.socket.close();
                 scanning = false;
                 callback("if(window.gbWifiFinished)window.gbWifiFinished(" + JSONObject.quote(error) + ")");
             }
         }, "gurbani-wifi-search").start();
     }
-    private void listen() {
+
+    private void openLanSockets(List<ScanSocket> sockets) {
+        ConnectivityManager manager = activity.getSystemService(ConnectivityManager.class);
+        if (manager == null) return;
+        for (Network network : manager.getAllNetworks()) {
+            NetworkCapabilities capabilities = manager.getNetworkCapabilities(network);
+            LinkProperties links = manager.getLinkProperties(network);
+            if (capabilities == null || links == null || !(capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                    || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))) continue;
+            for (LinkAddress link : links.getLinkAddresses()) {
+                InetAddress address = link.getAddress();
+                int prefix = link.getPrefixLength();
+                if (!(address instanceof Inet4Address) || prefix < 1 || prefix > 30
+                        || address.isLoopbackAddress() || address.isLinkLocalAddress()) continue;
+                try {
+                    DatagramSocket socket = new DatagramSocket(null);
+                    try {
+                        // Keep local packets on Wi-Fi even when Android defaults to mobile data.
+                        network.bindSocket(socket);
+                        socket.bind(new InetSocketAddress(address, 0));
+                        socket.setBroadcast(true);
+                        socket.setSoTimeout(250);
+                        sockets.add(new ScanSocket(socket, broadcastFor(address, prefix)));
+                    } catch (IOException | RuntimeException failure) {
+                        socket.close();
+                        throw failure;
+                    }
+                } catch (IOException | RuntimeException failure) {
+                    android.util.Log.w("GurbaniWifi", "Could not open LAN scan socket", failure);
+                }
+                break;
+            }
+        }
+    }
+
+    static InetAddress broadcastFor(InetAddress address, int prefix) throws IOException {
+        byte[] bytes = address.getAddress();
+        for (int i = 0; i < bytes.length; i++) {
+            int bits = Math.max(0, Math.min(8, prefix - (8 * i)));
+            bytes[i] = (byte) (bytes[i] | ((1 << (8 - bits)) - 1));
+        }
+        return InetAddress.getByAddress(bytes);
+    }
+
+    private void scan(List<ScanSocket> sockets) throws IOException {
+        String nonce = UUID.randomUUID().toString();
+        byte[] query = (QUERY + nonce).getBytes(StandardCharsets.UTF_8);
+        byte[] data = new byte[1200];
+        InetAddress limitedBroadcast = InetAddress.getByName("255.255.255.255");
+        long until = SystemClock.elapsedRealtime() + 7500, next = 0;
+        IOException lastFailure = null;
+        while (running && SystemClock.elapsedRealtime() < until) {
+            if (SystemClock.elapsedRealtime() >= next) {
+                boolean sent = false;
+                for (ScanSocket target : sockets) {
+                    for (InetAddress address : new InetAddress[]{target.broadcast, limitedBroadcast}) {
+                        try {
+                            target.socket.send(new DatagramPacket(query, query.length, address, PORT));
+                            sent = true;
+                        } catch (IOException failure) {
+                            lastFailure = failure;
+                        }
+                    }
+                }
+                if (!sent && lastFailure != null) throw lastFailure;
+                next = SystemClock.elapsedRealtime() + 1400;
+            }
+            for (ScanSocket target : sockets) {
+                DatagramPacket packet = new DatagramPacket(data, data.length);
+                try {
+                    target.socket.receive(packet);
+                    JSONObject reply = new JSONObject(new String(packet.getData(), 0, packet.getLength(), StandardCharsets.UTF_8));
+                    String c = reply.optString("code", ""), n = reply.optString("name", "Projection"), k = reply.optString("role", "");
+                    if (!nonce.equals(reply.optString("nonce")) || !"GURBANI_DISPLAY_V1".equals(reply.optString("type"))
+                            || !c.matches("[0-9]{5}") || !("book".equals(k) || "projection".equals(k))) continue;
+                    n = n.substring(0, Math.min(80, n.length()));
+                    callback("if(window.gbWifiFound)window.gbWifiFound(" + JSONObject.quote(c) + "," + JSONObject.quote(n) + "," + JSONObject.quote(k) + ")");
+                } catch (SocketTimeoutException | org.json.JSONException ignored) { }
+                catch (IOException failure) {
+                    if (sockets.size() == 1) throw failure;
+                }
+            }
+        }
+    }
+
+    private static final class ScanSocket {
+        final DatagramSocket socket;
+        final InetAddress broadcast;
+
+        ScanSocket(DatagramSocket socket, InetAddress broadcast) {
+            this.socket = socket;
+            this.broadcast = broadcast;
+        }
+    }
+
+    private synchronized void listen() {
+        if (!running || listening) return;
+        listening = true;
         new Thread(() -> {
+            WifiManager.MulticastLock lock = null;
             try {
                 WifiManager wifi = (WifiManager) activity.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
                 if (wifi != null) { try { lock = wifi.createMulticastLock("gurbani-discovery"); lock.setReferenceCounted(false); lock.acquire(); } catch (Exception e) { android.util.Log.w("GurbaniWifi", "Wi-Fi lock unavailable", e); } }
@@ -102,7 +201,11 @@ public final class WifiDiscovery {
                     } catch (SocketTimeoutException ignored) {} catch (org.json.JSONException ignored) {}
                 }
             } catch (Exception e) { android.util.Log.w("GurbaniWifi", "Discovery listener unavailable", e); }
-            finally { if (listener != null) listener.close(); if (lock != null && lock.isHeld()) lock.release(); }
+            finally {
+                if (listener != null) listener.close();
+                if (lock != null && lock.isHeld()) lock.release();
+                synchronized (this) { listening = false; }
+            }
         }, "gurbani-wifi-listen").start();
     }
     void close() { running = false; if (listener != null) listener.close(); }

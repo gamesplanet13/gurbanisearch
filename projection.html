@@ -496,6 +496,7 @@ function start(){
  onTargetUnavailable:()=>{setPairingStatus('Controller not found. Open Controller and check its code.')}});
 }
 $('join').onclick=()=>{const c=$('controllerCode').value.trim();if(!/^\d{5}$/.test(c))return $('status').textContent='Enter 5-digit controller code';connectController(c)};
+window.gbRefreshDisplayDiscovery=advertiseWifi;
 function advertiseWifi(){window.GurbaniNearbyLink?.advertise(code,name);if(window.GurbaniWifi&&typeof window.GurbaniWifi.advertise==='function'){try{window.GurbaniWifi.advertise(code,name)}catch(e){}}}
 $('saveName').onclick=()=>{name=$('name').value.trim().slice(0,50)||'Projection Screen';store('gb-projection-name',name);advertiseWifi();for(const c of connections){send(c,{type:'identify',code:code,name:name})}$('status').textContent='Display name saved'};
 $('changeCode').onclick=()=>{const v=$('newCode').value.trim();if(!/^\d{5}$/.test(v))return $('status').textContent='Enter a valid 5-digit code';if(v===code)return $('status').textContent='This is already the current code';for(const c of connections)send(c,{type:'code-change',code:v});store('gb-projection-code',v);markAwaitSelection(true);setTimeout(()=>location.reload(),300)};
