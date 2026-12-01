@@ -11,27 +11,42 @@
   z-index: 20;
   display: flex;
   align-items: stretch;
-  background: #17100c;
-  color: #fff0cf;
-  font: 400 2.8vh/1.35 "Noto Sans Gurmukhi", system-ui, sans-serif;
+  background: #111720;
+  color: #fff2d4;
+  font: 400 3.15vh/1.36 "Noto Sans Gurmukhi", system-ui, sans-serif;
   overflow: hidden;
 }
 .gb-poh-art {
-  flex: 0 0 53%;
-  background: #20160e center / contain no-repeat;
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background-color: #172331;
+  background-position: right center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.gb-poh-art::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: linear-gradient(90deg, rgba(9, 14, 24, .97), rgba(9, 14, 24, .86) 37%,
+    rgba(9, 14, 24, .6) 50%, transparent 69%);
 }
 .gb-poh-copy {
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  flex: 1 1 47%;
-  min-width: 0;
-  padding: 3vh 2.8vw;
-  text-align: center;
+  width: 49%;
+  padding: 7vh 1vw 7vh 4.5vw;
+  text-align: left;
+  text-shadow: 0 2px 4px #090e18;
   overflow-wrap: break-word;
 }
-.gb-poh-copy h1 { font-size: 1.35em; line-height: 1.24; margin: .35em 0; }
-.gb-poh-copy p { margin: .32em 0; }
+.gb-poh-copy > div { color: #f2cc84; font-size: .83em; }
+.gb-poh-copy h1 { font-size: 1.58em; line-height: 1.21; margin: .48em 0 .22em; }
+.gb-poh-copy p { margin: .27em 0; }
+.gb-poh-copy p:last-child { color: #f2cc84; font-size: .86em; margin-top: .75em; }
 .gb-poh-copy p:empty { display: none; }
 @media (orientation: portrait) {
   .gb-poh-pamphlet {
@@ -41,7 +56,7 @@
     left: 100vw;
     transform: rotate(90deg);
     transform-origin: top left;
-    font-size: 2.8vw;
+    font-size: 3.15vw;
   }
-  .gb-poh-copy { padding: 2.7vw 2.8vh; }
+  .gb-poh-copy { padding: 7vw 1vh 7vw 4.5vh; }
 }
