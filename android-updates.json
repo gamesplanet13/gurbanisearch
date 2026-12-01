@@ -1,15 +1,15 @@
 {
   "controller": {
-    "versionCode": 20261205,
-    "apkUrl": "https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_controller_20261205.apk"
+    "versionCode": 20261206,
+    "apkUrl": "https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_controller_20261206.apk"
   },
   "searcher": {
     "versionCode": 20261136,
     "apkUrl": "https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_searcher_20261136.apk"
   },
   "projection": {
-    "versionCode": 20261205,
-    "apkUrl": "https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_projection_20261205.apk"
+    "versionCode": 20261206,
+    "apkUrl": "https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_projection_20261206.apk"
   },
   "book": {
     "versionCode": 20261205,
