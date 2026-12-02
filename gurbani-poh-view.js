@@ -74,6 +74,8 @@
     overlay.setAttribute('aria-label', 'Upcoming Poh Samagam');
     const frame = document.createElement('div');
     frame.className = 'gb-poh-frame';
+    const artwork = document.createElement('div');
+    artwork.className = 'gb-poh-scene';
     const image = document.createElement('img');
     image.className = 'gb-poh-art';
     image.alt = '';
@@ -93,7 +95,8 @@
     eventDetails.append(series, title, time);
     venueDetails.append(venue, organizer, footer);
     copy.append(eventDetails, venueDetails);
-    frame.append(image, copy);
+    artwork.append(image);
+    frame.append(artwork, copy);
     overlay.append(frame);
     document.body.append(overlay);
     const toggle = window.GurbaniDisplayMenu.menuToggle(enabled, setEnabled);
@@ -101,9 +104,9 @@
 
     function fitCopy() {
       if (overlay.hidden) return;
-      let size = Math.min(frame.clientWidth * .023, frame.clientHeight * .044);
+      let size = Math.min(frame.clientWidth * .021, frame.clientHeight * .034);
       copy.style.fontSize = size + 'px';
-      while ((copy.offsetHeight > frame.clientHeight * .32 || copy.scrollWidth > copy.clientWidth) && size > 1) {
+      while ((copy.offsetHeight > frame.clientHeight * .23 || copy.scrollWidth > copy.clientWidth) && size > 1) {
         size *= .9;
         copy.style.fontSize = size + 'px';
       }
@@ -119,7 +122,10 @@
         const address = event.addressPa || event.address || event.addressEn || '';
         const scene = sceneFor(event);
         const src = new URL('assets/poh/' + scene + '.webp', document.baseURI).href;
-        if (image.src !== src) image.src = src;
+        if (image.src !== src) {
+          image.src = src;
+          artwork.style.setProperty('--gb-poh-scene', 'url("' + src + '")');
+        }
         title.textContent = name;
         const [year,month,day] = event.date.split('-').map(Number);
         const date = day+' '+months[month-1]+' '+year;

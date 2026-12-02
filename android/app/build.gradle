@@ -40,8 +40,8 @@ android {
         }
         projection {
             dimension 'role'
-            versionCode 20261209
-            versionName '2026.12.02.4'
+            versionCode 20261210
+            versionName '2026.12.02.5'
             applicationIdSuffix '.projection'
             resValue 'string', 'app_name', 'Gurbani Granth Projection'
             buildConfigField 'String', 'START_PAGE', '"projection.html"'
