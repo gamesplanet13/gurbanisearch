@@ -32,6 +32,7 @@ public class MainActivity extends SessionActivity {
     private Updater updater;
     private CameraRecording cameraRecording;
     private WifiDiscovery wifiDiscovery;
+    private WirelessOutput wirelessOutput;
     private NearbyDisplays nearby;
     private String bundledPageUrl;
     private String startPage;
@@ -164,6 +165,10 @@ public class MainActivity extends SessionActivity {
             cameraRecording = new CameraRecording(this, web);
             web.addJavascriptInterface(cameraRecording, "GurbaniRecording");
         }
+        if ("controller".equals(BuildConfig.ROLE)) {
+            wirelessOutput = new WirelessOutput();
+            web.addJavascriptInterface(wirelessOutput, "GurbaniWireless");
+        }
         setContentView(frame);
         updater = new Updater(this);
         web.addJavascriptInterface(new UpdateBridge(), "GurbaniUpdates");
@@ -174,6 +179,125 @@ public class MainActivity extends SessionActivity {
         if (bundledPageUrl == null) web.loadUrl(startUrl);
         else openStartPage();
     }
+    // Public Android secondary-display API. Never screen-capture or mirror the controller.
+    public final class WirelessOutput implements android.hardware.display.DisplayManager.DisplayListener {
+        private final android.hardware.display.DisplayManager manager =
+                getSystemService(android.hardware.display.DisplayManager.class);
+        private android.app.Presentation presentation;
+        private WebView output;
+        private boolean pending, ready, closed;
+        private android.app.AlertDialog picker;
+        WirelessOutput() {
+            if (manager != null) manager.registerDisplayListener(this, new android.os.Handler(android.os.Looper.getMainLooper()));
+        }
+        private void event(String state, String detail) {
+            if (!closed && isNearbyPage()) web.evaluateJavascript("window.gbWirelessState&&window.gbWirelessState("
+                    + org.json.JSONObject.quote(state) + "," + org.json.JSONObject.quote(detail) + ")", null);
+        }
+        @android.webkit.JavascriptInterface public void connect() {
+            runOnUiThread(() -> { if (isNearbyPage() && !closed) choose(true); });
+        }
+        @android.webkit.JavascriptInterface public void disconnect() {
+            runOnUiThread(() -> { if (isNearbyPage()) { pending=false; stop(); } });
+        }
+        @android.webkit.JavascriptInterface public void send(String json) {
+            runOnUiThread(() -> {
+                if (!isNearbyPage() || !ready || output == null || json == null) return;
+                output.evaluateJavascript("window.gbWirelessReceive&&window.gbWirelessReceive(JSON.parse("
+                        + org.json.JSONObject.quote(json) + "))", null);
+            });
+        }
+        void resume() { if (pending && isNearbyPage()) choose(false); }
+        private void choose(boolean openSettings) {
+            if (closed || manager == null) { event("error","Android display service unavailable."); return; }
+            if (presentation != null && presentation.isShowing()) {
+                if (ready) event("ready",presentation.getDisplay().getName());
+                return;
+            }
+            if (picker != null && picker.isShowing()) return;
+            android.view.Display[] displays=manager.getDisplays(android.hardware.display.DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
+            if (displays.length == 0) {
+                pending=true;
+                event("waiting","Connect using Cast / Smart View / Wireless DeX, then return. A separate Android display is required.");
+                if (openSettings) {
+                    try { startActivity(new Intent(android.provider.Settings.ACTION_CAST_SETTINGS)); }
+                    catch (android.content.ActivityNotFoundException ex) {
+                        event("waiting","Open Quick Settings, choose Smart View or Wireless DeX, then return here.");
+                    }
+                }
+                return;
+            }
+            pending=false;
+            if (displays.length == 1) { show(displays[0]); return; }
+            String[] names=new String[displays.length];
+            for(int n=0;n<displays.length;n++) names[n]=displays[n].getName();
+            picker=new android.app.AlertDialog.Builder(MainActivity.this).setTitle("Select wireless display")
+                    .setItems(names,(dialog,which)->show(displays[which]))
+                    .setNegativeButton("Cancel",(dialog,which)->event("offline","Display selection cancelled.")).create();
+            picker.show();
+        }
+        private void show(android.view.Display display) {
+            stop();
+            final android.app.Presentation next=new android.app.Presentation(MainActivity.this,display);
+            final WebView screen=new WebView(next.getContext());
+            presentation=next; output=screen;
+            screen.setBackgroundColor(Color.BLACK);
+            WebSettings s=screen.getSettings();
+            s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false);
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+            s.setMediaPlaybackRequiresUserGesture(false);
+            screen.addJavascriptInterface(new Object() {
+                @android.webkit.JavascriptInterface public void ready() {
+                    runOnUiThread(()->{if(output==screen && !closed){ready=true;event("ready",display.getName());}});
+                }
+                @android.webkit.JavascriptInterface public void send(String json) {
+                    runOnUiThread(()->{
+                        if(output!=screen||!ready||closed||!isNearbyPage()||json==null)return;
+                        web.evaluateJavascript("window.gbWirelessMessage&&window.gbWirelessMessage(JSON.parse("
+                                +org.json.JSONObject.quote(json)+"))",null);
+                    });
+                }
+            },"GurbaniWirelessReceiver");
+            screen.setWebViewClient(new WebViewClient(){
+                @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return r.isForMainFrame();}
+                @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
+                    if(isTrustedOrigin(r.getUrl()) && "GET".equals(r.getMethod())){
+                        WebResourceResponse asset=bundledResource(r.getUrl());
+                        if(asset!=null)return asset;
+                    }
+                    return super.shouldInterceptRequest(v,r);
+                }
+                @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e){
+                    if(r.isForMainFrame()&&output==screen){stop();event("error","Could not load the wireless display view.");}
+                }
+            });
+            next.setContentView(screen);
+            next.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            next.getWindow().getDecorView().setSystemUiVisibility(5894);
+            next.setOnDismissListener(d->{if(presentation==next)stop();});
+            try {
+                next.show();
+                screen.loadUrl(SITE+"projection.html?display=tv&wireless=1&app="+BuildConfig.VERSION_CODE);
+                event("loading","Opening the separate display…");
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->{
+                    if(output==screen&&!ready){stop();event("error","Display view did not initialise.");}
+                },20000);
+            } catch (RuntimeException ex) { stop();event("error","The system did not allow a separate display."); }
+        }
+        private void stop() {
+            ready=false;
+            android.app.Presentation previous=presentation; presentation=null;
+            WebView old=output;output=null;
+            if(previous!=null&&previous.isShowing())previous.dismiss();
+            if(old!=null){old.removeJavascriptInterface("GurbaniWirelessReceiver");old.stopLoading();old.destroy();}
+            if(previous!=null)event("offline","Wireless display closed.");
+        }
+        @Override public void onDisplayAdded(int id){if(pending&&isNearbyPage())choose(false);}
+        @Override public void onDisplayChanged(int id){}
+        @Override public void onDisplayRemoved(int id){if(presentation!=null&&presentation.getDisplay().getDisplayId()==id)stop();}
+        void close(){closed=true;pending=false;if(picker!=null)picker.dismiss();stop();if(manager!=null)manager.unregisterDisplayListener(this);}
+    }
+
     private void openStartPage() {
         if (bundledPageUrl == null) {
             web.loadUrl(SITE + startPage + "?app=" + BuildConfig.VERSION_CODE);
@@ -303,6 +427,7 @@ public class MainActivity extends SessionActivity {
     @Override protected void onResume() {
         super.onResume();
         if (updater != null) updater.resume();
+        if (wirelessOutput != null) wirelessOutput.resume();
         if(web!=null)web.evaluateJavascript("if(window.gbConnectionResume)window.gbConnectionResume();if(window.gbRefreshDisplayDiscovery)window.gbRefreshDisplayDiscovery()",null);
     }
     @Override protected void onPause() {
@@ -312,11 +437,13 @@ public class MainActivity extends SessionActivity {
     @Override protected void onDestroy() {
         if(pendingMediaPermission != null){pendingMediaPermission.deny();pendingMediaPermission=null;}
         if(fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
+        if(wirelessOutput!=null) wirelessOutput.close();
         if(updater!=null) updater.close();
         if(wifiDiscovery!=null) wifiDiscovery.close();
         if(nearby!=null) nearby.close();
         if(cameraRecording!=null) cameraRecording.close();
         if(web!=null) {
+            web.removeJavascriptInterface("GurbaniWireless");
             web.removeJavascriptInterface("GurbaniWifi");
             web.removeJavascriptInterface("GurbaniNearby");
             web.removeJavascriptInterface("GurbaniUpdates");
