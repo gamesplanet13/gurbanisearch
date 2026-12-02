@@ -2,7 +2,7 @@
   'use strict';
   const root = 'https://gamesplanet13.github.io/Gamesplanet_in/poh-samagam/';
   const key = 'gb-poh-idle-pamphlet';
-  const languageDuration = 4000;
+  const languageDuration = 30000;
   const programLimit = 5;
   // Some WebViews fall back to numeric month codes for Punjabi Intl dates.
   const gurmukhiMonths = [
@@ -15,10 +15,10 @@
   const languages = [
     {suffix:'Pa', lang:'pa-Guru', locale:'pa-IN', series:'ਸਫ਼ਰ-ਏ-ਸ਼ਹਾਦਤ 2026 · ਪੋਹ ਮਹੀਨੇ ਦੇ ਗੁਰਮਤਿ ਸਮਾਗਮ',
       footer:'ਰਾਮਪੁਰ ਕੀਰਤਨੀ ਜੱਥਾ', nextDay:'ਅਗਲੇ ਦਿਨ'},
-    {suffix:'En', lang:'en', locale:'en-GB', series:'Safar-e-Shahadat 2026 · Poh Gurmat Samagams',
-      footer:'Rampur Kirtani Jatha', nextDay:'next day'},
     {suffix:'Hi', lang:'hi', locale:'hi-IN', series:'सफ़र-ए-शहादत 2026 · पोह महीने के गुरमत समागम',
-      footer:'रामपुर कीर्तनी जत्था', nextDay:'अगले दिन'}
+      footer:'रामपुर कीर्तनी जत्था', nextDay:'अगले दिन'},
+    {suffix:'En', lang:'en', locale:'en-GB', series:'Safar-e-Shahadat 2026 · Poh Gurmat Samagams',
+      footer:'Rampur Kirtani Jatha', nextDay:'next day'}
   ].map(language => Object.assign(language, {
     formatDate: language.suffix === 'Pa' ? formatGurmukhiDate :
       new Intl.DateTimeFormat(language.locale, {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format
