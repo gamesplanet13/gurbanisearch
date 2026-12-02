@@ -64,8 +64,9 @@ body.menu-open #setup{display:block!important;visibility:visible!important}
 <script src="gurbani-display-menu.js?v=20261217"></script><script src="gurbani-poh-view.js?v=20261222"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="gurbani-waheguru-wide.js?v=1"></script><script src="gurbani-screen-preview.js?v=1"></script><script src="gurbani-layout.js?v=4"></script><script src="gurbani-book-motion.js?v=3"></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=2"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
-const read=(k,def)=>{try{const value=JSON.parse(localStorage.getItem(k));return value==null?def:value}catch(_){return def}};
-const store=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const localWireless=!!window.GurbaniWirelessReceiver;
+const read=(k,def)=>{try{const value=JSON.parse(localStorage.getItem(localWireless?'gb-wireless-'+k:k));return value==null?def:value}catch(_){return def}};
+const store=(k,v)=>localStorage.setItem(localWireless?'gb-wireless-'+k:k,JSON.stringify(v));
 const code5=()=>String(10000+Math.floor(Math.random()*90000));
 const prefix='gurbani-projection-v1-',ctrlPrefix='gurbani-control-v1-';
 const desktopCode=new URLSearchParams(location.search).get('desktop')==='windows'
@@ -368,7 +369,7 @@ function remotePhoto(m){
  if(m.type==='photo-add'&&Number.isInteger(m.index)&&m.index>=0&&m.index<photoBatch.total&&typeof (m.photo&&m.photo.src)==='string'&&/^data:image\/jpeg;base64,/.test(m.photo.src)&&m.photo.src.length<180000){photos[m.index]={name:String(m.photo.name||'Picture'),src:m.photo.src};return}
  if(m.type==='photo-play'){photos=photos.filter(Boolean);startPhotos()}
 }
-function updateMainPairing(){ $('mainPairingCode').textContent=code; $('mainPairing').hidden=!!controllers.size&&!awaitSelection;document.body.classList.toggle('pairing-active',!$('mainPairing').hidden); }
+function updateMainPairing(){ if(localWireless){$('mainPairing').hidden=true;$('mainPairingCode').style.display='none';document.body.classList.remove('pairing-active');return} $('mainPairingCode').textContent=code; $('mainPairing').hidden=!!controllers.size&&!awaitSelection;document.body.classList.toggle('pairing-active',!$('mainPairing').hidden); }
 function send(c,m){try{if(c.open)c.send(m)}catch(_){ }}
 function hello(c){send(c,{type:'hello',deviceId:code,code:code,name:name,multiController:true,kind:'projection',viewLocked,activeView:displayMode,pohOnly:pohView?.isOnly(),displaySession,localWaheguru:tvWaheguru,projectionSettings:slide.settings,bookSettings:altBookSettings})}
 
@@ -601,7 +602,16 @@ for(const id of ['photoStage','liveCameraStage','sahibzaadeStage']){
  new MutationObserver(()=>pohView.update()).observe($(id),{attributes:true,attributeFilter:['hidden']});
 }
 
-updateMainPairing();render();advertiseWifi();start();window.addEventListener('resize',scheduleProjectionFit);
+updateMainPairing();render();
+if(localWireless){
+ $('menuButton').style.setProperty('display','none','important');
+ const listeners=new Map();
+ const link={open:true,nearby:true,peer:'local-wireless',on(type,fn){if(!listeners.has(type))listeners.set(type,[]);listeners.get(type).push(fn)},send(m){window.GurbaniWirelessReceiver.send(JSON.stringify(m))},close(){if(!this.open)return;this.open=false;for(const fn of listeners.get('close')||[])fn()}};
+ handle(link);
+ window.gbWirelessReceive=m=>{for(const fn of listeners.get('data')||[])fn(m)};
+ window.GurbaniWirelessReceiver.ready();
+}else{advertiseWifi();start()}
+window.addEventListener('resize',scheduleProjectionFit);
 </script><script src="gurbani-display-power.js"></script><script src="gurbani-desktop-fullscreen.js?v=5" defer></script></body></html>
 
 
