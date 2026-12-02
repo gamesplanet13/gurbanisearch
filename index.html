@@ -232,6 +232,8 @@ const randomId=()=>{let a=new Uint8Array(12);crypto.getRandomValues(a);return [.
 const peerPrefix='gurbani-projection-v1-',controlPrefix='gurbani-control-v1-';
 let pendingPair=null, myCode=stored(isSearcher?'gb-searcher-code':'gb-controller-code',null)||code(), myToken=stored('gb-controller-token',null)||randomId(),peer,connections=new Map(),known=stored('gb-known-devices',{}),selected=new Set(stored('gb-selected-devices',[])),lines=[],active=-1,lastContent=stored('gb-last-content',null);
 let autoReconnect=stored('gb-auto-reconnect',{});
+const wirelessKey='local-wireless';
+delete known[wirelessKey];selected.delete(wirelessKey);delete autoReconnect[wirelessKey];
  let lastSelection=stored('gb-last-selection-v1',null);
 put(isSearcher?'gb-searcher-code':'gb-controller-code',myCode);put('gb-controller-token',myToken);$('code').textContent=myCode;
 const status=s=>{$('status').textContent=s;$('pairStatus').textContent=s;if(isSearcher)$('searcherMessage').textContent=/^(Ready to connect|Connecting…)$/.test(s)?'':s};
@@ -589,6 +591,7 @@ function retryUnpairs(){
  }
 }
 function removeDevice(key){
+ if(key===wirelessKey){window.GurbaniWireless?.disconnect();return}
  const c=connections.get(key),code=known[key]?.code;
  if(c?.nearby&&c.open)send(c,{type:'remove-pairing',token:myToken});
  else if(/^\d{5}$/.test(code||'')&&known[key]?.kind!=='obs'){pendingUnpairs[key]=code;put('gb-pending-device-unpairs',pendingUnpairs)}
@@ -733,6 +736,7 @@ if(m.type==='identify'){known[key]={code:m.code||codeValue,name:m.name||'Project
 });
 conn.on('close',()=>{if(connections.get(key)===conn){connections.delete(key);const route=activeCameraRoutes.get(String(codeValue));if(route?.call)route.call.close();activeCameraRoutes.delete(String(codeValue))}renderDevices()});conn.on('error',e=>{if(connections.get(key)===conn)connections.delete(key);conn.close();status('Reconnecting: '+(e.message||'screen unavailable'));renderDevices()});}
 function connectProjection(key,codeValue){
+ if(key===wirelessKey){window.GurbaniWireless?.connect();return}
  if(pendingUnpairs[key]){
   delete pendingUnpairs[key];put('gb-pending-device-unpairs',pendingUnpairs);
   const old=unpairAttempts.get(key);unpairAttempts.delete(key);if(old)old.close();
@@ -2815,6 +2819,48 @@ if(!isSearcher){
    if(label)item.previousElementSibling.append(item);
   }
  }
+}
+if(!isSearcher&&window.GurbaniWireless){
+ const area=document.createElement('div');area.className='device';
+ const title=document.createElement('strong');title.textContent='Wireless TV · Miracast / Smart View / DeX';
+ const note=document.createElement('p');note.className='small';note.textContent='No TV app required if Android provides a separate display.';
+ const row=document.createElement('div');row.className='row';
+ const mode=document.createElement('select');mode.setAttribute('aria-label','Wireless TV view');
+ for(const [value,label] of [['projection','Projection View'],['book','Granth View']])mode.append(new Option(label,value));
+ const connect=document.createElement('button');connect.textContent='Connect Wireless TV';
+ const disconnect=document.createElement('button');disconnect.textContent='Disconnect View';
+ disconnect.disabled=true;
+ connect.onclick=()=>window.GurbaniWireless.connect();
+ disconnect.onclick=()=>window.GurbaniWireless.disconnect();
+ mode.onchange=()=>{if(connections.has(wirelessKey)){deviceView[wirelessKey]=mode.value;sendOneDeviceSettings(wirelessKey,true);renderDevices()}};
+ row.append(mode,connect,disconnect);area.append(title,row,note);
+ $('connectCard').append(area);
+ window.gbWirelessState=(state,detail)=>{
+  note.textContent=detail;
+  if(state==='ready'){
+   if(connections.has(wirelessKey))return;
+   const c={open:true,nearby:true,send(m){window.GurbaniWireless.send(JSON.stringify(m))},close(){this.open=false;window.GurbaniWireless.disconnect()}};
+   connections.set(wirelessKey,c);health.set(c,Date.now());
+   known[wirelessKey]={code:'Wireless',name:detail,kind:'projection',viewLocked:false};
+   autoReconnect[wirelessKey]=false;deviceView[wirelessKey]=mode.value;selected.add(wirelessKey);
+   announce(c);disconnect.disabled=false;renderDevices();
+  }else if(state==='offline'||state==='error'){
+   const c=connections.get(wirelessKey);if(c)c.open=false;
+   connections.delete(wirelessKey);delete known[wirelessKey];selected.delete(wirelessKey);
+   if(openDeviceSettingsKey===wirelessKey)openDeviceSettingsKey=null;
+   disconnect.disabled=true;renderDevices();
+  }
+ };
+ window.gbWirelessMessage=m=>{
+  const c=connections.get(wirelessKey);if(!c?.open||!m||typeof m!=='object')return;
+  health.set(c,Date.now());
+  if(m.type==='accepted'){
+   authorizedDisplays.add(c);sendOneDeviceSettings(wirelessKey,true);sendPohPreference(wirelessKey,c);
+   if(!projectionIsOn||!lastContent)send(c,{type:'project',token:myToken,content:null});
+   note.textContent='Connected · '+known[wirelessKey].name+' · separate display';
+  }else if(m.type==='applied'){const q=pendingDelivery.get(c);if(q&&m.rev===q.rev)pendingDelivery.delete(c)}
+  else if(m.type==='display-mode-changed'&&m.token===myToken){deviceView[wirelessKey]=m.mode;mode.value=m.mode;renderDevices()}
+ };
 }
 renderDevices();start();
 </script><script src="gurbani-desktop-fullscreen.js?v=5" defer></script></body></html>
