@@ -63,16 +63,27 @@ final class NearbyDisplays {
     private boolean requesting;
     private boolean startingDiscovery;
     private boolean discovering;
+    private boolean bluetoothScan;
     private final Runnable emptyScanNotice = () -> {
-        if (discovering && endpoints.isEmpty() && pending.isEmpty()) {
-            status("Scan is running. Open Gurbani Projection or Granth View on the TV and select Nearby pairing.");
+        if (!discovering || !endpoints.isEmpty() || !pending.isEmpty() || !connected.isEmpty()) return;
+        if (!bluetoothScan && bluetoothOn()) {
+            restartDiscovery(true);
+            return;
         }
+        status("No Nearby TV found. On the TV, open Projection or Granth View and check the Nearby pairing status.");
+
     };
     private boolean permissionDeclined;
     private String advertisement;
     private String advertised;
     private boolean advertisingStarting;
     private boolean advertisingRestarting;
+    private int advertisingRetries;
+    private final Runnable retryAdvertising = this::retryAdvertising;
+
+    private void retryAdvertising() {
+        if (ready(false)) startAdvertising();
+    }
 
     NearbyDisplays(MainActivity activity, WebView web, String role) {
         this.activity = activity;
@@ -112,8 +123,11 @@ final class NearbyDisplays {
 
     private boolean ready(boolean ask) {
         if (closed || !activity.isNearbyPage()) return false;
-        if (GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity) != ConnectionResult.SUCCESS) {
-            status("Nearby requires Google Play services on this device. For a Gurbani receiver on the same network, use Wi-Fi search.");
+        GoogleApiAvailability availability = GoogleApiAvailability.getInstance();
+        int playServices = availability.isGooglePlayServicesAvailable(activity);
+        if (playServices != ConnectionResult.SUCCESS) {
+            status("Nearby unavailable on this device: " + availability.getErrorString(playServices)
+                    + ". Keep Google Play services enabled and updated. Same-network Wi-Fi search is available.");
             return false;
         }
         String[] permissions = permissions();
@@ -151,8 +165,16 @@ final class NearbyDisplays {
                 label = label.substring(0, label.offsetByCodePoints(label.length(), -1));
             }
             advertisement = role + "|" + code + "|" + label;
-            if (retry) permissionDeclined = false;
+            if (retry) {
+                permissionDeclined = false;
+                advertisingRetries = 0;
+                handler.removeCallbacks(retryAdvertising);
+            }
             if (!ready(true)) return;
+            if (!bluetoothOn() && !wifiOn()) {
+                status("Turn on Wi-Fi or Bluetooth on this device to make it available for Nearby.");
+                return;
+            }
             if (retry && advertised != null && !advertisingStarting && !advertisingRestarting) {
                 client.stopAdvertising();
                 advertised = null;
@@ -168,7 +190,8 @@ final class NearbyDisplays {
     }
 
     private void startAdvertising() {
-        if (advertisement == null || advertisement.equals(advertised) || advertisingStarting || advertisingRestarting) return;
+        if (closed || advertisement == null || advertisement.equals(advertised) || advertisingStarting || advertisingRestarting) return;
+        handler.removeCallbacks(retryAdvertising);
         if (advertised != null) client.stopAdvertising();
         String value = advertisement;
         advertised = value;
@@ -176,15 +199,21 @@ final class NearbyDisplays {
         client.startAdvertising(value, SERVICE, lifecycle,
                 new AdvertisingOptions.Builder().setStrategy(STRATEGY).build())
                 .addOnSuccessListener(unused -> {
+                    if (closed) return;
                     advertisingStarting = false;
+                    advertisingRetries = 0;
                     if (value.equals(advertised)) status("Ready for Nearby Control");
                     if (!closed && !value.equals(advertisement)) startAdvertising();
                 })
                 .addOnFailureListener(e -> {
                     advertisingStarting = false;
-                    if (!value.equals(advertised)) return;
+                    if (closed || !value.equals(advertised)) return;
                     advertised = null;
+                    if (statusCode(e) == ConnectionsStatusCodes.STATUS_ALREADY_ADVERTISING) client.stopAdvertising();
                     status(nearbyError("TV advertising", e));
+                    if (!(e instanceof SecurityException) && advertisingRetries++ < 3) {
+                        handler.postDelayed(retryAdvertising, 2000L * advertisingRetries);
+                    }
                 });
     }
 
@@ -216,7 +245,12 @@ final class NearbyDisplays {
             status("Turn on Wi-Fi and Bluetooth, then tap Connect TV. Joining a Wi-Fi network is optional.");
             return;
         }
+        restartDiscovery(false);
+    }
+
+    private void restartDiscovery(boolean useBluetooth) {
         startingDiscovery = true;
+        bluetoothScan = useBluetooth;
         handler.removeCallbacks(emptyScanNotice);
         if (discovering) {
             client.stopDiscovery();
@@ -252,9 +286,9 @@ final class NearbyDisplays {
         }
         endpoints.clear();
         event("clear", "", "");
-        status("Searching for nearby Gurbani TVs…");
+        status(bluetoothScan ? "Trying a Bluetooth Nearby scan…" : "Searching for nearby Gurbani TVs…");
         client.startDiscovery(SERVICE, discovery,
-                new DiscoveryOptions.Builder().setStrategy(STRATEGY).build())
+                new DiscoveryOptions.Builder().setStrategy(STRATEGY).setLowPower(bluetoothScan).build())
                 .addOnSuccessListener(unused -> {
                     if (closed) return;
                     startingDiscovery = false;
@@ -271,6 +305,10 @@ final class NearbyDisplays {
                         return;
                     }
                     startingDiscovery = false;
+                    if (!bluetoothScan && bluetoothOn() && code == ConnectionsStatusCodes.STATUS_BLUETOOTH_ERROR) {
+                        restartDiscovery(true);
+                        return;
+                    }
                     status(nearbyError("Nearby scan", error));
                 });
     }

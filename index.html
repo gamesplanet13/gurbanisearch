@@ -964,16 +964,17 @@ function renderWifiDevices(){
   row.append(label,button);box.append(row)
  }
 }
-window.gbWifiFound=(code,name,kind)=>{
+window.gbWifiFound=(code,name,kind,preferred=true)=>{
  if(!/^\d{5}$/.test(code)||typeof name!=='string'||!['projection','book','camera','qr'].includes(kind))return;
  if(kind==='projection'&&name.startsWith('Camera - ')){kind='camera';name=name.slice(9)}
  if(kind==='projection'&&name.startsWith('QR Payment - ')){kind='qr';name=name.slice(13)}
+ if(!preferred&&wifiDevices.has(kind+':'+code))return;
  wifiDevices.set(kind+':'+code,{code,name:name.slice(0,80),kind});renderWifiDevices();$('wifiStatus').textContent='ਜੋੜਨ ਲਈ ਸਕ੍ਰੀਨ ਚੁਣੋ। · Select a screen to connect.'};
 window.gbWifiFinished=error=>{
  $('searchWifi').disabled=false;
- $('wifiStatus').textContent=error||(
+ $('wifiStatus').textContent=(
   wifiDevices.size?'ਜੋੜਨ ਲਈ ਸਕ੍ਰੀਨ ਚੁਣੋ। · Select a screen to connect.':
-  'No Gurbani receiver replied on this network. Open Projection or Granth View on the TV and keep both devices on the same Wi-Fi.');
+  error||'No Gurbani receiver replied on this network. Open Projection or Granth View on the TV and keep both devices on the same Wi-Fi.');
 };
 $('searchWifi').onclick=()=>{
  if($('searchWifi').disabled)return;

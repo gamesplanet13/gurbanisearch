@@ -8,6 +8,10 @@ import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.wifi.WifiManager;
+import android.net.nsd.NsdManager;
+import android.net.nsd.NsdServiceInfo;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.os.Build;
 import android.webkit.JavascriptInterface;
@@ -23,13 +27,22 @@ import java.net.InetSocketAddress;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.json.JSONObject;
 
 /** Discovers Gurbani displays on the local Wi-Fi network; media stays on PeerJS. */
 public final class WifiDiscovery {
     private static final int PORT = 46823;
     private static final String QUERY = "GURBANI_FIND_V1:";
+    private static final String SERVICE_TYPE = "_gurbani-tv._udp.";
+    private static final Pattern SERVICE_NAME = Pattern.compile("Gurbani (projection|book) ([0-9]{5}) (.+)");
     private final Activity activity;
+    private final NsdManager nsd;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private NsdManager.RegistrationListener registration;
+    private NsdManager.DiscoveryListener discovery;
+    private String advertisedService;
     private final WebView web;
     private final String role;
     private volatile boolean running = true;
@@ -41,6 +54,7 @@ public final class WifiDiscovery {
 
     WifiDiscovery(Activity activity, WebView web, String role) {
         this.activity = activity; this.web = web; this.role = role;
+        nsd = activity.getSystemService(NsdManager.class);
     }
     private static boolean advertises(String role) {
         return "projection".equals(role) || "book".equals(role) || "camera".equals(role);
@@ -53,17 +67,20 @@ public final class WifiDiscovery {
         code = value;
         deviceName = name == null ? "" : name.trim().substring(0, Math.min(name.trim().length(), 50));
         listen();
+        if (!"camera".equals(role)) handler.post(this::registerService);
     }
     @JavascriptInterface public void search() {
         if (!("controller".equals(role) || "searcher".equals(role))) return;
-        synchronized (this) { if (scanning) return; scanning = true; }
+        synchronized (this) { if (scanning || !running) return; scanning = true; }
+        handler.post(this::discoverServices);
         new Thread(() -> {
             String error = "";
             List<ScanSocket> sockets = new ArrayList<>();
             try {
                 openLanSockets(sockets);
                 if (sockets.isEmpty()) {
-                    error = "No usable local Wi-Fi or Ethernet. Connect this phone and the TV to the same network.";
+                    // mDNS can still see receivers on interfaces Android does not expose as a LAN Network.
+                    SystemClock.sleep(7500);
                 } else {
                     scan(sockets);
                 }
@@ -72,10 +89,97 @@ public final class WifiDiscovery {
                 error = "Wi-Fi scan could not start: " + e.getClass().getSimpleName();
             } finally {
                 for (ScanSocket socket : sockets) socket.socket.close();
-                scanning = false;
-                callback("if(window.gbWifiFinished)window.gbWifiFinished(" + JSONObject.quote(error) + ")");
+                String message = error;
+                handler.post(() -> {
+                    stopDiscovery();
+                    scanning = false;
+                    callback("if(window.gbWifiFinished)window.gbWifiFinished(" + JSONObject.quote(message) + ")");
+                });
             }
         }, "gurbani-wifi-search").start();
+    }
+
+    private void registerService() {
+        if (!running || nsd == null) return;
+        String label = deviceName.isEmpty() ? Build.MODEL : deviceName;
+        label = label == null ? "" : label.replaceAll("[\\p{Cntrl}]+", " ").trim();
+        if (label.isEmpty()) label = "Android TV";
+        while (label.getBytes(StandardCharsets.UTF_8).length > 30) {
+            label = label.substring(0, label.offsetByCodePoints(label.length(), -1));
+        }
+        String name = "Gurbani " + role + " " + code + " " + label;
+        if (name.equals(advertisedService)) return;
+        unregisterService();
+        NsdServiceInfo info = new NsdServiceInfo();
+        info.setServiceName(name);
+        info.setServiceType(SERVICE_TYPE);
+        info.setPort(PORT);
+        NsdManager.RegistrationListener listener = new NsdManager.RegistrationListener() {
+            @Override public void onServiceRegistered(NsdServiceInfo service) {}
+            @Override public void onServiceUnregistered(NsdServiceInfo service) {}
+            @Override public void onUnregistrationFailed(NsdServiceInfo service, int error) {}
+            @Override public void onRegistrationFailed(NsdServiceInfo service, int error) {
+                handler.post(() -> { if (registration == this) unregisterService(); });
+            }
+        };
+        try {
+            nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener);
+            registration = listener;
+            advertisedService = name;
+        } catch (RuntimeException failure) {
+            android.util.Log.w("GurbaniWifi", "mDNS registration unavailable", failure);
+        }
+    }
+
+    private void unregisterService() {
+        NsdManager.RegistrationListener listener = registration;
+        registration = null;
+        advertisedService = null;
+        if (listener != null) {
+            try { nsd.unregisterService(listener); }
+            catch (RuntimeException ignored) { }
+        }
+    }
+
+    private void discoverServices() {
+        if (!running || nsd == null || discovery != null) return;
+        NsdManager.DiscoveryListener listener = new NsdManager.DiscoveryListener() {
+            @Override public void onDiscoveryStarted(String type) {}
+            @Override public void onDiscoveryStopped(String type) {}
+            @Override public void onStartDiscoveryFailed(String type, int error) {
+                handler.post(() -> { if (discovery == this) stopDiscovery(); });
+            }
+            @Override public void onStopDiscoveryFailed(String type, int error) {}
+            @Override public void onServiceLost(NsdServiceInfo service) {}
+            @Override public void onServiceFound(NsdServiceInfo service) {
+                Matcher name = SERVICE_NAME.matcher(service.getServiceName());
+                if (!name.matches()) return;
+                String kind = name.group(1), code = name.group(2), label = name.group(3);
+                handler.post(() -> {
+                    if (discovery == this) reportDisplay(code, label, kind, false);
+                });
+            }
+        };
+        try {
+            nsd.discoverServices(SERVICE_TYPE, NsdManager.PROTOCOL_DNS_SD, listener);
+            discovery = listener;
+        } catch (RuntimeException failure) {
+            android.util.Log.w("GurbaniWifi", "mDNS discovery unavailable", failure);
+        }
+    }
+
+    private void stopDiscovery() {
+        NsdManager.DiscoveryListener listener = discovery;
+        discovery = null;
+        if (listener != null) {
+            try { nsd.stopServiceDiscovery(listener); }
+            catch (RuntimeException ignored) { }
+        }
+    }
+
+    private void reportDisplay(String code, String name, String kind, boolean preferred) {
+        callback("if(window.gbWifiFound)window.gbWifiFound(" + JSONObject.quote(code) + ","
+                + JSONObject.quote(name) + "," + JSONObject.quote(kind) + "," + preferred + ")");
     }
 
     private void openLanSockets(List<ScanSocket> sockets) {
@@ -153,7 +257,7 @@ public final class WifiDiscovery {
                     if (!nonce.equals(reply.optString("nonce")) || !"GURBANI_DISPLAY_V1".equals(reply.optString("type"))
                             || !c.matches("[0-9]{5}") || !("book".equals(k) || "projection".equals(k))) continue;
                     n = n.substring(0, Math.min(80, n.length()));
-                    callback("if(window.gbWifiFound)window.gbWifiFound(" + JSONObject.quote(c) + "," + JSONObject.quote(n) + "," + JSONObject.quote(k) + ")");
+                    reportDisplay(c, n, k, true);
                 } catch (SocketTimeoutException | org.json.JSONException ignored) { }
                 catch (IOException failure) {
                     if (sockets.size() == 1) throw failure;
@@ -208,5 +312,10 @@ public final class WifiDiscovery {
             }
         }, "gurbani-wifi-listen").start();
     }
-    void close() { running = false; if (listener != null) listener.close(); }
+    void close() {
+        running = false;
+        unregisterService();
+        stopDiscovery();
+        if (listener != null) listener.close();
+    }
 }
