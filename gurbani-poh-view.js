@@ -95,8 +95,8 @@
     eventDetails.append(series, title, time);
     venueDetails.append(venue, organizer, footer);
     copy.append(eventDetails, venueDetails);
-    artwork.append(image);
-    frame.append(artwork, copy);
+    artwork.append(image, copy);
+    frame.append(artwork);
     overlay.append(frame);
     document.body.append(overlay);
     const toggle = window.GurbaniDisplayMenu.menuToggle(enabled, setEnabled);
@@ -104,9 +104,10 @@
 
     function fitCopy() {
       if (overlay.hidden) return;
-      let size = Math.min(frame.clientWidth * .021, frame.clientHeight * .034);
+      let size = artwork.clientHeight * .044;
       copy.style.fontSize = size + 'px';
-      while ((copy.offsetHeight > frame.clientHeight * .23 || copy.scrollWidth > copy.clientWidth) && size > 1) {
+      while (size > 1 && (copy.scrollWidth > copy.clientWidth ||
+        Math.max(eventDetails.offsetHeight, venueDetails.offsetHeight) > copy.clientHeight - .7 * size)) {
         size *= .9;
         copy.style.fontSize = size + 'px';
       }
@@ -124,7 +125,8 @@
         const src = new URL('assets/poh/' + scene + '.webp', document.baseURI).href;
         if (image.src !== src) {
           image.src = src;
-          artwork.style.setProperty('--gb-poh-scene', 'url("' + src + '")');
+          artwork.dataset.scene = scene;
+          frame.style.setProperty('--gb-poh-scene', 'url("' + src + '")');
         }
         title.textContent = name;
         const [year,month,day] = event.date.split('-').map(Number);
