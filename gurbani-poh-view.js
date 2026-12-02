@@ -2,7 +2,11 @@
   'use strict';
   const root = 'https://gamesplanet13.github.io/Gamesplanet_in/poh-samagam/';
   const key = 'gb-poh-idle-pamphlet';
-  const onlyKey = 'gb-poh-pamphlet-only';
+  // Browser Projection and Granth View can share one origin but are distinct screens.
+  const displayUrl = new URL(document.baseURI);
+  const desktopCode = new URLSearchParams(displayUrl.hash.slice(1)).get('lanCode');
+  const onlyKey = 'gb-poh-pamphlet-only:' + displayUrl.pathname +
+    (desktopCode ? ':' + desktopCode : '');
   const languageDuration = 30000;
   const programLimit = 5;
   // Some WebViews fall back to numeric month codes for Punjabi Intl dates.
