@@ -104,10 +104,12 @@
 
     function fitCopy() {
       if (overlay.hidden) return;
-      let size = artwork.clientHeight * .044;
+      const hallScene = artwork.dataset.scene === 'gurdwara';
+      const verticalPadding = hallScene ? 1.25 : .7;
+      let size = artwork.clientHeight * (hallScene ? .055 : .044);
       copy.style.fontSize = size + 'px';
       while (size > 1 && (copy.scrollWidth > copy.clientWidth ||
-        Math.max(eventDetails.offsetHeight, venueDetails.offsetHeight) > copy.clientHeight - .7 * size)) {
+        Math.max(eventDetails.offsetHeight, venueDetails.offsetHeight) > copy.clientHeight - verticalPadding * size)) {
         size *= .9;
         copy.style.fontSize = size + 'px';
       }

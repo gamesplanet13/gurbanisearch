@@ -67,6 +67,11 @@
   text-align: left;
   overflow-wrap: break-word;
 }
+.gb-poh-scene[data-scene="gurdwara"] .gb-poh-copy {
+  height: 32%;
+  padding: .35em 4% .9em;
+  background: linear-gradient(to bottom, transparent, rgba(5, 10, 18, .54) 45%, rgba(5, 10, 18, .72));
+}
 .gb-poh-scene[data-scene="amrit-vela"] .gb-poh-copy,
 .gb-poh-scene[data-scene="kalgidhar-sahib"] .gb-poh-copy { height: 14%; }
 .gb-poh-copy > div { min-width: 0; }
