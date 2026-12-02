@@ -159,7 +159,6 @@ public class MainActivity extends SessionActivity {
             nearby = new NearbyDisplays(this, web, launchRole);
             web.addJavascriptInterface(nearby, "GurbaniNearby");
         }
-        if (UNIFIED_DISPLAY) web.addJavascriptInterface(new DisplayBridge(), "GurbaniDisplay");
         setContentView(frame);
         updater = new Updater(this);
         web.addJavascriptInterface(new UpdateBridge(), "GurbaniUpdates");
@@ -229,16 +228,6 @@ public class MainActivity extends SessionActivity {
         String path = uri.getPath();
         return isTrustedOrigin(uri) && path != null && path.startsWith("/gurbanisearch/apk/")
                 && path.endsWith(".apk");
-    }
-    public final class DisplayBridge {
-        @android.webkit.JavascriptInterface public void switchView(String view) {
-            if (!"projection".equals(view) && !"book".equals(view)) return;
-            runOnUiThread(() -> {
-                if (!isNearbyPage() || startPage.equals(view + ".html")) return;
-                getPreferences(MODE_PRIVATE).edit().putString(VIEW_PREFERENCE, view).apply();
-                recreate();
-            });
-        }
     }
     public final class UpdateBridge {
         @android.webkit.JavascriptInterface public void check() {
