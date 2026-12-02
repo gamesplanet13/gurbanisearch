@@ -46,6 +46,25 @@
     return request;
   }
 
+  function sceneFor(event) {
+    const venues = [event.gurdwaraNamePa, event.gurdwaraNameEn, event.gurdwaraNameHi,
+      event.addressPa, event.addressEn, event.addressHi, event.address].filter(Boolean);
+    const titles = [event.titlePa, event.titleEn, event.titleHi].filter(Boolean);
+    const occasions = [event.occasionPa, event.occasionEn, event.occasionHi].filter(Boolean);
+    const nameAndVenue = titles.concat(venues);
+    const atHome = /\b(?:at (?:the )?home|at (?:the )?old house|at .*['’]s home)\b|ਦੇ ਘਰ|ਦੀ ਘਰ|के घर|पुराने घर/i;
+    const landmark = /\b(?:near|nearby|behind|opposite|beside|across from)\b|ਨੇੜੇ|ਨਜ਼ਦੀਕ|ਪਿੱਛੇ|ਸਾਹਮਣੇ|के पास|के पीछे|के सामने/i;
+    const kalgidhar = /ਕਲਗੀ\s*ਧਰ|kalgi\s*dhar|कलगी\s*धर/i;
+    const gurdwara = /ਗੁਰਦੁਆਰਾ|ਗੁਰਦਵਾਰਾ|gur(?:d|ud)wara|गुरुद्वारा|गुरुदवारा/i;
+    const amrit = /ਅੰਮ੍ਰਿਤ ਵੇਲ[ਾੇ]|amrit[ -]vela|अमृत वेला/i;
+    const home = titles.some(value => atHome.test(value));
+    const venueNames = nameAndVenue.filter(value => !landmark.test(value));
+    if (!home && venueNames.some(value => kalgidhar.test(value))) return 'kalgidhar-sahib';
+    if (occasions.concat(titles).some(value => amrit.test(value))) return 'amrit-vela';
+    if (!home && venueNames.some(value => gurdwara.test(value))) return 'gurdwara';
+    return 'home';
+  }
+
   function create(container, isBusy) {
     let enabled = localStorage.getItem(key) === 'true';
     let publicEnabled = false;
@@ -60,9 +79,8 @@
     image.alt = '';
     const copy = document.createElement('div');
     copy.className = 'gb-poh-copy';
-    const heading = document.createElement('p');
-    heading.textContent = 'ਦੀਨ ਦਇਆਲ ਭਰੋਸੇ ਤੇਰੇ ॥ ਸਭੁ ਪਰਵਾਰੁ ਚੜਾਇਆ ਬੇੜੇ ॥';
-    const series = document.createElement('div');
+    const series = document.createElement('p');
+    series.className = 'gb-poh-series';
     series.textContent = 'ਸਫ਼ਰ-ਏ-ਸ਼ਹਾਦਤ 2026 · ਪੋਹ ਮਹੀਨੇ ਦੇ ਗੁਰਮਤਿ ਸਮਾਗਮ';
     const title = document.createElement('h1');
     const time = document.createElement('p');
@@ -70,7 +88,11 @@
     const organizer = document.createElement('p');
     const footer = document.createElement('p');
     footer.textContent = 'ਰਾਮਪੁਰ ਕੀਰਤਨੀ ਜੱਥਾ';
-    copy.append(heading, series, title, time, venue, organizer, footer);
+    const eventDetails = document.createElement('div');
+    const venueDetails = document.createElement('div');
+    eventDetails.append(series, title, time);
+    venueDetails.append(venue, organizer, footer);
+    copy.append(eventDetails, venueDetails);
     frame.append(image, copy);
     overlay.append(frame);
     document.body.append(overlay);
@@ -79,10 +101,9 @@
 
     function fitCopy() {
       if (overlay.hidden) return;
-      let size = frame.clientWidth * .021;
+      let size = Math.min(frame.clientWidth * .023, frame.clientHeight * .044);
       copy.style.fontSize = size + 'px';
-      while ((copy.scrollHeight > copy.clientHeight || copy.scrollWidth > copy.clientWidth ||
-             copy.firstElementChild.offsetTop < 0) && size > 1) {
+      while ((copy.offsetHeight > frame.clientHeight * .32 || copy.scrollWidth > copy.clientWidth) && size > 1) {
         size *= .9;
         copy.style.fontSize = size + 'px';
       }
@@ -96,10 +117,8 @@
         if (!event || !(enabled || publicEnabled) || isBusy()) { overlay.hidden = true; return; }
         const name = event.gurdwaraNamePa || event.titlePa || event.titleEn || '';
         const address = event.addressPa || event.address || event.addressEn || '';
-        const amrit = /ਅੰਮ੍ਰਿਤ ਵੇਲਾ|amrit vela/i.test([event.titlePa,event.titleEn,event.occasionPa,event.occasionEn].join(' '));
-        const gurdwara = !!event.gurdwaraNamePa || /^(?:ਗੁਰਦੁਆਰਾ|gurdwara)/i.test(address);
-        const art = amrit ? 'amrit' : gurdwara ? 'gurdwara' : 'home';
-        const src = root + 'assets/poh-plate-' + art + '-wide.webp';
+        const scene = sceneFor(event);
+        const src = new URL('assets/poh/' + scene + '.webp', document.baseURI).href;
         if (image.src !== src) image.src = src;
         title.textContent = name;
         const [year,month,day] = event.date.split('-').map(Number);
