@@ -62,7 +62,6 @@
   align-items: center;
   box-sizing: border-box;
   padding: .35em 4%;
-  background: linear-gradient(to bottom, transparent, rgba(5, 10, 18, .66) 40%, rgba(5, 10, 18, .83));
   text-shadow: 0 1px 3px #000, 0 2px 7px #000;
   text-align: left;
   overflow-wrap: break-word;
@@ -70,11 +69,32 @@
 .gb-poh-scene[data-scene="gurdwara"] .gb-poh-copy {
   height: 32%;
   padding: .35em 4% .9em;
-  background: linear-gradient(to bottom, transparent, rgba(5, 10, 18, .54) 45%, rgba(5, 10, 18, .72));
 }
 .gb-poh-scene[data-scene="amrit-vela"] .gb-poh-copy,
 .gb-poh-scene[data-scene="kalgidhar-sahib"] .gb-poh-copy { height: 14%; }
 .gb-poh-copy > div { min-width: 0; }
+.gb-poh-text {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+.gb-poh-text::before {
+  content: "";
+  position: absolute;
+  top: -.16em;
+  bottom: -.16em;
+  left: -.28em;
+  right: -.28em;
+  z-index: -1;
+  border-radius: .28em;
+  background: rgba(0, 0, 0, .68);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  filter: blur(.22em);
+  pointer-events: none;
+}
 .gb-poh-copy > div:first-child { flex: 1.17; }
 .gb-poh-copy > div:last-child { flex: 1; margin-left: 3%; }
 .gb-poh-series, .gb-poh-copy > div:last-child p:last-child { color: #f2cc84; font-size: .82em; }

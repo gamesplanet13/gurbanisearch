@@ -2,7 +2,39 @@
   'use strict';
   const root = 'https://gamesplanet13.github.io/Gamesplanet_in/poh-samagam/';
   const key = 'gb-poh-idle-pamphlet';
-  const months = ['ਜਨਵਰੀ','ਫ਼ਰਵਰੀ','ਮਾਰਚ','ਅਪ੍ਰੈਲ','ਮਈ','ਜੂਨ','ਜੁਲਾਈ','ਅਗਸਤ','ਸਤੰਬਰ','ਅਕਤੂਬਰ','ਨਵੰਬਰ','ਦਸੰਬਰ'];
+  const languageDuration = 4000;
+  const programLimit = 5;
+  const languages = [
+    {suffix:'Pa', lang:'pa-Guru', locale:'pa-IN', series:'ਸਫ਼ਰ-ਏ-ਸ਼ਹਾਦਤ 2026 · ਪੋਹ ਮਹੀਨੇ ਦੇ ਗੁਰਮਤਿ ਸਮਾਗਮ',
+      footer:'ਰਾਮਪੁਰ ਕੀਰਤਨੀ ਜੱਥਾ', nextDay:'ਅਗਲੇ ਦਿਨ'},
+    {suffix:'En', lang:'en', locale:'en-GB', series:'Safar-e-Shahadat 2026 · Poh Gurmat Samagams',
+      footer:'Rampur Kirtani Jatha', nextDay:'next day'},
+    {suffix:'Hi', lang:'hi', locale:'hi-IN', series:'सफ़र-ए-शहादत 2026 · पोह महीने के गुरमत समागम',
+      footer:'रामपुर कीर्तनी जत्था', nextDay:'अगले दिन'}
+  ].map(language => Object.assign(language, {
+    date: new Intl.DateTimeFormat(language.locale, {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'})
+  }));
+  // Some schedule entries provide only a shared address.
+  const addressTranslations = new Map([
+    ['Bareilly, Uttar Pradesh', {Pa:'ਬਰੇਲੀ, ਉੱਤਰ ਪ੍ਰਦੇਸ਼', Hi:'बरेली, उत्तर प्रदेश'}],
+    ['ਗੁਰਦੁਆਰਾ ਸੰਤ ਭਾਈ ਜੀ ਬਾਬਾ ਜੀ, ਰਾਮਪੁਰ, ਉੱਤਰ ਪ੍ਰਦੇਸ਼', {
+      En:'Gurdwara Sant Bhai Ji Baba Ji, Rampur, Uttar Pradesh',
+      Hi:'गुरुद्वारा संत भाई जी बाबा जी, रामपुर, उत्तर प्रदेश'
+    }],
+    ['ਗੁਰਦੁਆਰਾ ਗੁਰੂ ਨਾਨਕ ਦਰਬਾਰ, ਰਾਮਪੁਰ, ਉੱਤਰ ਪ੍ਰਦੇਸ਼', {
+      En:'Gurdwara Guru Nanak Darbar, Rampur, Uttar Pradesh',
+      Hi:'गुरुद्वारा गुरु नानक दरबार, रामपुर, उत्तर प्रदेश'
+    }],
+    ['ਚਰਨ ਮਾਸੀ ਵਾਲੀ ਗਲੀ', {En:'Charan Masi Ji’s lane', Hi:'चरण मासी जी की गली'}],
+    ['ਕਟਘਰ ਗੁਰਦੁਆਰਾ ਸਾਹਿਬ, ਕਟਘਰ, ਮੁਰਾਦਾਬਾਦ, ਉੱਤਰ ਪ੍ਰਦੇਸ਼', {
+      En:'Kathghar Gurdwara Sahib, Kathghar, Moradabad, Uttar Pradesh',
+      Hi:'कटघर गुरुद्वारा साहिब, कटघर, मुरादाबाद, उत्तर प्रदेश'
+    }],
+    ['ਗੁਰਦੁਆਰਾ ਕਲਗੀਧਰ ਸਾਹਿਬ, ਖਾਲਸਾ ਮੁਹੱਲਾ, ਰਾਮਪੁਰ, ਉੱਤਰ ਪ੍ਰਦੇਸ਼', {
+      En:'Gurdwara Kalgidhar Sahib, Khalsa Mohalla, Rampur, Uttar Pradesh',
+      Hi:'गुरुद्वारा कलगीधर साहिब, खालसा मोहल्ला, रामपुर, उत्तर प्रदेश'
+    }]
+  ]);
   let schedule = [];
   let freshUntil = 0;
   let request;
@@ -35,7 +67,8 @@
       .then(source => {
         const match = /window\.POH_INITIAL_PROGRAMS\s*=\s*(\[[\s\S]*?\n\]);/.exec(source);
         if (!match) throw Error('Poh schedule format changed');
-        schedule = JSON.parse(match[1]).filter(event => !event.noProgram && Number.isFinite(endTime(event)));
+        schedule = JSON.parse(match[1]).filter(event => !event.noProgram &&
+          Number.isFinite(clock(event.date, event.time)) && Number.isFinite(endTime(event)));
         schedule.sort((a,b) => clock(a.date,a.time)-clock(b.date,b.time));
         freshUntil = Date.now() + 5 * 60000;
         return schedule;
@@ -68,6 +101,8 @@
   function create(container, isBusy) {
     let enabled = localStorage.getItem(key) === 'true';
     let publicEnabled = false;
+    let rotation = null;
+    let rotationTimer;
     const overlay = document.createElement('section');
     overlay.className = 'gb-poh-pamphlet';
     overlay.hidden = true;
@@ -83,17 +118,19 @@
     copy.className = 'gb-poh-copy';
     const series = document.createElement('p');
     series.className = 'gb-poh-series';
-    series.textContent = 'ਸਫ਼ਰ-ਏ-ਸ਼ਹਾਦਤ 2026 · ਪੋਹ ਮਹੀਨੇ ਦੇ ਗੁਰਮਤਿ ਸਮਾਗਮ';
     const title = document.createElement('h1');
     const time = document.createElement('p');
     const venue = document.createElement('p');
     const organizer = document.createElement('p');
     const footer = document.createElement('p');
-    footer.textContent = 'ਰਾਮਪੁਰ ਕੀਰਤਨੀ ਜੱਥਾ';
     const eventDetails = document.createElement('div');
     const venueDetails = document.createElement('div');
-    eventDetails.append(series, title, time);
-    venueDetails.append(venue, organizer, footer);
+    for (const [column, elements] of [[eventDetails, [series, title, time]], [venueDetails, [venue, organizer, footer]]]) {
+      const text = document.createElement('div');
+      text.className = 'gb-poh-text';
+      text.append(...elements);
+      column.append(text);
+    }
     copy.append(eventDetails, venueDetails);
     artwork.append(image, copy);
     frame.append(artwork);
@@ -115,29 +152,70 @@
       }
     }
 
+    function showProgram(program, language) {
+      const {event, scene, src} = program;
+      const suffix = language.suffix;
+      const address = addressTranslations.get(event.address) || {};
+      if (image.src !== src) {
+        image.src = src;
+        artwork.dataset.scene = scene;
+        frame.style.setProperty('--gb-poh-scene', 'url("' + src + '")');
+      }
+      copy.lang = language.lang;
+      series.textContent = language.series;
+      title.textContent = event['gurdwaraName' + suffix] || event['title' + suffix] || event.titleEn || event.titlePa || '';
+      const date = language.date.format(new Date(event.date + 'T00:00:00Z'));
+      const note = event['timeNote' + suffix] || event.timeNote || event.time || '';
+      const programTime = event.time && event.endTime ? event.time + '–' + event.endTime :
+        note.replace(/next day/i, language.nextDay);
+      time.textContent = [date, programTime].filter(Boolean).join(' · ');
+      venue.textContent = event['address' + suffix] || address[suffix] || event.address || '';
+      organizer.textContent = event['organizerLine' + suffix] || event.organizerLineEn || event.organizerLinePa || '';
+      footer.textContent = language.footer;
+      overlay.hidden = false;
+      fitCopy();
+    }
+
+    function canShow() {
+      return (enabled || publicEnabled) && !isBusy();
+    }
+
+    function hide() {
+      clearTimeout(rotationTimer);
+      rotation = null;
+      overlay.hidden = true;
+    }
+
+    function startRotation(events) {
+      const now = Date.now();
+      const programs = events.filter(event => (event.time ? clock(event.date, event.time) : endTime(event)) > now)
+        .slice(0, programLimit).map(event => {
+          const scene = sceneFor(event);
+          return {event, scene, src: new URL('assets/poh/' + scene + '.webp', document.baseURI).href};
+        });
+      if (!programs.length) { hide(); return; }
+      rotation = {programs, since: performance.now()};
+      rotate();
+    }
+
+    function rotate() {
+      if (!canShow()) { hide(); return; }
+      const elapsed = performance.now() - rotation.since;
+      const slot = Math.floor(elapsed / languageDuration);
+      const index = Math.floor(slot / languages.length);
+      if (index >= rotation.programs.length) {
+        startRotation(schedule);
+        return;
+      }
+      showProgram(rotation.programs[index], languages[slot % languages.length]);
+      rotationTimer = setTimeout(rotate, Math.max(1, rotation.since + (slot + 1) * languageDuration - performance.now()));
+    }
+
     function update() {
-      if (!(enabled || publicEnabled) || isBusy()) { overlay.hidden = true; return; }
+      if (!canShow()) { hide(); return; }
+      if (!rotation && schedule.length) startRotation(schedule);
       loadSchedule().then(events => {
-        const now = Date.now();
-        const event = events.find(row => (row.time ? clock(row.date,row.time) : endTime(row)) > now);
-        if (!event || !(enabled || publicEnabled) || isBusy()) { overlay.hidden = true; return; }
-        const name = event.gurdwaraNamePa || event.titlePa || event.titleEn || '';
-        const address = event.addressPa || event.address || event.addressEn || '';
-        const scene = sceneFor(event);
-        const src = new URL('assets/poh/' + scene + '.webp', document.baseURI).href;
-        if (image.src !== src) {
-          image.src = src;
-          artwork.dataset.scene = scene;
-          frame.style.setProperty('--gb-poh-scene', 'url("' + src + '")');
-        }
-        title.textContent = name;
-        const [year,month,day] = event.date.split('-').map(Number);
-        const date = day+' '+months[month-1]+' '+year;
-        time.textContent = [date, event.endTime ? event.time+'–'+event.endTime : event.timeNote || event.time].filter(Boolean).join(' · ');
-        venue.textContent = address;
-        organizer.textContent = event.organizerLinePa || event.organizerLineEn || '';
-        overlay.hidden = false;
-        fitCopy();
+        if (canShow() && !rotation) startRotation(events);
       });
     }
     function setEnabled(value) {
