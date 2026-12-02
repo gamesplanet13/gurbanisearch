@@ -97,3 +97,6 @@
 .gb-setting-field { display: block; margin: .45em 0; }
 .gb-setting-field input[type="range"] { display: block; width: 100%; }
 .gb-setting-field input[type="checkbox"] { margin-left: .5em; }
+
+.gb-poh-empty { margin: 1.25rem; max-width: 32em; padding: .75em; text-align: center; font-size: clamp(18px, 3vw, 44px); }
+.gb-poh-scene[hidden], .gb-poh-empty[hidden] { display: none; }

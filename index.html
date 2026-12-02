@@ -485,7 +485,7 @@ function renderDeviceSettingsPanel(key){
  const v=deviceSettings(key),isBook=preferredView(key)==='book';
  const mode=document.createElement('select');mode.setAttribute('aria-label','Screen display mode');
  for(const [value,label] of [['projection','Normal Projection'],['book','Granth View']]){const option=document.createElement('option');option.value=value;option.textContent=label;mode.append(option)}
- mode.value=preferredView(key);mode.onchange=()=>{deviceView[key]=mode.value;sendOneDeviceSettings(key,true);renderDevices()};
+ mode.value=preferredView(key);mode.onchange=()=>{deviceView[key]=mode.value;if(mode.value==='book')hideCameraRoute(key);sendOneDeviceSettings(key,true);renderDevices()};
  if(!known[key]?.viewLocked)card.append(mode);
  const summary=document.createElement('p');summary.className='small';summary.textContent=isBook?'Granth View settings · only this device':'Projection settings · only this device';card.append(summary);
  const area=document.createElement('div');card.append(area);
@@ -541,9 +541,20 @@ function renderDevices(){
   const label=document.createElement('label');label.textContent=(info.name||'Projection')+' · '+info.code;
   const st=document.createElement('span');st.className='devstatus';st.textContent=connections.get(key)?.open?'Online':'Offline';
  const pamphlet=document.createElement('label');pamphlet.className='auto-reconnect';
+ const onlyLabel=document.createElement('label');onlyLabel.className='auto-reconnect';
  if(supportsPoh(key)){
   const tick=document.createElement('input');tick.type='checkbox';tick.checked=pohAllowed(key);
   tick.setAttribute('aria-label','Poh pamphlet on '+(info.name||info.code));
+  const only=document.createElement('input');only.type='checkbox';only.checked=pohOnly(key);
+  only.setAttribute('aria-label','Pamphlet only on '+(info.name||info.code));
+  only.onchange=()=>{
+   deviceSettings(key).pohOnly=only.checked;persistDeviceSettings();
+   sendPohPreference(key,connections.get(key));
+   if(only.checked)hideCameraRoute(key);
+   renderDevices();
+  };
+  tick.disabled=only.checked;
+  onlyLabel.append(only,document.createTextNode(' Pamphlet only'));
   tick.onchange=()=>{
    deviceSettings(key).pohEnabled=tick.checked;persistDeviceSettings();
    sendPohPreference(key,connections.get(key));
@@ -555,7 +566,7 @@ function renderDevices(){
   const remove=document.createElement('button');compactIconButton(remove,'×','Remove '+(info.name||'Projection'));remove.classList.add('icon-danger');remove.onclick=()=>removeDevice(key);
   const arlabel=document.createElement('label');arlabel.className='auto-reconnect';const ar=document.createElement('input');ar.type='checkbox';ar.checked=autoReconnect[key]!==false;ar.setAttribute('aria-label','Auto reconnect '+(info.name||'Projection'));ar.onchange=()=>{autoReconnect[key]=ar.checked;put('gb-auto-reconnect',autoReconnect);if(ar.checked&&!connections.has(key))connectProjection(key,info.code)};arlabel.append(ar,document.createTextNode(' Auto reconnect'));
   line.append(cb,label,st,settingsButton);
-  line.append(b,remove,arlabel);if(pamphlet.childElementCount)line.append(pamphlet);box.append(line);
+  line.append(b,remove,arlabel);if(pamphlet.childElementCount)line.append(pamphlet,onlyLabel);box.append(line);
   if(openDeviceSettingsKey===key)box.append(renderDeviceSettingsPanel(key))
  }
 }
@@ -636,7 +647,7 @@ function setupConn(conn,key,codeValue){
  },30000);
 conn.on('data',m=>{if(!m||typeof m!=='object')return;health.set(conn,Date.now());if(m.type==='camera-display-ready'){
  const route=activeCameraRoutes.get(String(m.code||''));
- if(route&&route.deviceId===key&&route.camera===String(m.cameraCode||'')){
+ if(authorizedDisplays.has(conn)&&connections.get(key)===conn&&route&&route.deviceId===key&&route.camera===String(m.cameraCode||'')){
   route.ready=true;
   relayCamera(route);
  }
@@ -663,12 +674,18 @@ if(m.type==='book-line-selected'){
 
  return;
 }
+if(m.type==='poh-only-changed'&&authorizedDisplays.has(conn)&&m.token===myToken&&typeof m.only==='boolean'&&supportsPoh(key)){
+ deviceSettings(key).pohOnly=m.only;persistDeviceSettings();
+ if(m.only)hideCameraRoute(key);
+ renderDevices();return;
+}
 if(m.type==='display-mode-changed'&&authorizedDisplays.has(conn)&&m.token===myToken&&['book','projection'].includes(m.mode)){
- deviceView[key]=m.mode;renderDevices();return;
+ deviceView[key]=m.mode;if(m.mode==='book')hideCameraRoute(key);renderDevices();return;
 }
 if(m.type==='pong'){return}if(m.type==='applied'){const p=pendingDelivery.get(conn);if(p&&m.rev===p.rev)pendingDelivery.delete(conn);return}
 if(m.type==='hello'){if(m.owner && m.owner!==myToken){status('Screen is paired to another controller. On that screen choose Reset pairing.');conn.close();return}if(m.code){if(m.deviceId&&m.deviceId!==key){connections.delete(key);key=m.deviceId}if(m.displaySession&&displaySessions.get(key)!==m.displaySession){displaySessions.set(key,m.displaySession);delete deviceView[key]}
  if(m.activeView==='book'||m.activeView==='projection')deviceView[key]=m.activeView;
+ if(typeof m.pohOnly==='boolean'&&perDeviceSettings[key]?.pohOnly===undefined){deviceSettings(key).pohOnly=m.pohOnly;persistDeviceSettings()}
  const hadBookSettings=!!perDeviceSettings[key]?.book;
  if(m.projectionSettings&&typeof m.projectionSettings==='object')adoptProjectionSettings(key,m.projectionSettings,true);
  if(m.bookSettings&&typeof m.bookSettings==='object'&&!hadBookSettings){deviceSettings(key).book={...bookValues(),...m.bookSettings};persistDeviceSettings()}
@@ -731,8 +748,17 @@ const cameraPrefix='gurbani-camera-v1-',cameraLinks=new Map(),cameraPhones=new M
 const activeCameraRoutes=new Map();
 const cameraPreviewCalls=new Map();
 const pairedCameraLinks=new WeakSet();
+const previewRetries=new Map();
 const localCameraId='local';
 let cameraCurrent='',pendingCameraCode='',localCaptureGeneration=0;
+function hideCameraRoute(deviceId){
+ for(const [code,route] of activeCameraRoutes){
+  if(route.deviceId!==deviceId)continue;
+  activeCameraRoutes.delete(code);
+  route.call?.close();
+  send(connections.get(deviceId),{type:'camera-hide',token:myToken});
+ }
+}
 function stopCameraRelay(code){
  cameraStreams.delete(code);desktopPreview?.refresh();
  if($('cameraDeviceSelect').value===code)$('cameraPreview').srcObject=null;
@@ -776,8 +802,9 @@ function refreshCameraPhones(){
  desktopPreview?.refresh();
 }
 function handleCameraConnection(c,code){
+ if(!/^\d{5}$/.test(code)){c.close();return}
  const existing=cameraLinks.get(code);
- if(existing?.open){c.close();return}
+ if(existing?.open&&pairedCameraLinks.has(existing)){c.close();return}
  cameraLinks.set(code,c);
  if(existing)existing.close();
  if(!cameraPhones.has(code))cameraPhones.set(code,{name:'Camera Phone',code});
@@ -791,26 +818,37 @@ function handleCameraConnection(c,code){
  c.on('open',()=>{if(!accepted)cameraStatus('Waiting for Camera Phone '+code+'…');send(c,{type:'camera-pair'})});
  c.on('data',m=>{
   if(cameraLinks.get(code)!==c||!m||typeof m!=='object')return;
+  if(m.type==='camera-unpaired'&&accepted){
+   clearTimeout(timeout);cameraLinks.delete(code);stopCameraRelay(code);previewRetries.delete(code);
+   cameraPhones.delete(code);c.close();refreshCameraPhones();
+   return cameraStatus('Camera Phone unpaired');
+  }
   if(m.type==='camera-rejected'){
    clearTimeout(timeout);cameraLinks.delete(code);c.close();refreshCameraPhones();
    return cameraStatus('Camera is paired to another Controller. Tap Unpair Controller on Camera Phone.');
   }
-  if(m.type==='camera-error')return cameraStatus(m.message);
-  if(m.type==='camera-stopped'){stopCameraRelay(code);return cameraStatus('Camera '+code+' stopped')}
+  if(m.type==='camera-error'&&accepted)return cameraStatus(m.message);
+  if(m.type==='camera-record-status'&&accepted&&typeof m.message==='string')return cameraStatus(m.message);
+  if(m.type==='camera-stopped'&&accepted){
+   cameraPhones.get(code).ready=false;previewRetries.delete(code);
+   stopCameraRelay(code);return cameraStatus('Camera '+code+' stopped');
+  }
   if(!['camera-hello','camera-ready','camera-lenses'].includes(m.type)||m.code!==code)return;
   const first=!accepted;
   accepted=true;pairedCameraLinks.add(c);clearTimeout(timeout);
-  cameraPhones.set(code,{code,name:m.name||cameraPhones.get(code)?.name||'Camera Phone',devices:m.cameras||[]});
+  cameraPhones.set(code,{code,name:m.name||cameraPhones.get(code)?.name||'Camera Phone',devices:Array.isArray(m.cameras)?m.cameras:[],ready:m.ready===true});
   refreshCameraPhones();
   if(first&&cameraCurrent===code){$('cameraDeviceSelect').value=code;$('cameraPreview').srcObject=cameraStreams.get(code)||null}
   if($('cameraDeviceSelect').value===code)refreshCameraLenses(m.deviceId);
   cameraStatus(m.ready===false?'Paired · tap Start Camera on the other phone':'Camera '+code+' online');
-  if(m.ready!==false&&(first||m.type==='camera-ready'))requestCameraPreview(code);
+  if(m.ready===true&&(first||m.type==='camera-ready')){
+   previewRetries.delete(code);requestCameraPreview(code);
+  }
  });
  c.on('close',()=>{
   clearTimeout(timeout);
   if(cameraLinks.get(code)!==c)return;
-  cameraLinks.delete(code);stopCameraRelay(code);refreshCameraPhones();
+  cameraLinks.delete(code);stopCameraRelay(code);previewRetries.delete(code);refreshCameraPhones();
   cameraStatus('Camera '+code+' disconnected. Reconnect using its code.');
  });
  c.on('error',e=>cameraStatus('Camera connection: '+(e.message||e.type)));
@@ -822,7 +860,7 @@ function connectCamera(code){
  if(existing?.open&&pairedCameraLinks.has(existing)){$('cameraDeviceSelect').value=code;$('cameraDeviceSelect').onchange();return cameraStatus('Camera '+code+' already connected')}
  if(existing){cameraLinks.delete(code);existing.close()}
  cameraStatus('Looking for Camera Phone '+code+'…');
- try{handleCameraConnection(peer.connect(cameraPrefix+code,{reliable:true}),code)}
+ try{handleCameraConnection(peer.connect(cameraPrefix+code,{reliable:true,metadata:{controller:myCode}}),code)}
  catch(error){cameraStatus('Camera connection: '+error.message)}
 }
 function refreshCameraLenses(selected){
@@ -844,19 +882,26 @@ function showCameraStream(call){
  if(previous)previous.close();
  call.on('stream',stream=>{
   if(cameraPreviewCalls.get(code)!==call)return;
-  showCameraPreview(code,stream);
+  previewRetries.delete(code);showCameraPreview(code,stream);
   cameraStatus('Camera '+code+' live preview');
  });
- call.on('close',()=>{
+ const recover=()=>{
   if(cameraPreviewCalls.get(code)!==call)return;
   cameraPreviewCalls.delete(code);stopCameraRelay(code);
- });
- call.on('error',e=>cameraStatus('Preview: '+(e.message||e.type)));
+  const attempts=previewRetries.get(code)||0;
+  if(!cameraPhones.get(code)?.ready||attempts>=3)return;
+  previewRetries.set(code,attempts+1);
+  setTimeout(()=>{
+   if(cameraPhones.get(code)?.ready&&!cameraPreviewCalls.has(code))requestCameraPreview(code);
+  },1500*(attempts+1));
+ };
+ call.on('close',recover);
+ call.on('error',error=>{cameraStatus('Preview: '+(error.message||error.type));recover()});
  call.answer();
 }
 function relayCamera(route){
  const stream=cameraStreams.get(route.camera);
- if(!stream?.active||!peer?.open||!connections.get(route.deviceId)?.open)return;
+ if(!stream?.active||!peer?.open||peer.disconnected||!connections.get(route.deviceId)?.open||pohOnly(route.deviceId))return;
  if(route.call)route.call.close();
  route.call=null;
  try{
@@ -867,7 +912,7 @@ function relayCamera(route){
  }catch(e){cameraStatus('Projection video: '+e.message)}
 }
 function selectedProjectionTargets(){
- return [...selected].filter(id=>known[id]?.kind==='projection'&&connections.get(id)?.open).map(id=>({id,code:known[id].code}))
+ return [...selected].filter(id=>known[id]?.kind==='projection'&&preferredView(id)==='projection'&&!pohOnly(id)&&authorizedDisplays.has(connections.get(id))&&connections.get(id)?.open).map(id=>({id,code:known[id].code}))
 }
 function cameraLayoutSettings(){
  return {layout:$('cameraLayout').value,portion:Number($('cameraPortion').value),
@@ -907,6 +952,7 @@ $('cameraResetFrame').onclick=()=>{
 $('cameraProject').onclick=()=>{
  const code=$('cameraDeviceSelect').value,targets=selectedProjectionTargets();
  if(!code)return cameraStatus('Choose a camera source');
+ if(!peer?.open||peer.disconnected)return cameraStatus('Camera video needs the internet connection. Reconnecting…');
  if(!targets.length)return cameraStatus('Select at least one online Projection screen');
  if(!cameraStreams.get(code)?.active)return cameraStatus('Start the selected camera and wait for its live preview');
  for(const target of targets){
@@ -918,17 +964,12 @@ $('cameraProject').onclick=()=>{
  cameraStatus('Waiting for '+targets.length+' Projection screen(s) to authorize live camera…')
 };
 $('cameraHide').onclick=()=>{
- const targets=selectedProjectionTargets();
- for(const target of targets){
-  const route=activeCameraRoutes.get(target.code);
-  if(route?.call)route.call.close();
-  activeCameraRoutes.delete(target.code);
-  send(connections.get(target.id),{type:'camera-hide',token:myToken});
- }
+ const targets=[...activeCameraRoutes.values()].filter(route=>selected.has(route.deviceId));
+ for(const target of targets)hideCameraRoute(target.deviceId);
  cameraStatus('Camera hidden on '+targets.length+' display(s)')
 };
-$('cameraRecord').onclick=()=>{const c=cameraSelected();if(c?.open)send(c,{type:'camera-record-start'});else cameraStatus('Choose a camera first')};
-$('cameraRecordStop').onclick=()=>{const c=cameraSelected();if(c?.open)send(c,{type:'camera-record-stop'});else cameraStatus('Choose a camera first')};
+$('cameraRecord').onclick=()=>{const c=cameraSelected();if(c?.open&&pairedCameraLinks.has(c))send(c,{type:'camera-record-start'});else cameraStatus('Choose a camera first')};
+$('cameraRecordStop').onclick=()=>{const c=cameraSelected();if(c?.open&&pairedCameraLinks.has(c))send(c,{type:'camera-record-stop'});else cameraStatus('Choose a camera first')};
 
 function start(){
  if(typeof GurbaniPeer==='undefined'){ $('connStatus').textContent='Connection library unavailable';return }
@@ -1054,12 +1095,13 @@ const oldPohPreference=localStorage.getItem(pohPreferenceKey);
 let pohEnabled=stored(pohPreferenceKey,false),pohOverride=null;
 let lastReadingContent=Array.isArray(lastContent?.bookLines)?lastContent:null;
 function supportsPoh(key){return ['projection','book','sangat'].includes(known[key]?.kind)}
+function pohOnly(key){return perDeviceSettings[key]?.pohOnly===true}
 function pohAllowed(key){return perDeviceSettings[key]?.pohEnabled??(oldPohPreference===null||oldPohPreference==='true')}
 function sendPohPreference(key,connection){
  if(!supportsPoh(key)||!authorizedDisplays.has(connection))return false;
  const enabled=pohAllowed(key);
  const forced=selected.has(key)&&enabled?pohOverride:null;
- return send(connection,{type:'poh-pamphlet',token:myToken,enabled,forced});
+ return send(connection,{type:'poh-pamphlet',token:myToken,enabled,forced,only:perDeviceSettings[key]?.pohOnly});
 }
 function publicPohContent(content){return pohEnabled&&pohOverride===true?{mode:'poh-idle'}:content}
 const sangatPublisher=!isSearcher&&window.setupSangatPublisher?.($('menuOptions'),
@@ -1067,7 +1109,7 @@ const sangatPublisher=!isSearcher&&window.setupSangatPublisher?.($('menuOptions'
 const pohNow=$('pohNow');
 pohNow.hidden=isSearcher;
 pohNow.onclick=()=>{
- const targets=[...selected].filter(key=>supportsPoh(key)&&pohAllowed(key)&&authorizedDisplays.has(connections.get(key)));
+ const targets=[...selected].filter(key=>supportsPoh(key)&&!pohOnly(key)&&pohAllowed(key)&&authorizedDisplays.has(connections.get(key)));
  if(!targets.length&&!(pohEnabled&&sangatPublisher?.active()))return status('Select a paired screen with Poh pamphlet checked');
  pohOverride=pohOverride!==true;
  pohNow.setAttribute('aria-pressed',String(pohOverride));

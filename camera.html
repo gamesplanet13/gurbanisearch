@@ -21,13 +21,52 @@ const desktopCode=new URLSearchParams(location.search).get('desktop')==='windows
  ? new URLSearchParams(location.hash.slice(1)).get('lanCode') : null;
 const savedCode=/^\d{5}$/.test(desktopCode||'')?desktopCode:read('gb-camera-code','');
 const cameraCode=/^\d{5}$/.test(savedCode)?savedCode:mkCode();
-let cameraName=read('gb-camera-name','Camera Phone'),controllerPeer=read('gb-camera-controller-peer',null),peer,stream=null,recording=null,recordChunks=[],allowed=new Set(),calls=new Map(),streamGeneration=0,pendingControllerCode='';
+let cameraName=read('gb-camera-name','Camera Phone'),controllerPeer=read('gb-camera-controller-peer',null),peer,stream=null,recording=null,allowed=new Set(),calls=new Map(),streamGeneration=0,pendingControllerCode='';
 store('gb-camera-code',cameraCode);$('code').textContent=cameraCode;
 window.GurbaniWifi?.advertise(cameraCode,cameraName);
 const cameraPeerPrefix='gurbani-camera-v1-',controlPrefix='gurbani-control-v1-';
 function status(s){$('status').textContent=s}
 function signal(msg){for(const conn of controlConnections)if(conn.open)conn.send(msg)}
 const controlConnections=new Set();
+let reconnectTimer, reconnectAttempts=0;
+const reverseAttempts=new Set();
+function scheduleControllerReconnect(delay){
+ if(!(controllerPeer||retryControllerCode)||reconnectTimer)return;
+ reconnectTimer=setTimeout(()=>{
+  reconnectTimer=null;
+  const code=controllerPeer?.slice(controlPrefix.length)||retryControllerCode;
+  if(code)connectController(code,true);
+ },delay??Math.min(30000,2500*2**Math.min(reconnectAttempts++,4)));
+}
+function connectedController(id){return [...controlConnections].some(link=>link.peer===id&&link.open)}
+function recordingStatus(message){status(message);signal({type:'camera-record-status',message});}
+window.gbCameraRecordingSaved=recordingStatus;
+async function saveRecording(blob,name){
+ if(!window.GurbaniRecording){
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  recordingStatus('Recording download started');
+  return;
+ }
+ const recording=window.GurbaniRecording;
+ if(!recording.begin(blob.type.includes('mp4'),blob.size))throw Error('Could not create a recording file');
+ try{
+  const chunkSize=192*1024;
+  for(let offset=0;offset<blob.size;offset+=chunkSize){
+   const file=blob.slice(offset,offset+chunkSize);
+   const encoded=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result).split(',')[1]);
+    reader.onerror=()=>reject(Error('Could not read recording'));
+    reader.readAsDataURL(file);
+   });
+   if(!recording.append(encoded))throw Error('Could not write recording');
+  }
+  if(!recording.finish())throw Error('Could not prepare the recording for saving');
+  recordingStatus('Choose where to save the recording');
+ }catch(error){recording.cancel();throw error}
+}
 function listViewers(){$('viewers').textContent=[...calls.keys()].length?[...calls.keys()].map(v=>v.replace(/^gurbani-(projection|control)-v1-/,'')).join(' · '):'No video recipients yet'}
 let cameraDevices=[];
 async function cameras(selected){
@@ -66,6 +105,7 @@ async function startCamera(deviceId){
  $('cameraPlaceholder').hidden=true;
  await cameras(track.getSettings().deviceId).catch(()=>[]);
  if(generation!==streamGeneration)return;
+ $('preview').style.transform='';
  await updateZoomCapabilities();
  status('Camera ready · '+(track.label||'Video source'));
  signal(cameraState('camera-ready'));
@@ -92,27 +132,35 @@ function supportedRecordingType(){
 function startRecording(){
  if(!stream)return status('Start the camera first');
  if(!('MediaRecorder' in window))return status('Recording unsupported in this browser');
- if(recording?.state==='recording')return;
- const mime=supportedRecordingType();
+ if(recording)return;
  try{
+  const mime=typeof MediaRecorder.isTypeSupported==='function'?supportedRecordingType():'';
   const rec=recording=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-  recordChunks=[];
+  const recordChunks=[];
   rec.ondataavailable=e=>{if(e.data?.size)recordChunks.push(e.data)};
-  rec.onstop=()=>{
+  rec.onstop=async()=>{
    const blob=new Blob(recordChunks,{type:rec.mimeType||'video/webm'});
-   const url=URL.createObjectURL(blob),a=document.createElement('a');
-   a.href=url;a.download='HarjasTV-Camera-'+new Date().toISOString().replace(/[:.]/g,'-')+(blob.type.includes('mp4')?'.mp4':'.webm');
-   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   $('recordStart').disabled=false;$('recordStop').disabled=true;status('Recording saved on the camera phone');
+   const name='HarjasTV-Camera-'+new Date().toISOString().replace(/[:.]/g,'-')+(blob.type.includes('mp4')?'.mp4':'.webm');
+   $('recordStop').disabled=true;
+   try{
+    if(!blob.size)throw Error('No video was recorded');
+    await saveRecording(blob,name);
+   }catch(error){recordingStatus('Recording could not be saved: '+error.message)}
+   finally{recording=null;$('recordStart').disabled=false}
   };
-  rec.onerror=e=>status('Recording error: '+(e.error?.message||'unknown'));
-  rec.start(2000);$('recordStart').disabled=true;$('recordStop').disabled=false;status('Recording on camera phone');
- }catch(e){status('Recording unavailable: '+e.message)}
+  rec.onerror=e=>recordingStatus('Recording error: '+(e.error?.message||'unknown'));
+  rec.start(2000);$('recordStart').disabled=true;$('recordStop').disabled=false;recordingStatus('Recording on camera phone');
+ }catch(e){recording=null;recordingStatus('Recording unavailable: '+e.message)}
 }
 function stopRecording(){if(recording?.state==='recording')recording.stop()}
 $('recordStart').onclick=startRecording;$('recordStop').onclick=stopRecording;
 $('cameraSelect').onchange=()=>startCamera($('cameraSelect').value).catch(e=>status('Camera change failed: '+e.message));
-$('flip').onclick=()=>{const list=[...$('cameraSelect').options].map(x=>x.value),index=list.indexOf($('cameraSelect').value);if(list.length>1)startCamera(list[(index+1)%list.length]).catch(e=>status('Camera switch failed: '+e.message))};
+$('flip').onclick=()=>{
+ const list=cameraDevices.map(camera=>camera.id);
+ if(list.length<2)return;
+ const current=stream?.getVideoTracks()[0]?.getSettings().deviceId||$('cameraSelect').value;
+ startCamera(list[(list.indexOf(current)+1)%list.length]).catch(e=>status('Camera switch failed: '+e.message));
+};
 $('startCamera').onclick=()=>startCamera($('cameraSelect').value).catch(e=>{
  $('cameraPlaceholder').hidden=false;$('cameraPlaceholder').textContent='📷 Camera failed: '+e.message+' · Check Android Settings → Apps → Camera permission, then tap Start Camera.';
  status('Camera unavailable: '+e.name+' · '+e.message)
@@ -128,9 +176,18 @@ $('stopCamera').onclick=()=>{
 };
 $('refreshCameras').onclick=()=>cameras().then(()=>signal(cameraState('camera-lenses'))).catch(e=>status('Camera list: '+e.message));
 $('fullscreen').onclick=()=>document.querySelector('.frame').requestFullscreen?.().catch(e=>status(e.message));
-$('resetPairing').onclick=()=>{controllerPeer=null;store('gb-camera-controller-peer',null);allowed.clear();for(const c of controlConnections)c.close();for(const c of calls.values())c.close();calls.clear();status('Camera unpaired. New controller may connect.')};
+$('resetPairing').onclick=()=>{
+ signal({type:'camera-unpaired'});
+ controllerPeer=null;store('gb-camera-controller-peer',null);allowed.clear();
+ pendingControllerCode='';retryControllerCode='';clearTimeout(reconnectTimer);reconnectTimer=null;
+ reconnectAttempts=0;reverseAttempts.clear();
+ for(const c of controlConnections)setTimeout(()=>c.close(),150);
+ for(const c of calls.values())c.close();
+ calls.clear();listViewers();
+ status('Camera unpaired. New controller may connect.');
+};
 function shareTo(peerId){
- if(!stream||!peer?.open||!allowed.has(peerId))return;
+ if(!stream||!peer?.open||peer.disconnected||!allowed.has(peerId))return;
  const old=calls.get(peerId);if(old){try{old.close()}catch(_){}}
  try{
   const call=peer.call(peerId,stream,{metadata:{cameraCode}});
@@ -142,20 +199,31 @@ function shareTo(peerId){
  }catch(e){status('Video connection: '+e.message)}
 }
 function handleController(c){
- if(!c.peer.startsWith(controlPrefix)){c.close();return}
+ if(!/^gurbani-control-v1-\d{5}$/.test(c.peer)){c.close();return}
+ const reverseCode=String(c.metadata?.controller||'');
+ if(c.peer===controlPrefix+reverseCode&&!reverseAttempts.has(c.peer)){
+  reverseAttempts.add(c.peer);
+  setTimeout(()=>{
+   if(controlConnections.has(c)&&!connectedController(c.peer)&&reverseAttempts.has(c.peer)){
+    retryControllerCode=reverseCode;connectController(reverseCode,true);
+   }
+  },5500);
+ }
  const reject=()=>{if(c.open)c.send({type:'camera-rejected',reason:'paired-to-other-controller'});setTimeout(()=>c.close(),350)};
  const announce=()=>{
   if(!c.open)return;
   if(controllerPeer&&controllerPeer!==c.peer){reject();return}
-  controllerPeer=c.peer;store('gb-camera-controller-peer',controllerPeer);allowed.add(controllerPeer);
+  controllerPeer=c.peer;pendingControllerCode='';retryControllerCode='';store('gb-camera-controller-peer',controllerPeer);allowed.add(controllerPeer);
+  reconnectAttempts=0;clearTimeout(reconnectTimer);reconnectTimer=null;reverseAttempts.delete(c.peer);
   c.send(cameraState('camera-hello'));status('Paired with Controller '+c.peer.slice(controlPrefix.length));
  };
  controlConnections.add(c);
  c.on('open',announce);
+ if(c.open)announce();
  c.on('data',m=>{
   if(!m||typeof m!=='object')return;
   if(m.type==='camera-pair'){announce();return}
-  if(c.peer!==controllerPeer)return;
+  if(c.peer!==controllerPeer||!allowed.has(c.peer))return;
   if(m.type==='ping'){c.send({type:'pong',id:m.id});return}
   if(m.type==='camera-authorize'){allowed.add(controllerPeer);return}
   if(m.type==='camera-connect'){
@@ -174,19 +242,23 @@ function handleController(c){
   if([...controlConnections].some(link=>link.open&&link.peer===c.peer))return;
   const call=calls.get(c.peer);
   if(call)call.close();
-  status('Controller disconnected — camera remains ready');
+  if(c.peer===controllerPeer||c.peer===controlPrefix+retryControllerCode){status('Controller disconnected — reconnecting');scheduleControllerReconnect()}
+  else if(controllerPeer)status('Paired with Controller '+controllerPeer.slice(controlPrefix.length));
  });
- c.on('error',e=>status('Controller link: '+e.message))
+ c.on('error',e=>{status('Controller link: '+e.message);if(!c.open)c.close()})
 }
-function connectController(code){
+let retryControllerCode='';
+function connectController(code,automatic=false){
  if(!/^\d{5}$/.test(code))return status('Enter the Controller’s 5-digit code');
  const id=controlPrefix+code;
  if(controllerPeer&&controllerPeer!==id)return status('Tap Unpair Controller before connecting to a different Controller');
- if(!peer?.open){pendingControllerCode=code;return status('Connecting to pairing server…')}
- if([...controlConnections].some(c=>c.peer===id&&c.open))return status('Already paired with Controller '+code);
+ if(!peer?.open||peer.disconnected){pendingControllerCode=code;return status('Connecting to pairing server…')}
+ if(connectedController(id))return status('Already paired with Controller '+code);
+ if(automatic&&[...controlConnections].some(c=>c.peer===id&&c.metadata?.cameraCode===cameraCode))return;
+ if(!automatic)retryControllerCode=code;
  let c;
  try{c=peer.connect(id,{reliable:true,metadata:{cameraCode}})}
- catch(error){return status('Could not connect to Controller: '+error.message)}
+ catch(error){scheduleControllerReconnect();return status('Could not connect to Controller: '+error.message)}
  handleController(c);
  status('Connecting to Controller '+code+'…');
  setTimeout(()=>{if(controlConnections.has(c)&&!c.open){c.close();status('Controller did not answer. Keep Controller open and check its code.')}},18000);
@@ -194,14 +266,17 @@ function connectController(code){
 $('connectController').onclick=()=>connectController($('controllerCode').value.trim());
 function startPeer(){
  if(!window.GurbaniPeer)return status('Peer connection library unavailable');
- GurbaniPeer.start({id:()=>cameraPeerPrefix+cameraCode,onPeer:p=>peer=p,
+ const session=GurbaniPeer.start({id:()=>cameraPeerPrefix+cameraCode,onPeer:p=>peer=p,
   onStatus:status,onOpen:()=>{
    status('Online · use Camera Phone code '+cameraCode+' on Controller');
-   if(pendingControllerCode){const code=pendingControllerCode;pendingControllerCode='';connectController(code)}
+   const code=pendingControllerCode||controllerPeer?.slice(controlPrefix.length)||retryControllerCode;
+   pendingControllerCode='';
+   if(code)connectController(code,true);
   },
   onConnection:handleController,
   onCollision:()=>status('Camera code is busy. Close any other copy of Camera Phone and wait for it to reconnect.'),
-  onTargetUnavailable:()=>status('Controller is offline. Open Controller and check its code.')});
+  onTargetUnavailable:()=>{status('Controller is offline. Open Controller and check its code.');scheduleControllerReconnect()}});
+ window.gbConnectionResume=()=>{session?.retry();scheduleControllerReconnect(0)};
 }
 (async()=>{
  startPeer();
