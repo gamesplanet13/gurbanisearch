@@ -1,5 +1,24 @@
 /* Text presentation only: original Gurbani characters are never rewritten. */
 window.GurbaniLayout = {
+  fitProjection(lines, sizes, auto, width, height) {
+    const apply = scale => lines.forEach((line, index) => {
+      line.style.fontSize = Math.max(10, sizes[index] * scale) + 'px';
+    });
+    apply(1);
+    if (!auto || !lines.length || !width || !height) return;
+    const maxWidth = width * .92, maxHeight = height * .86;
+    const gap = (lines.length - 1) * height * .03;
+    const fits = () => lines.reduce((sum, line) => sum + line.getBoundingClientRect().height, 0) + gap <= maxHeight
+      && lines.every(line => line.scrollWidth <= maxWidth + 2);
+    let low = .15, high = 4;
+    for (let trial = 0; trial < 12; trial++) {
+      const scale = (low + high) / 2;
+      apply(scale);
+      if (fits()) low = scale;
+      else high = scale;
+    }
+    apply(low);
+  },
   compareSelections(a, b) {
     if (!a || !Number.isSafeInteger(a.time) || a.time < 0 || !/^[0-9a-f]{24}$/.test(a.id)) return -1;
     if (!b) return 1;

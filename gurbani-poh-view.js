@@ -44,7 +44,13 @@
       Hi:'गुरुद्वारा कलगीधर साहिब, खालसा मोहल्ला, रामपुर, उत्तर प्रदेश'
     }]
   ]);
+  const scheduleKey = 'gb-poh-pamphlet-schedule';
   let schedule = [];
+  try {
+    const cached = JSON.parse(localStorage.getItem(scheduleKey) || '[]');
+    if (Array.isArray(cached)) schedule = cached;
+  } catch (_) {}
+
   let freshUntil = 0;
   let request;
 
@@ -79,6 +85,7 @@
         schedule = JSON.parse(match[1]).filter(event => !event.noProgram &&
           Number.isFinite(clock(event.date, event.time)) && Number.isFinite(endTime(event)));
         schedule.sort((a,b) => clock(a.date,a.time)-clock(b.date,b.time));
+        try { localStorage.setItem(scheduleKey, JSON.stringify(schedule)); } catch (_) {}
         freshUntil = Date.now() + 5 * 60000;
         return schedule;
       }).catch(() => schedule).then(events => {
@@ -101,6 +108,8 @@
     const amrit = /ਅੰਮ੍ਰਿਤ ਵੇਲ[ਾੇ]|amrit[ -]vela|अमृत वेला/i;
     const home = titles.some(value => atHome.test(value));
     const venueNames = nameAndVenue.filter(value => !landmark.test(value));
+    const rainSabai = /ਰੈਣ\s*ਸਬਾਈ|ra(?:in|en)\s*sa(?:bai|bāī)|रैन\s*सबाई/i;
+    if (occasions.concat(titles).some(value => rainSabai.test(value))) return 'rain-sabai';
     if (!home && venueNames.some(value => kalgidhar.test(value))) return 'kalgidhar-sahib';
     if (occasions.concat(titles).some(value => amrit.test(value))) return 'amrit-vela';
     if (!home && venueNames.some(value => gurdwara.test(value))) return 'gurdwara';
@@ -110,6 +119,7 @@
   function create(container, isBusy) {
     let enabled = localStorage.getItem(key) === 'true';
     let publicEnabled = false;
+    let override = null;
     let rotation = null;
     let rotationTimer;
     const overlay = document.createElement('section');
@@ -132,16 +142,22 @@
     const venue = document.createElement('p');
     const organizer = document.createElement('p');
     const footer = document.createElement('p');
-    const eventDetails = document.createElement('div');
-    const venueDetails = document.createElement('div');
-    for (const [column, elements] of [[eventDetails, [series, title, time]], [venueDetails, [venue, organizer, footer]]]) {
-      const text = document.createElement('div');
-      text.className = 'gb-poh-text';
-      text.append(...elements);
-      column.append(text);
-    }
-    copy.append(eventDetails, venueDetails);
-    artwork.append(image, copy);
+    const fields = [series, title, time, venue, organizer, footer];
+    const lineText = new Map(fields.map(field => {
+      const span = document.createElement('span');
+      field.append(span);
+      return [field, span];
+    }));
+    const header = document.createElement('div');
+    header.className = 'gb-poh-event';
+    header.append(series, title);
+    const details = document.createElement('div');
+    details.className = 'gb-poh-details';
+    details.append(time, venue, organizer, footer);
+    copy.append(header, details);
+    const ink = document.createElement('div');
+    ink.className = 'gb-poh-ink';
+    artwork.append(image, ink, copy);
     frame.append(artwork);
     overlay.append(frame);
     document.body.append(overlay);
@@ -150,14 +166,30 @@
 
     function fitCopy() {
       if (overlay.hidden) return;
-      const hallScene = artwork.dataset.scene === 'gurdwara';
-      const verticalPadding = hallScene ? 1.25 : .7;
-      let size = artwork.clientHeight * (hallScene ? .055 : .044);
+      let size = artwork.clientHeight * .051;
       copy.style.fontSize = size + 'px';
-      while (size > 1 && (copy.scrollWidth > copy.clientWidth ||
-        Math.max(eventDetails.offsetHeight, venueDetails.offsetHeight) > copy.clientHeight - verticalPadding * size)) {
-        size *= .9;
+      const maxHeight = artwork.clientHeight * (Number(copy.dataset.maxHeight) || .30);
+      while (size > 6 && (copy.scrollWidth > copy.clientWidth || copy.offsetHeight > maxHeight)) {
+        size *= .94;
         copy.style.fontSize = size + 'px';
+      }
+
+      // An inline span yields one rectangle per wrapped line, including in RTL scripts.
+      ink.textContent = '';
+      ink.style.fontSize = size + 'px';
+      const bounds = artwork.getBoundingClientRect();
+      const portrait = window.matchMedia('(orientation: portrait)').matches;
+      for (const span of lineText.values()) {
+        for (const rect of span.getClientRects()) {
+          if (!rect.width || !rect.height) continue;
+          const line = document.createElement('i');
+          const x = portrait ? rect.top - bounds.top : rect.left - bounds.left;
+          const y = portrait ? bounds.right - rect.right : rect.top - bounds.top;
+          const width = portrait ? rect.height : rect.width;
+          const height = portrait ? rect.width : rect.height;
+          line.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + width + 'px;height:' + height + 'px';
+          ink.append(line);
+        }
       }
     }
 
@@ -168,25 +200,26 @@
       if (image.src !== src) {
         image.src = src;
         artwork.dataset.scene = scene;
-        frame.style.setProperty('--gb-poh-scene', 'url("' + src + '")');
+        copy.dataset.maxHeight = {home:.30,gurdwara:.35,'amrit-vela':.19,'kalgidhar-sahib':.19,'rain-sabai':.29}[scene];
       }
       copy.lang = language.lang;
-      series.textContent = language.series;
-      title.textContent = event['gurdwaraName' + suffix] || event['title' + suffix] || event.titleEn || event.titlePa || '';
+      lineText.get(series).textContent = language.series;
+      lineText.get(title).textContent = event['title' + suffix] || event['gurdwaraName' + suffix] || event.titleEn || event.titlePa || '';
       const date = language.formatDate(new Date(event.date + 'T00:00:00Z'));
       const note = event['timeNote' + suffix] || event.timeNote || event.time || '';
       const programTime = event.time && event.endTime ? event.time + '–' + event.endTime :
         note.replace(/next day/i, language.nextDay);
-      time.textContent = [date, programTime].filter(Boolean).join(' · ');
-      venue.textContent = event['address' + suffix] || address[suffix] || event.address || '';
-      organizer.textContent = event['organizerLine' + suffix] || event.organizerLineEn || event.organizerLinePa || '';
-      footer.textContent = language.footer;
+      lineText.get(time).textContent = [date, programTime].filter(Boolean).join(' · ');
+      lineText.get(venue).textContent = event['address' + suffix] || address[suffix] || event.address || '';
+      lineText.get(organizer).textContent = event['organizerLine' + suffix] || event.organizerLineEn || event.organizerLinePa || '';
+      lineText.get(footer).textContent = language.footer;
+      for (const field of fields) field.hidden = !lineText.get(field).textContent;
       overlay.hidden = false;
       fitCopy();
     }
 
     function canShow() {
-      return (enabled || publicEnabled) && !isBusy();
+      return override === true || (override !== false && (enabled || publicEnabled) && !isBusy());
     }
 
     function hide() {
@@ -227,8 +260,9 @@
         if (canShow() && !rotation) startRotation(events);
       });
     }
-    function setEnabled(value) {
+    function setEnabled(value, force = null) {
       enabled = value;
+      override = force;
       toggle.checkbox.checked = value;
       localStorage.setItem(key, String(value));
       update();
@@ -237,6 +271,7 @@
     window.addEventListener('online', update);
     window.addEventListener('resize', fitCopy);
     if (document.fonts) document.fonts.ready.then(fitCopy);
+    loadSchedule();
     update();
     return {update, setEnabled, setPublicEnabled(value){ publicEnabled=value;update(); }};
   }

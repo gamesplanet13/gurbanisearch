@@ -26,29 +26,54 @@
     return {checkbox, panel: category(site.textContent, [label, document.createElement('br'), site])};
   }
 
-  function installViewSwitch(container, role) {
-    if (!window.GurbaniDisplay) return;
-    const other = role === 'projection' ? 'book' : 'projection';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = other === 'book' ? 'Granth View' : 'Projection';
-    button.onclick = () => {
-      button.disabled = true;
-      const oldPrefix = 'gb-' + role + '-', nextPrefix = 'gb-' + other + '-';
-      for (const field of ['code', 'name', 'controllers', 'controller-codes', 'await-selection']) {
-        const value = localStorage.getItem(oldPrefix + field);
-        if (value !== null) localStorage.setItem(nextPrefix + field, value);
+  function installViewSwitch(container, change) {
+    const label = document.createElement('label');
+    label.textContent = ' ਸਕ੍ਰੀਨ ਵਿਊ · Display view ';
+    const choice = document.createElement('select');
+    for (const [value, title] of [['projection', 'Projection'], ['book', 'Granth View']]) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = title;
+      choice.append(option);
+    }
+    choice.onchange = () => change(choice.value);
+    label.append(choice);
+    (container.querySelector('.gb-menu-category') || container).append(label);
+    return mode => { choice.value = mode; };
+  }
+
+  function displaySettings(container, title, fields, change) {
+    const panel = category(title, []);
+    const inputs = new Map();
+    for (const [key, text, min, max, initial] of fields) {
+      const label = document.createElement('label');
+      const input = document.createElement(key === 'alignment' ? 'select' : 'input');
+      const value = document.createElement('output');
+      label.className = 'gb-setting-field';
+      label.append(document.createTextNode(text + ' '), value, input);
+      if (key === 'alignment') {
+        input.append(new Option('Center', 'center'), new Option('Top', 'top'));
+        input.onchange = () => change(key, input.value);
+      } else if (typeof min === 'number') {
+        input.type = 'range';
+        input.min = min;
+        input.max = max;
+        input.oninput = () => { value.textContent = input.value; change(key, Number(input.value)); };
+      } else {
+        input.type = 'checkbox';
+        input.onchange = () => change(key, input.checked);
       }
-      const oldSlide = JSON.parse(localStorage.getItem(oldPrefix + 'slide') || '{}');
-      const nextSlide = JSON.parse(localStorage.getItem(nextPrefix + 'slide') || '{}');
-      for (const field of ['content', 'selection', 'lastWriter']) {
-        if (Object.prototype.hasOwnProperty.call(oldSlide, field)) nextSlide[field] = oldSlide[field];
-        else delete nextSlide[field];
+      inputs.set(key, {input, value, initial});
+      panel.append(label);
+    }
+    container.append(panel);
+    return {panel, sync(settings) {
+      for (const [key, {input, value, initial}] of inputs) {
+        if (key === 'alignment') input.value = settings[key] || 'center';
+        else if (input.type === 'checkbox') input.checked = settings[key] ?? initial ?? false;
+        else if (document.activeElement !== input) value.textContent = input.value = settings[key] ?? initial;
       }
-      localStorage.setItem(nextPrefix + 'slide', JSON.stringify(nextSlide));
-      window.GurbaniDisplay.switchView(other);
-    };
-    container.append(category('ਸਕ੍ਰੀਨ ਵਿਊ · Display view', [button]));
+    }};
   }
 
   function groupDisplay(container, headings) {
@@ -67,5 +92,5 @@
     }
   }
 
-  window.GurbaniDisplayMenu = {category, menuToggle, installViewSwitch, groupDisplay};
+  window.GurbaniDisplayMenu = {category, menuToggle, installViewSwitch, displaySettings, groupDisplay};
 })();

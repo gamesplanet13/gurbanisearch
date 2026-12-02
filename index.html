@@ -193,7 +193,7 @@ main{width:100%;max-width:none;margin:3px auto;padding:0 4px;gap:4px;align-items
 </section>
 <section class="card" id="connectCard"><h2><span lang="pa">ਜੁੜੀਆਂ ਸਕ੍ਰੀਨਾਂ</span> · <span lang="en">Connected Displays</span></h2><div class="row"><div class="grow"><span class="muted"><span lang="pa">ਤੁਹਾਡਾ ਕੰਟਰੋਲ ਕੋਡ</span> · <span lang="en">Your Controller code</span></span><div id="code" class="code">•••••</div></div><span id="connStatus" class="muted">Connecting…</span></div><div class="row"><input id="newControllerCode" class="grow" inputmode="numeric" maxlength="5" placeholder="ਨਵਾਂ ਕੰਟਰੋਲ ਕੋਡ / New Controller code"><button id="changeControllerCode"><span lang="pa">ਕੋਡ ਬਦਲੋ</span> · <span lang="en">Change code</span></button></div><div class="row"><button id="searchWifi" class="primary"><span lang="pa">ਵਾਈ-ਫਾਈ ’ਤੇ ਸਕ੍ਰੀਨਾਂ ਲੱਭੋ</span> · <span lang="en">Search Wi-Fi Displays</span></button></div><p id="wifiStatus" class="small" aria-live="polite"><span lang="pa">ਇੱਕੋ ਵਾਈ-ਫਾਈ ’ਤੇ ਪ੍ਰੋਜੈਕਸ਼ਨ ਜਾਂ ਗ੍ਰੰਥ ਵਿਊ ਲੱਭੋ।</span><br><span lang="en">Find Projection or Granth View on the same Wi-Fi.</span></p><div id="wifiResults"></div><div class="row"><input id="pairCode" placeholder="ਸਕ੍ਰੀਨ ਦਾ ਕੋਡ / Display code" aria-label="ਸਕ੍ਰੀਨ ਦਾ 5 ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ / 5-digit display code" inputmode="numeric" maxlength="5" class="grow"><button id="pair" class="primary"><span lang="pa">ਜੋੜੋ</span> · <span lang="en">Connect</span></button></div><p class="small"><span lang="pa">ਸਕ੍ਰੀਨ ਦਾ ਪੰਜ ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ ਇੱਥੇ ਪਾਓ ਜਾਂ ਕੰਟਰੋਲ ਕੋਡ ਸਕ੍ਰੀਨ ਵਿੱਚ ਪਾਓ।</span><br><span lang="en">Enter the five-digit display code here, or enter the Controller code on the display.</span></p><p id="pairStatus" class="small" aria-live="polite">Connecting…</p><div id="devices"></div></section>
 <section class="card" id="searchCard"><h2>Search Gurbani</h2><div class="row"><label for="corpusSource" class="small">Source</label><select id="corpusSource" class="grow"><option value="all">All Sources</option><option value="G">Sri Guru Granth Sahib Ji</option><option value="D">Sri Dasam Granth</option><option value="B">Bhai Gurdas Ji Vaaran</option><option value="N">Bhai Nand Lal Ji</option><option value="A">Amrit Keertan</option><option value="S">Bhai Gurdas Singh Ji Vaaran</option><option value="R">Rehatnamas / Panthic Sources</option></select></div><div class="row"><select id="keyboard" hidden aria-label="Keyboard language"><option value="en">English</option><option value="pa">Gurmukhi</option><option value="hi">Hindi</option></select><button id="keyboardToggle" class="icon-btn" title="Open language keyboard" aria-label="Open language keyboard" aria-expanded="false">⌨</button><select id="searchType"><option value="7">First letters (English)</option><option value="0">First letters (Gurmukhi)</option><option value="2">Full word (Gurmukhi)</option><option value="4">Romanized word</option></select></div><div class="row"><input id="query" class="grow" placeholder="Type first letters (e.g. ddss)"><button id="search" class="primary icon-btn" title="Search Gurbani" aria-label="Search Gurbani">⌕</button></div><div id="onscreenKeyboard" hidden><div id="keyboardLanguages" class="row"><button type="button" data-lang="en">EN</button><button type="button" data-lang="pa">ਗੁਰਮੁਖੀ</button><button type="button" data-lang="hi">हिन्दी</button><button id="keyboardHide" type="button" aria-label="Close keyboard">✕</button></div><div id="keyboardKeys"></div></div><div class="quick-actions" id="baniQuickActions"><button id="waheguru" class="waheguru-quick" aria-label="Project animated Waheguru">ਵਾਹਿਗੁਰੂ ✨</button><button id="nitnem" title="Nitnem morning Banis">ਨਿਤਨੇਮ</button><button id="japji" title="Japji Sahib">ਜਪੁਜੀ</button><button id="jaap" title="Jaap Sahib">ਜਾਪ</button><button id="tavPrasad" title="Tav Prasad Savaiye">ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ</button><button id="deenan" title="Savaiye Deenan Ki Pratipal">ਦੀਨਨ ਕੀ ਪ੍ਰਤਿਪਾਲ</button><button id="chaupai" title="Chaupai Sahib">ਚੌਪਈ</button><button id="anandFull" title="Full Anand Sahib">ਅਨੰਦ ਸਾਹਿਬ</button><button id="anandSix" title="Anand Sahib Six Pauris">ਅਨੰਦ 6</button><button id="rehras" title="Rehras Sahib">ਰਹਿਰਾਸ</button><button id="sohila" title="Kirtan Sohila Sahib">ਸੋਹਿਲਾ</button><button id="asaVar" title="Asa Di Vaar">ਆਸਾ ਦੀ ਵਾਰ</button><button id="ardas" title="Ardas">ਅਰਦਾਸ</button><button id="sukhmani" title="Sukhmani Sahib">ਸੁਖਮਨੀ</button><button id="aapeSangat" title="ਆਪੇ ਸੰਗਤਿ ਸਦਿ ਬਹਾਲੈ">ਆਪੇ ਸੰਗਤਿ…</button><button id="sehaj" title="Sehaj Path">ਸਹਿਜ ਪਾਠ</button></div><p id="searcherMessage" class="searcher-message" role="status" hidden></p><div id="results" class="list" hidden></div><details class="offline-tools" id="offlineToolsDetails"><summary>Offline Library · Download &amp; Storage</summary><div class="row"><strong class="grow">Offline Gurbani Library</strong><span id="offlineBadge" class="small">Checking storage…</span></div><div class="row"><button id="offlineDownload" class="primary" title="Download Sri Guru Granth Sahib Ji Angs from Open Granth for offline search">↓ SGGS 1430 Angs</button><button id="offlineSourceDownload" class="primary" title="Save the chosen GitHub source pack on this device">↓ Selected Source</button><button id="offlineStop" title="Pause offline downloading">Ⅱ</button><button id="offlineRefresh" title="Check offline downloaded pages">↻</button></div><progress id="offlineProgress" value="0" max="1430"></progress><div class="row"><label class="small grow" for="offlineImport">Import vetted source pack (JSON)</label><input id="offlineImport" type="file" accept=".json,application/json" aria-label="Import locally saved scripture source pack"></div><div id="sourceAvailability" class="small" aria-live="polite"></div><p id="offlineMessage" class="small" aria-live="polite">Public-domain Gurbani text from Open Granth (Shabad OS source). Download once online; then search and read offline. English meaning is available when included in source.</p></details></section></div>
-<div><section class="card" id="shabadCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Shabad · Choose a Line <span id="readingAngLabel" class="reading-ang-label" hidden></span></h2><button id="projectionSwitch" class="icon-btn projection-enabled" type="button" title="Projection ON — click to turn off" aria-label="Projection ON" aria-pressed="true">▣</button><button id="closeReading" class="icon-btn icon-danger" type="button" title="Close opened Shabad / Path" aria-label="Close opened Shabad / Path">✕</button><button id="historyToggle" class="icon-btn" type="button" aria-expanded="false" title="Recent Shabads History" aria-label="Recent Shabads History">☷</button></div><section class="card" id="historyCard" hidden><div class="row" style="justify-content:space-between"><strong>Recent Shabads</strong><button id="historyClose" type="button">✕</button></div><div id="historyList"></div></section><div class="row"><button id="mainLine" class="primary icon-btn" title="Go to Main Line" aria-label="Go to Main Line">⌂</button><span id="mainLabel" class="small">Main: —</span></div><p class="small">Tap any line to project; use ☆ to set that line as Main.</p><div id="readingNavigator" hidden><div class="small" id="readingKindLabel"></div><div id="sukhmaniNavigation" hidden class="row"><button id="prevSalok" class="icon-btn" title="Previous Salok" aria-label="Previous Salok">◀</button><input id="salokNumber" type="number" min="1" max="24" inputmode="numeric" placeholder="Salok 1–24" style="width:120px"><button id="openSalok" class="icon-btn" title="Open selected Salok" aria-label="Open selected Salok">↵</button><button id="nextSalok" class="icon-btn" title="Next Salok" aria-label="Next Salok">▶</button><span id="salokPosition" class="small"></span></div><div id="asaNavigation" class="row" style="flex-wrap:wrap" hidden><button id="prevPauri">Previous Chhakka</button><label>Chhakka <input id="pauriNumber" type="number" min="1" max="24" inputmode="numeric" value="1"></label><button id="openPauri">Open</button><button id="nextPauri">Next Chhakka</button><span id="pauriPosition"></span></div><div id="sehajNavigation" hidden><div class="row"><input id="angInput" type="number" min="1" max="1430" inputmode="numeric" placeholder="Custom Ang 1–1430" class="grow"><button id="angSearch" class="icon-btn" title="Open selected Ang" aria-label="Open selected Ang">↵</button><button id="prevAng" class="icon-btn" title="Previous Ang" aria-label="Previous Ang">◀</button><button id="nextAng" class="icon-btn" title="Next Ang" aria-label="Next Ang">▶</button></div></div></div><div id="lines" class="list"></div><div class="row"><button id="previous" class="icon-btn" type="button" title="Previous line" aria-label="Previous line">◀</button><button id="next" class="icon-btn" type="button" title="Next line" aria-label="Next line">▶</button><button id="clear" class="icon-btn icon-danger" type="button" title="Clear projection" aria-label="Clear projection">⌫</button></div></section>
+<div><section class="card" id="shabadCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Shabad · Choose a Line <span id="readingAngLabel" class="reading-ang-label" hidden></span></h2><button id="projectionSwitch" class="icon-btn projection-enabled" type="button" title="Projection ON — click to turn off" aria-label="Projection ON" aria-pressed="true">▣</button><button id="closeReading" class="icon-btn icon-danger" type="button" title="Close opened Shabad / Path" aria-label="Close opened Shabad / Path">✕</button><button id="historyToggle" class="icon-btn" type="button" aria-expanded="false" title="Recent Shabads History" aria-label="Recent Shabads History">☷</button></div><section class="card" id="historyCard" hidden><div class="row" style="justify-content:space-between"><strong>Recent Shabads</strong><button id="historyClose" type="button">✕</button></div><div id="historyList"></div></section><div class="row"><button id="mainLine" class="primary icon-btn" title="Go to Main Line" aria-label="Go to Main Line">⌂</button><span id="mainLabel" class="small">Main: —</span></div><p class="small">Tap any line to project; use ☆ to set that line as Main.</p><div id="readingNavigator" hidden><div class="small" id="readingKindLabel"></div><div id="sukhmaniNavigation" hidden class="row"><button id="prevSalok" class="icon-btn" title="Previous Salok" aria-label="Previous Salok">◀</button><input id="salokNumber" type="number" min="1" max="24" inputmode="numeric" placeholder="Salok 1–24" style="width:120px"><button id="openSalok" class="icon-btn" title="Open selected Salok" aria-label="Open selected Salok">↵</button><button id="nextSalok" class="icon-btn" title="Next Salok" aria-label="Next Salok">▶</button><span id="salokPosition" class="small"></span></div><div id="asaNavigation" class="row" style="flex-wrap:wrap" hidden><button id="prevPauri">Previous Chhakka</button><label>Chhakka <input id="pauriNumber" type="number" min="1" max="24" inputmode="numeric" value="1"></label><button id="openPauri">Open</button><button id="nextPauri">Next Chhakka</button><span id="pauriPosition"></span></div><div id="sehajNavigation" hidden><div class="row"><input id="angInput" type="number" min="1" max="1430" inputmode="numeric" placeholder="Custom Ang 1–1430" class="grow"><button id="angSearch" class="icon-btn" title="Open selected Ang" aria-label="Open selected Ang">↵</button><button id="prevAng" class="icon-btn" title="Previous Ang" aria-label="Previous Ang">◀</button><button id="nextAng" class="icon-btn" title="Next Ang" aria-label="Next Ang">▶</button></div></div></div><div id="lines" class="list"></div><div class="row"><button id="previous" class="icon-btn" type="button" title="Previous line" aria-label="Previous line">◀</button><button id="next" class="icon-btn" type="button" title="Next line" aria-label="Next line">▶</button><button id="previousShabad" class="icon-btn" type="button" title="Previous searched Shabad" aria-label="Previous searched Shabad">↶</button><button id="pohNow" class="icon-btn" type="button" aria-pressed="false" title="Show Poh pamphlet now" aria-label="Show Poh pamphlet now">▤</button><button id="clear" class="icon-btn icon-danger" type="button" title="Clear projection" aria-label="Clear projection">⌫</button></div></section>
 <details class="card" id="fontCard"><summary>Defaults for new displays</summary><p class="small">For connected screens, open ⚙ Settings beside each device. These presets do not overwrite other devices.</p><label class="field">Gurbani size <span id="vsLabel">64</span> px<input type="range" id="vs" min="24" max="360" value="64"></label><label class="field">Hindi shabad size <span id="hsvLabel">64</span> px<input type="range" id="hsv" min="24" max="360" value="64"></label><label class="field">English shabad size <span id="esvLabel">64</span> px<input type="range" id="esv" min="24" max="360" value="64"></label><label class="field">English meaning size <span id="enLabel">28</span> px<input type="range" id="enSize" min="16" max="180" value="28"></label><label class="field">Punjabi meaning size <span id="paLabel">28</span> px<input type="range" id="paSize" min="16" max="180" value="28"></label><label class="field">Hindi meaning size <span id="hiLabel">28</span> px<input type="range" id="hiSize" min="16" max="180" value="28"></label><label class="field">Projection line spacing <span id="projectionSpacingLabel">135</span>%<input type="range" id="projectionSpacing" min="90" max="220" step="5" value="135"></label><h2>Projection display</h2><label><input type="checkbox" id="projectionFit" checked> Auto-fit full screen</label><label><input type="checkbox" id="projectionLari"> ਲੜੀਵਾਰ (Larrivaar)</label><label><input type="checkbox" id="projectionFlow"> Continuous shabad lines</label><label><input type="checkbox" id="projectionPause"> Colour words before punctuation</label><h2>Granth View Settings</h2><label><input type="checkbox" id="bookLari"> ਲੜੀਵਾਰ (Larrivaar)</label><label><input type="checkbox" id="bookFlow"> Continuous shabad lines</label><label><input type="checkbox" id="bookPause"> Colour words before punctuation</label><label class="field">Book font <span id="bookSizeLabel">30</span> px<input type="range" id="bookSize" min="14" max="85" value="30"></label><label class="field">Granth line spacing <span id="bookSpacingLabel">160</span>%<input type="range" id="bookSpacing" min="90" max="220" step="5" value="160"></label><p class="small">Changes apply to selected Granth View screens and are saved.</p><label><input id="clock" type="checkbox"> Show clock (top left)</label><p class="small">Font size changes live. No Apply needed.</p><p id="status" class="muted">Ready.</p><p class="small">Last projected line remains on the display when controller disconnects. Reconnection needs the Projection tab to remain open and online.</p></details></div></main><footer class="gp-credit">Developed by Rajinder Singh · <a href="mailto:harjas.info@gmail.com">harjas.info@gmail.com</a> · 2026</footer><aside id="functionsMenu" hidden><div class="row" style="justify-content:space-between"><strong>Functions</strong><button id="closeMenu">✕</button></div><div id="menuOptions"><details id="cameraMenu"><summary>📹 Live Camera</summary>
  <p class="small"><span lang="pa">ਦੂਜੇ ਫੋਨ ’ਤੇ ਕੈਮਰਾ ਐਪ ਖੋਲ੍ਹੋ, ਕੈਮਰੇ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ ਅਤੇ ਉਸ ਦਾ ਪੰਜ ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ ਇੱਥੇ ਪਾਓ।</span><br><span lang="en">On another phone open <a href="camera.html" target="_blank" rel="noopener">Camera Phone</a>, enable camera permission and enter its 5-digit code here.</span></p>
  <div class="row"><input id="cameraCodeInput" placeholder="ਕੈਮਰਾ ਕੋਡ / Camera code" aria-label="ਕੈਮਰੇ ਦਾ 5 ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ / 5-digit Camera code" inputmode="numeric" maxlength="5" style="width:130px"><button id="cameraConnect" class="primary"><span lang="pa">ਕੈਮਰਾ ਜੋੜੋ</span> · <span lang="en">Connect Camera</span></button></div>
@@ -220,8 +220,8 @@ main{width:100%;max-width:none;margin:3px auto;padding:0 4px;gap:4px;align-items
  <video id="desktopPreviewVideo" aria-label="Camera preview" autoplay muted playsinline hidden></video>
  <p id="desktopPreviewStatus" class="small" role="status"></p>
 </aside>
-<script src="gurbani-layout.js?v=3"></script><script src="gurbani-book-motion.js?v=3"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
-<script src="gurbani-display-menu.js"></script><script src="sangat-control.js?v=2026120201"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
+<script src="gurbani-layout.js?v=4"></script><script src="gurbani-book-motion.js?v=3"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
+<script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120201"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const isSearcher=document.documentElement.classList.contains('searcher');
@@ -268,8 +268,20 @@ function selectedScripts(x){const result={};for(const [lang,id] of [['gurmukhi',
 let searcherFavorites=isSearcher?stored('gb-searcher-favorites',[]):[];
 let favoritesOpen=false;
 let history=stored('gb-history-v1',[]),currentShabad=null,searchNonce=0;
+let previousShabads=null, previousShabadTarget=null;
+$('previousShabad').onclick=()=>{
+ if(!previousShabads)previousShabads=history.filter(item=>String(item.id)!==String(currentShabad?.id));
+ const item=previousShabads[0];
+ if(!item)return status('No earlier searched Shabad');
+ previousShabadTarget=String(item.id);
+ if(item.offline)openOfflineSearchResult(item.offline,item);
+ else openShabad({shabadId:item.id,verseId:item.matchId},true,item);
+};
 function saveHistory(){put('gb-history-v1',history.slice(0,35))}
 function rememberShabad(entry){
+ if(previousShabadTarget===String(entry.id))previousShabads?.shift();
+ else previousShabads=null;
+ previousShabadTarget=null;
  currentShabad=entry;
  history=[entry,...history.filter(h=>String(h.id)!==String(entry.id))].slice(0,35);
  saveHistory();renderHistory();
@@ -473,7 +485,7 @@ function renderDeviceSettingsPanel(key){
  const v=deviceSettings(key),isBook=preferredView(key)==='book';
  const mode=document.createElement('select');mode.setAttribute('aria-label','Screen display mode');
  for(const [value,label] of [['projection','Normal Projection'],['book','Granth View']]){const option=document.createElement('option');option.value=value;option.textContent=label;mode.append(option)}
- mode.value=preferredView(key);mode.onchange=()=>{deviceView[key]=mode.value;persistDeviceSettings();sendOneDeviceSettings(key,true);renderDevices()};
+ mode.value=preferredView(key);mode.onchange=()=>{deviceView[key]=mode.value;sendOneDeviceSettings(key,true);renderDevices()};
  if(!known[key]?.viewLocked)card.append(mode);
  const summary=document.createElement('p');summary.className='small';summary.textContent=isBook?'Granth View settings · only this device':'Projection settings · only this device';card.append(summary);
  const area=document.createElement('div');card.append(area);
@@ -525,15 +537,25 @@ function renderDevices(){
  for(const [key,info] of entries){
   const line=document.createElement('div');line.className='device';
   const cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.has(key);
-  cb.onchange=()=>{cb.checked?selected.add(key):selected.delete(key);put('gb-selected-devices',[...selected])};
+  cb.onchange=()=>{cb.checked?selected.add(key):selected.delete(key);put('gb-selected-devices',[...selected]);if(pohOverride!==null)sendPohPreference(key,connections.get(key))};
   const label=document.createElement('label');label.textContent=(info.name||'Projection')+' · '+info.code;
   const st=document.createElement('span');st.className='devstatus';st.textContent=connections.get(key)?.open?'Online':'Offline';
+ const pamphlet=document.createElement('label');pamphlet.className='auto-reconnect';
+ if(supportsPoh(key)){
+  const tick=document.createElement('input');tick.type='checkbox';tick.checked=pohAllowed(key);
+  tick.setAttribute('aria-label','Poh pamphlet on '+(info.name||info.code));
+  tick.onchange=()=>{
+   deviceSettings(key).pohEnabled=tick.checked;persistDeviceSettings();
+   sendPohPreference(key,connections.get(key));
+  };
+  pamphlet.append(tick,document.createTextNode(' Poh pamphlet'));
+ }
   const b=document.createElement('button');compactIconButton(b,'↻','Reconnect '+(info.name||'Projection'));b.onclick=()=>connectProjection(key,info.code);
   const settingsButton=document.createElement('button');settingsButton.textContent='⚙';settingsButton.classList.add('icon-btn');settingsButton.title='Settings for '+(info.name||'Projection');settingsButton.setAttribute('aria-label','Individual settings for '+(info.name||'Projection'));settingsButton.onclick=()=>editDeviceSettings(key);
   const remove=document.createElement('button');compactIconButton(remove,'×','Remove '+(info.name||'Projection'));remove.classList.add('icon-danger');remove.onclick=()=>removeDevice(key);
   const arlabel=document.createElement('label');arlabel.className='auto-reconnect';const ar=document.createElement('input');ar.type='checkbox';ar.checked=autoReconnect[key]!==false;ar.setAttribute('aria-label','Auto reconnect '+(info.name||'Projection'));ar.onchange=()=>{autoReconnect[key]=ar.checked;put('gb-auto-reconnect',autoReconnect);if(ar.checked&&!connections.has(key))connectProjection(key,info.code)};arlabel.append(ar,document.createTextNode(' Auto reconnect'));
   line.append(cb,label,st,settingsButton);
-  line.append(b,remove,arlabel);box.append(line);
+  line.append(b,remove,arlabel);if(pamphlet.childElementCount)line.append(pamphlet);box.append(line);
   if(openDeviceSettingsKey===key)box.append(renderDeviceSettingsPanel(key))
  }
 }
@@ -623,8 +645,9 @@ conn.on('data',m=>{if(!m||typeof m!=='object')return;health.set(conn,Date.now())
 if(m.type==='screen-preview-frame'||m.type==='screen-preview-error'){desktopPreview?.receive(conn,m);liveMonitor.receive(conn,m,key);return}
 if(m.type==='book-line-selected'){
  // Only a paired Granth View may change the Controller reading.
- if(!authorizedDisplays.has(conn)||m.token!==myToken||known[key]?.kind!=='book')return;
- const rows=lastContent?.bookLines;
+ if(!authorizedDisplays.has(conn)||m.token!==myToken||preferredView(key)!=='book')return;
+ const reading=lastContent?.mode==='waheguru'?lastReadingContent:lastContent;
+ const rows=reading?.bookLines;
  const index=m.index;
  if(!Array.isArray(rows)||!Number.isInteger(index)||index<0||index>=rows.length||typeof m.verse!=='string'||rows[index]!==m.verse)return;
  const candidates=[];
@@ -632,23 +655,28 @@ if(m.type==='book-line-selected'){
  if(!candidates.length)return;
  const previous=active;
  // Map the tapped row to its original position first, important for repeated verses.
- const absoluteIndex=previous-(Number(lastContent.activeIndex)||0)+index;
+ const absoluteIndex=previous-(Number(reading.activeIndex)||0)+index;
  const pick=candidates.includes(absoluteIndex)?absoluteIndex:
   candidates.reduce((best,i)=>Math.abs(i-absoluteIndex)<Math.abs(best-absoluteIndex)?i:best,candidates[0]);
- if(pick!==active)show(pick);
+ if(pick!==active||lastContent?.mode==='waheguru')show(pick);
  else {renderLines();status('Granth View line selected')}
 
  return;
 }
+if(m.type==='display-mode-changed'&&authorizedDisplays.has(conn)&&m.token===myToken&&['book','projection'].includes(m.mode)){
+ deviceView[key]=m.mode;renderDevices();return;
+}
 if(m.type==='pong'){return}if(m.type==='applied'){const p=pendingDelivery.get(conn);if(p&&m.rev===p.rev)pendingDelivery.delete(conn);return}
 if(m.type==='hello'){if(m.owner && m.owner!==myToken){status('Screen is paired to another controller. On that screen choose Reset pairing.');conn.close();return}if(m.code){if(m.deviceId&&m.deviceId!==key){connections.delete(key);key=m.deviceId}if(m.displaySession&&displaySessions.get(key)!==m.displaySession){displaySessions.set(key,m.displaySession);delete deviceView[key]}
  if(m.activeView==='book'||m.activeView==='projection')deviceView[key]=m.activeView;
+ const hadBookSettings=!!perDeviceSettings[key]?.book;
  if(m.projectionSettings&&typeof m.projectionSettings==='object')adoptProjectionSettings(key,m.projectionSettings,true);
+ if(m.bookSettings&&typeof m.bookSettings==='object'&&!hadBookSettings){deviceSettings(key).book={...bookValues(),...m.bookSettings};persistDeviceSettings()}
  known[key]={code:m.code,name:m.name||'Projection',kind:m.kind||'projection',localWaheguru:m.localWaheguru===true,viewLocked:m.viewLocked===true};put('gb-known-devices',known);connections.set(key,conn);selected.add(key);put('gb-selected-devices',[...selected]);announce(conn);renderDevices();status('Projection connected')}}
 if(m.type==='accepted'&&authorizedDisplays.has(conn))return;
 if(m.type==='accepted'){
  authorizedDisplays.add(conn);
- if(['projection','book','sangat'].includes(m.kind)&&localStorage.getItem(pohPreferenceKey)!==null)setTimeout(()=>sendPohPreference(conn),0);
+ if(['projection','book','sangat'].includes(m.kind))setTimeout(()=>{if(connections.get(key)===conn)sendPohPreference(key,conn)},0);
 }
 if(m.type==='accepted'&&m.kind==='obs')send(conn,{type:'project',token:myToken,obsSettings:obsValues(),...(lastContent&&lastContent.mode!=='waheguru'?{content:lastContent}:{})});
 if(m.type==='accepted'&&m.kind!=='obs'){
@@ -661,7 +689,7 @@ if(m.type==='accepted'&&m.kind!=='obs'){
   },0);
  }
 }
-if(m.type==='accepted'){if(m.deviceId){if(m.deviceId!==key){connections.delete(key);key=m.deviceId}known[key]={code:m.code||codeValue,name:m.name||'Projection',kind:m.kind||known[key]?.kind||'projection',localWaheguru:known[key]?.localWaheguru===true,viewLocked:m.viewLocked===true||known[key]?.viewLocked===true};put('gb-known-devices',known);selected.add(key);put('gb-selected-devices',[...selected]);connections.set(key,conn)}renderDevices();if(!m.multiController)sendDeviceView(key);status('Paired successfully')}
+if(m.type==='accepted'){if(m.deviceId){if(m.deviceId!==key){connections.delete(key);key=m.deviceId}known[key]={code:m.code||codeValue,name:m.name||'Projection',kind:m.kind||known[key]?.kind||'projection',localWaheguru:known[key]?.localWaheguru===true,viewLocked:m.viewLocked===true};put('gb-known-devices',known);selected.add(key);put('gb-selected-devices',[...selected]);connections.set(key,conn)}renderDevices();if(!m.multiController)sendDeviceView(key);status('Paired successfully')}
 if((m.type==='hello'||m.type==='accepted')&&m.kind==='book'&&m.bookSettings&&!perDeviceSettings[key]){const saved=deviceSettings(key);saved.book={...saved.book,...m.bookSettings};persistDeviceSettings()}
 if(m.type==='control-selection'){
  if(authorizedDisplays.has(conn)&&connections.get(key)===conn&&m.token===myToken)
@@ -669,8 +697,8 @@ if(m.type==='control-selection'){
  return;
 }
 if(m.type==='display-languages'){adoptDisplayLanguages(key,conn,m);return}
-if(m.type==='projection-settings'&&m.settings&&connections.get(key)===conn){adoptProjectionSettings(key,m.settings);if(openDeviceSettingsKey===key)renderDevices();return}
-if(m.type==='book-settings'){const saved=deviceSettings(key);saved.book={...saved.book,...Object.fromEntries(['fontSize','lineSpacing','nightMode','larrivaar','flow','pause','alignment','marginLeft','marginRight','marginTop','marginBottom'].filter(k=>m[k]!==undefined).map(k=>[k,m[k]]))};persistDeviceSettings();if(openDeviceSettingsKey===key)renderDevices()}
+if(m.type==='projection-settings'&&authorizedDisplays.has(conn)&&m.settings&&connections.get(key)===conn){adoptProjectionSettings(key,m.settings);if(openDeviceSettingsKey===key)renderDevices();return}
+if(m.type==='book-settings'&&authorizedDisplays.has(conn)&&connections.get(key)===conn){const saved=deviceSettings(key);saved.book={...saved.book,...Object.fromEntries(['fontSize','lineSpacing','nightMode','larrivaar','flow','pause','alignment','marginLeft','marginRight','marginTop','marginBottom'].filter(k=>m[k]!==undefined).map(k=>[k,m[k]]))};persistDeviceSettings();if(openDeviceSettingsKey===key)renderDevices()}
 if(m.type==='rejected'){status('Screen is paired to another controller. On that screen choose Reset pairing.');conn.close()}
 if(m.type==='unpaired'){delete autoReconnect[key];put('gb-auto-reconnect',autoReconnect);delete known[key];selected.delete(key);put('gb-known-devices',known);put('gb-selected-devices',[...selected]);if(connections.get(key)===conn)connections.delete(key);renderDevices();status('Screen pairing removed');conn.close()}
 if(m.type==='code-change'&&/^\d{5}$/.test(m.code)&&known[key]){
@@ -684,7 +712,7 @@ if(m.type==='code-change'&&/^\d{5}$/.test(m.code)&&known[key]){
  if(connections.get(old)===conn)connections.delete(old);connections.set(updated,conn);key=updated;
  put('gb-known-devices',known);put('gb-selected-devices',[...selected]);put('gb-auto-reconnect',autoReconnect);renderDevices();status('Display code changed to '+updated+'; reconnecting.');
 }
-if(m.type==='identify'){known[key]={code:m.code||codeValue,name:m.name||'Projection',kind:m.kind||known[key]?.kind||'projection',localWaheguru:known[key]?.localWaheguru===true,viewLocked:m.viewLocked===true||known[key]?.viewLocked===true};put('gb-known-devices',known);renderDevices()}
+if(m.type==='identify'){known[key]={code:m.code||codeValue,name:m.name||'Projection',kind:m.kind||known[key]?.kind||'projection',localWaheguru:known[key]?.localWaheguru===true,viewLocked:m.viewLocked===true};put('gb-known-devices',known);renderDevices()}
 });
 conn.on('close',()=>{if(connections.get(key)===conn){connections.delete(key);const route=activeCameraRoutes.get(String(codeValue));if(route?.call)route.call.close();activeCameraRoutes.delete(String(codeValue))}renderDevices()});conn.on('error',e=>{if(connections.get(key)===conn)connections.delete(key);conn.close();status('Reconnecting: '+(e.message||'screen unavailable'));renderDevices()});}
 function connectProjection(key,codeValue){
@@ -1022,19 +1050,37 @@ $('projectionSwitch').onclick=()=>{
 };
 refreshProjectionSwitch();
 const pohPreferenceKey='gb-poh-controller-pamphlet';
-let pohEnabled=stored(pohPreferenceKey,false);
-function sendPohPreference(connection){
- if(authorizedDisplays.has(connection))send(connection,{type:'poh-pamphlet',token:myToken,enabled:pohEnabled});
+const oldPohPreference=localStorage.getItem(pohPreferenceKey);
+let pohEnabled=stored(pohPreferenceKey,false),pohOverride=null;
+let lastReadingContent=Array.isArray(lastContent?.bookLines)?lastContent:null;
+function supportsPoh(key){return ['projection','book','sangat'].includes(known[key]?.kind)}
+function pohAllowed(key){return perDeviceSettings[key]?.pohEnabled??(oldPohPreference===null||oldPohPreference==='true')}
+function sendPohPreference(key,connection){
+ if(!supportsPoh(key)||!authorizedDisplays.has(connection))return false;
+ const enabled=pohAllowed(key);
+ const forced=selected.has(key)&&enabled?pohOverride:null;
+ return send(connection,{type:'poh-pamphlet',token:myToken,enabled,forced});
 }
+function publicPohContent(content){return pohEnabled&&pohOverride===true?{mode:'poh-idle'}:content}
 const sangatPublisher=!isSearcher&&window.setupSangatPublisher?.($('menuOptions'),
- ()=>lastContent,()=>pohEnabled);
+ ()=>publicPohContent(lastContent),()=>pohEnabled&&pohOverride!==false);
+const pohNow=$('pohNow');
+pohNow.hidden=isSearcher;
+pohNow.onclick=()=>{
+ const targets=[...selected].filter(key=>supportsPoh(key)&&pohAllowed(key)&&authorizedDisplays.has(connections.get(key)));
+ if(!targets.length&&!(pohEnabled&&sangatPublisher?.active()))return status('Select a paired screen with Poh pamphlet checked');
+ pohOverride=pohOverride!==true;
+ pohNow.setAttribute('aria-pressed',String(pohOverride));
+ pohNow.title=pohOverride?'Hide Poh pamphlet':'Show Poh pamphlet now';
+ pohNow.setAttribute('aria-label',pohNow.title);
+ for(const key of targets)sendPohPreference(key,connections.get(key));
+ sangatPublisher?.send(publicPohContent(lastContent));
+ status(pohOverride?'Poh pamphlet shown':'Poh pamphlet hidden');
+};
 if(!isSearcher){
  const poh=GurbaniDisplayMenu.menuToggle(pohEnabled,enabled=>{
   pohEnabled=enabled;put(pohPreferenceKey,enabled);
-  for(const [key,connection] of connections){
-   if(['projection','book','sangat'].includes(known[key]?.kind))sendPohPreference(connection);
-  }
-  sangatPublisher?.send(lastContent);
+  sangatPublisher?.send(publicPohContent(lastContent));
  });
  $('menuOptions').append(poh.panel);
 }
@@ -1103,7 +1149,11 @@ function receiveControlSelection(selection,content,source){
 function publish(payload,projectionOnly=false,force=false,fromSync=false){
  // Public Sangat broadcast follows the Controller's current selection independently
  // of the private Projection ON/OFF switch. Viewers never need pairing.
- if(!isSearcher&&sangatPublisher&&Object.prototype.hasOwnProperty.call(payload,'content'))sangatPublisher.send(payload.content);
+ if(Object.prototype.hasOwnProperty.call(payload,'content')){
+  if(payload.content===null)lastReadingContent=null;
+  else if(Array.isArray(payload.content?.bookLines))lastReadingContent=payload.content;
+  if(!isSearcher&&sangatPublisher)sangatPublisher.send(publicPohContent(payload.content));
+ }
  if(!projectionIsOn&&!force&&payload.content!==null)return 0;
  const synced=!fromSync&&Object.prototype.hasOwnProperty.call(payload,'content')&&(!payload.content||payload.content.mode==='waheguru'||Array.isArray(payload.content.bookLines))&&searcherSync.send(payload.content);
  const syncSelection=Object.prototype.hasOwnProperty.call(payload,'content')&&
@@ -1123,7 +1173,7 @@ function publish(payload,projectionOnly=false,force=false,fromSync=false){
   if(!isObs&&packet.content){packet.languages=deviceLanguages(id);packet.content=displayContent(packet.content,id);}
   if(!isObs&&syncSelection)packet.selection=lastSelection;
   if(personal){delete packet.settings;delete packet.bookSettings;}
-  const update=known[id]?.kind==='projection'&&known[id]?.localWaheguru&&packet.content?.mode==='waheguru'?{type:'waheguru-show',token:myToken,rev,selection:packet.selection}:packet;
+  const update=preferredView(id)==='projection'&&known[id]?.localWaheguru&&packet.content?.mode==='waheguru'?{type:'waheguru-show',token:myToken,rev,selection:packet.selection}:packet;
   if(send(c,update)){sent++;pendingDelivery.set(c,{rev,time:Date.now()})}
  }
  if(isSearcher)$('searcherMessage').textContent=sent?sent+' ਸਕ੍ਰੀਨਾਂ · Screens updated':synced?'ਕੰਟਰੋਲ ਨੂੰ ਭੇਜਿਆ · Sent to Control':'ਸਕ੍ਰੀਨ ਜੋੜੋ · Connect a display';

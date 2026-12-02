@@ -35,72 +35,49 @@
   max-height: 100vh;
   overflow: hidden;
 }
-.gb-poh-frame::before {
-  content: "";
-  position: absolute;
-  top: -24px;
-  right: -24px;
-  bottom: -24px;
-  left: -24px;
-  background: var(--gb-poh-scene) center / cover no-repeat;
-  filter: blur(18px) brightness(.55);
-}
 .gb-poh-art {
-  position: relative;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 .gb-poh-copy {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: .7em;
+  align-items: end;
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 23%;
-  align-items: center;
-  box-sizing: border-box;
-  padding: .35em 4%;
-  text-shadow: 0 1px 3px #000, 0 2px 7px #000;
+  left: 4%;
+  right: 4%;
+  bottom: 4%;
   text-align: left;
   overflow-wrap: break-word;
+  text-shadow: 0 .06em .12em #000, 0 0 .35em #000;
 }
 .gb-poh-scene[data-scene="gurdwara"] .gb-poh-copy {
-  height: 32%;
-  padding: .35em 4% .9em;
+  bottom: 8%;
 }
-.gb-poh-scene[data-scene="amrit-vela"] .gb-poh-copy,
-.gb-poh-scene[data-scene="kalgidhar-sahib"] .gb-poh-copy { height: 14%; }
-.gb-poh-copy > div { min-width: 0; }
-.gb-poh-text {
-  position: relative;
-  z-index: 0;
-  display: inline-block;
-  max-width: 100%;
-  vertical-align: top;
+.gb-poh-scene[data-scene="kalgidhar-sahib"] .gb-poh-copy,
+.gb-poh-scene[data-scene="amrit-vela"] .gb-poh-copy {
+  bottom: 3%;
 }
-.gb-poh-text::before {
-  content: "";
+.gb-poh-event, .gb-poh-details { min-width: 0; }
+.gb-poh-details { padding-left: .35em; }
+.gb-poh-series, .gb-poh-details > p:last-child { color: #ffe0a2; font-size: .73em; }
+.gb-poh-copy h1 { font-size: 1.21em; line-height: 1.25; margin: .15em 0 0; }
+.gb-poh-copy p { margin: .15em 0 0; }
+.gb-poh-copy [hidden] { display: none; }
+.gb-poh-ink { position: absolute; inset: 0; pointer-events: none; }
+.gb-poh-ink i {
   position: absolute;
-  top: -.16em;
-  bottom: -.16em;
-  left: -.28em;
-  right: -.28em;
-  z-index: -1;
-  border-radius: .28em;
-  background: rgba(0, 0, 0, .68);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
-  filter: blur(.22em);
-  pointer-events: none;
+  display: block;
+  background: #000;
+  color: #000;
+  border-radius: .2em;
+  box-shadow: 0 0 .6em .25em #000;
+  filter: blur(.43em);
+  opacity: .86;
 }
-.gb-poh-copy > div:first-child { flex: 1.17; }
-.gb-poh-copy > div:last-child { flex: 1; margin-left: 3%; }
-.gb-poh-series, .gb-poh-copy > div:last-child p:last-child { color: #f2cc84; font-size: .82em; }
-.gb-poh-copy h1 { font-size: 1.32em; line-height: 1.2; margin: .08em 0; }
-.gb-poh-copy p { margin: .08em 0; }
-.gb-poh-copy p:empty { display: none; }
 @media (orientation: portrait) {
   .gb-poh-pamphlet {
     width: 100vh;
@@ -116,3 +93,7 @@
     max-height: 100vw;
   }
 }
+
+.gb-setting-field { display: block; margin: .45em 0; }
+.gb-setting-field input[type="range"] { display: block; width: 100%; }
+.gb-setting-field input[type="checkbox"] { margin-left: .5em; }
