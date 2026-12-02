@@ -4,6 +4,14 @@
   const key = 'gb-poh-idle-pamphlet';
   const languageDuration = 4000;
   const programLimit = 5;
+  // Some WebViews fall back to numeric month codes for Punjabi Intl dates.
+  const gurmukhiMonths = [
+    'ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ',
+    'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ'
+  ];
+  function formatGurmukhiDate(date) {
+    return [date.getUTCDate(), gurmukhiMonths[date.getUTCMonth()], date.getUTCFullYear()].join(' ');
+  }
   const languages = [
     {suffix:'Pa', lang:'pa-Guru', locale:'pa-IN', series:'ਸਫ਼ਰ-ਏ-ਸ਼ਹਾਦਤ 2026 · ਪੋਹ ਮਹੀਨੇ ਦੇ ਗੁਰਮਤਿ ਸਮਾਗਮ',
       footer:'ਰਾਮਪੁਰ ਕੀਰਤਨੀ ਜੱਥਾ', nextDay:'ਅਗਲੇ ਦਿਨ'},
@@ -12,7 +20,8 @@
     {suffix:'Hi', lang:'hi', locale:'hi-IN', series:'सफ़र-ए-शहादत 2026 · पोह महीने के गुरमत समागम',
       footer:'रामपुर कीर्तनी जत्था', nextDay:'अगले दिन'}
   ].map(language => Object.assign(language, {
-    date: new Intl.DateTimeFormat(language.locale, {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'})
+    formatDate: language.suffix === 'Pa' ? formatGurmukhiDate :
+      new Intl.DateTimeFormat(language.locale, {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format
   }));
   // Some schedule entries provide only a shared address.
   const addressTranslations = new Map([
@@ -164,7 +173,7 @@
       copy.lang = language.lang;
       series.textContent = language.series;
       title.textContent = event['gurdwaraName' + suffix] || event['title' + suffix] || event.titleEn || event.titlePa || '';
-      const date = language.date.format(new Date(event.date + 'T00:00:00Z'));
+      const date = language.formatDate(new Date(event.date + 'T00:00:00Z'));
       const note = event['timeNote' + suffix] || event.timeNote || event.time || '';
       const programTime = event.time && event.endTime ? event.time + '–' + event.endTime :
         note.replace(/next day/i, language.nextDay);
