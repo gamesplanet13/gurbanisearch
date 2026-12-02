@@ -156,7 +156,7 @@ function setDisplayContent(content){
  saved.content=content;
 }
 function visibleContent(){
- const content=visibleContent();
+ const content=saved.content;
  if(displayMode==='book'&&content?.mode==='waheguru')return saved.readingContent||null;
  return content;
 }
