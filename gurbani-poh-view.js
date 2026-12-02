@@ -2,6 +2,7 @@
   'use strict';
   const root = 'https://gamesplanet13.github.io/Gamesplanet_in/poh-samagam/';
   const key = 'gb-poh-idle-pamphlet';
+  const onlyKey = 'gb-poh-pamphlet-only';
   const languageDuration = 30000;
   const programLimit = 5;
   // Some WebViews fall back to numeric month codes for Punjabi Intl dates.
@@ -116,8 +117,9 @@
     return 'home';
   }
 
-  function create(container, isBusy) {
+  function create(container, isBusy, onOnlyChange = () => {}) {
     let enabled = localStorage.getItem(key) === 'true';
+    let only = localStorage.getItem(onlyKey) === 'true';
     let publicEnabled = false;
     let override = null;
     let rotation = null;
@@ -158,10 +160,25 @@
     const ink = document.createElement('div');
     ink.className = 'gb-poh-ink';
     artwork.append(image, ink, copy);
-    frame.append(artwork);
+    const empty = document.createElement('p');
+    empty.className = 'gb-poh-empty';
+    empty.textContent = 'ਆਉਣ ਵਾਲੇ ਪੋਹ ਸਮਾਗਮ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ · Upcoming Poh programs are currently unavailable';
+    empty.hidden = true;
+    frame.append(artwork, empty);
     overlay.append(frame);
     document.body.append(overlay);
     const toggle = window.GurbaniDisplayMenu.menuToggle(enabled, setEnabled);
+    const onlyLabel = document.createElement('label');
+    const onlyCheckbox = document.createElement('input');
+    onlyCheckbox.type = 'checkbox';
+    onlyCheckbox.checked = only;
+    onlyCheckbox.onchange = () => {
+      setEnabled(enabled, override, onlyCheckbox.checked);
+      onOnlyChange(only);
+    };
+    onlyLabel.append(onlyCheckbox, document.createTextNode(' ਸਿਰਫ਼ ਪੈਂਫਲਿਟ · Pamphlet only'));
+    toggle.panel.insertBefore(onlyLabel, toggle.panel.lastElementChild);
+    onlyLabel.before(document.createElement('br'));
     container.append(toggle.panel);
 
     function fitCopy() {
@@ -214,12 +231,14 @@
       lineText.get(organizer).textContent = event['organizerLine' + suffix] || event.organizerLineEn || event.organizerLinePa || '';
       lineText.get(footer).textContent = language.footer;
       for (const field of fields) field.hidden = !lineText.get(field).textContent;
+      artwork.hidden = false;
+      empty.hidden = true;
       overlay.hidden = false;
       fitCopy();
     }
 
     function canShow() {
-      return override === true || (override !== false && (enabled || publicEnabled) && !isBusy());
+      return only || override === true || (override !== false && (enabled || publicEnabled) && !isBusy());
     }
 
     function hide() {
@@ -235,7 +254,11 @@
           const scene = sceneFor(event);
           return {event, scene, src: new URL('assets/poh/' + scene + '.webp', document.baseURI).href};
         });
-      if (!programs.length) { hide(); return; }
+      if (!programs.length) {
+        hide();
+        if (only) { artwork.hidden = true; empty.hidden = false; overlay.hidden = false; }
+        return;
+      }
       rotation = {programs, since: performance.now()};
       rotate();
     }
@@ -255,14 +278,17 @@
 
     function update() {
       if (!canShow()) { hide(); return; }
-      if (!rotation && schedule.length) startRotation(schedule);
+      if (!rotation && (schedule.length || only)) startRotation(schedule);
       loadSchedule().then(events => {
         if (canShow() && !rotation) startRotation(events);
       });
     }
-    function setEnabled(value, force = null) {
+    function setEnabled(value, force = null, permanent = only) {
       enabled = value;
       override = force;
+      if (typeof permanent === 'boolean') only = permanent;
+      localStorage.setItem(onlyKey, String(only));
+      onlyCheckbox.checked = only;
       toggle.checkbox.checked = value;
       localStorage.setItem(key, String(value));
       update();
@@ -273,7 +299,7 @@
     if (document.fonts) document.fonts.ready.then(fitCopy);
     loadSchedule();
     update();
-    return {update, setEnabled, setPublicEnabled(value){ publicEnabled=value;update(); }};
+    return {update, setEnabled, isOnly:()=>only, setPublicEnabled(value){ publicEnabled=value;update(); }};
   }
 
   window.GurbaniPohView = {create};

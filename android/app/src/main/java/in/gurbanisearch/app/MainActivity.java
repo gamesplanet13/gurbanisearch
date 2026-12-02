@@ -30,6 +30,7 @@ public class MainActivity extends SessionActivity {
     private PermissionRequest pendingMediaPermission;
     private ValueCallback<Uri[]> fileCallback;
     private Updater updater;
+    private CameraRecording cameraRecording;
     private WifiDiscovery wifiDiscovery;
     private NearbyDisplays nearby;
     private String bundledPageUrl;
@@ -79,7 +80,7 @@ public class MainActivity extends SessionActivity {
         String startUrl = SITE + startPage + "?app=" + BuildConfig.VERSION_CODE
                 + (tvProjection ? "&display=tv" : "");
         if ("controller".equals(BuildConfig.ROLE) || "book".equals(BuildConfig.ROLE)
-                || "projection".equals(BuildConfig.ROLE)) bundledPageUrl = startUrl;
+                || "projection".equals(BuildConfig.ROLE) || "camera".equals(BuildConfig.ROLE)) bundledPageUrl = startUrl;
         web.setWebViewClient(new WebViewClient() {
             private void showRetry() {
                 web.setVisibility(View.GONE);
@@ -155,9 +156,13 @@ public class MainActivity extends SessionActivity {
         });
         wifiDiscovery = new WifiDiscovery(this, web, launchRole);
         web.addJavascriptInterface(wifiDiscovery, "GurbaniWifi");
-        if (bundledPageUrl != null) {
+        if (bundledPageUrl != null && !"camera".equals(BuildConfig.ROLE)) {
             nearby = new NearbyDisplays(this, web, launchRole);
             web.addJavascriptInterface(nearby, "GurbaniNearby");
+        }
+        if ("camera".equals(BuildConfig.ROLE)) {
+            cameraRecording = new CameraRecording(this, web);
+            web.addJavascriptInterface(cameraRecording, "GurbaniRecording");
         }
         setContentView(frame);
         updater = new Updater(this);
@@ -268,6 +273,10 @@ public class MainActivity extends SessionActivity {
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == CameraRecording.SAVE_REQUEST && cameraRecording != null) {
+            cameraRecording.result(resultCode, data);
+            return;
+        }
         if (requestCode != FILE_PICKER_REQUEST) return;
         if (fileCallback == null) return;
         Uri[] result = null;
@@ -306,10 +315,12 @@ public class MainActivity extends SessionActivity {
         if(updater!=null) updater.close();
         if(wifiDiscovery!=null) wifiDiscovery.close();
         if(nearby!=null) nearby.close();
+        if(cameraRecording!=null) cameraRecording.close();
         if(web!=null) {
             web.removeJavascriptInterface("GurbaniWifi");
             web.removeJavascriptInterface("GurbaniNearby");
             web.removeJavascriptInterface("GurbaniUpdates");
+            web.removeJavascriptInterface("GurbaniRecording");
         }
         if(web!=null){web.loadUrl("about:blank");web.destroy();}
         super.onDestroy();

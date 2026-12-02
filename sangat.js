@@ -60,7 +60,9 @@ let displayed = [];
 let highlighted = null;
 let latestPohContent=null;
 const pohView=GurbaniPohView.create(menu,()=>!!(latestPohContent&&(latestPohContent.mode==='waheguru'||
-  latestPohContent.verse||latestPohContent.bookLines?.length)));
+  latestPohContent.verse||latestPohContent.bookLines?.length)),only=>{
+ if(directConnection?.open&&owner)directConnection.send({type:'poh-only-changed',token:owner,only});
+});
 function render(content) {
  latestPohContent=content;
  pohView.setPublicEnabled(content?.mode==='poh-idle');
@@ -147,7 +149,7 @@ function acceptControl(connection){
  const send=packet=>{if(connection.open)connection.send(packet)};
  const identify={kind:'sangat',name:'Sangat View',code:pairingCode,deviceId:pairingCode};
  const deadline=setTimeout(()=>{if(!authorized)connection.close()},25000);
- connection.on('open',()=>send({...identify,type:'hello'}));
+ connection.on('open',()=>send({...identify,type:'hello',pohOnly:pohView.isOnly()}));
  connection.on('data',message=>{
   if(!message||typeof message!=='object')return;
   const token=message.token;
@@ -172,7 +174,7 @@ function acceptControl(connection){
    return;
   }
   if(!authorized||directConnection!==connection||token!==owner)return;
-  if(message.type==='poh-pamphlet'&&typeof message.enabled==='boolean'){pohView.setEnabled(message.enabled,message.forced);return}
+  if(message.type==='poh-pamphlet'&&typeof message.enabled==='boolean'){pohView.setEnabled(message.enabled,message.forced,message.only);return}
   if(message.type==='ping'){send({type:'pong',id:message.id});return}
   if(message.type==='project'){
    if('content' in message){
