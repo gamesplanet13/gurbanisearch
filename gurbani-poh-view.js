@@ -7,6 +7,8 @@
   const desktopCode = new URLSearchParams(displayUrl.hash.slice(1)).get('lanCode');
   const onlyKey = 'gb-poh-pamphlet-only:' + displayUrl.pathname +
     (desktopCode ? ':' + desktopCode : '');
+  const splitKey = onlyKey + ':split';
+  const layouts = ['normal','top','bottom','left','right'];
   const languageDuration = 30000;
   // Venue and occasion are explicit for programs whose names or directions overlap.
   const approvedArtwork = new Map([
@@ -166,9 +168,11 @@
     return 'home';
   }
 
-  function create(container, isBusy, onOnlyChange = () => {}, isProjection = () => true) {
+  function create(container, isBusy, onOnlyChange = () => {}, isProjection = () => true, onLayoutChange = () => {}, canSplit = () => true) {
     let enabled = localStorage.getItem(key) === 'true';
     let only = localStorage.getItem(onlyKey) === 'true';
+    let layout = localStorage.getItem(splitKey) || 'normal';
+    if (!layouts.includes(layout)) layout = 'normal';
     let publicEnabled = false;
     let override = null;
     let rotation = null;
@@ -228,10 +232,39 @@
     onlyLabel.append(onlyCheckbox, document.createTextNode(' ਸਿਰਫ਼ ਪੈਂਫਲਿਟ · Pamphlet only'));
     toggle.panel.insertBefore(onlyLabel, toggle.panel.lastElementChild);
     onlyLabel.before(document.createElement('br'));
+    const layoutLabel = document.createElement('label');
+    layoutLabel.className = 'gb-poh-layout-field';
+    layoutLabel.textContent = ' Gurbani + pamphlet layout ';
+    const layoutSelect = document.createElement('select');
+    layoutSelect.setAttribute('aria-label','Gurbani position in split screen');
+    for (const [value,label] of [['normal','Normal / full screen'],['top','Gurbani top · Pamphlet bottom'],['bottom','Gurbani bottom · Pamphlet top'],['left','Gurbani left · Pamphlet right'],['right','Gurbani right · Pamphlet left']]) layoutSelect.add(new Option(label,value));
+    layoutSelect.value = layout;
+    layoutSelect.onchange = () => {
+      const next = layoutSelect.value;
+      setEnabled(next === 'normal' ? enabled : true, null, false, next);
+      onOnlyChange(only);
+      onLayoutChange(layout, enabled);
+    };
+    layoutLabel.append(layoutSelect);
+    toggle.panel.insertBefore(layoutLabel,toggle.panel.lastElementChild);
     container.append(toggle.panel);
+
+    function applySplit() {
+      const active = !overlay.hidden && !only && layout !== 'normal';
+      const next = active ? layout : '';
+      const previous = document.body.dataset.pohSplit || '';
+      if (active) document.body.dataset.pohSplit = next;
+      else delete document.body.dataset.pohSplit;
+      if (next !== previous) window.dispatchEvent(new Event('resize'));
+    }
 
     function fitCopy() {
       if (overlay.hidden) return;
+      if (document.body.dataset.pohSplit) {
+        const width = Math.min(frame.clientWidth,frame.clientHeight * 16 / 9);
+        artwork.style.width = width + 'px';
+        artwork.style.height = width * 9 / 16 + 'px';
+      } else { artwork.style.width = ''; artwork.style.height = ''; }
       const columns = [header, details];
       const fit = size => {
         copy.style.fontSize = size + 'px';
@@ -250,7 +283,7 @@
       ink.textContent = '';
       ink.style.fontSize = low + 'px';
       const bounds = ink.getBoundingClientRect();
-      const portrait = window.matchMedia('(orientation: portrait)').matches;
+      const portrait = !document.body.dataset.pohSplit && window.matchMedia('(orientation: portrait)').matches;
       for (const span of lineText.values()) {
         for (const rect of span.getClientRects()) {
           if (!rect.width || !rect.height) continue;
@@ -292,17 +325,21 @@
       artwork.hidden = false;
       empty.hidden = true;
       overlay.hidden = false;
+      applySplit();
       fitCopy();
     }
 
     function canShow() {
-      return isProjection() && (only || override === true || (override !== false && (enabled || publicEnabled) && !isBusy()));
+      if (only) return true;
+      if (layout !== 'normal') return canSplit() && override !== false && (enabled || publicEnabled || override === true);
+      return isProjection() && (override === true || (override !== false && (enabled || publicEnabled) && !isBusy()));
     }
 
     function hide() {
       clearTimeout(rotationTimer);
       rotation = null;
       overlay.hidden = true;
+      applySplit();
     }
 
     function startRotation(events) {
@@ -315,7 +352,7 @@
         });
       if (!programs.length) {
         hide();
-        if (only) { artwork.hidden = true; empty.hidden = false; overlay.hidden = false; }
+        if (only) { artwork.hidden = true; empty.hidden = false; overlay.hidden = false; applySplit(); }
         return;
       }
       rotation = {programs, since: performance.now()};
@@ -358,10 +395,14 @@
         if (canShow() && !rotation) startRotation(events);
       });
     }
-    function setEnabled(value, force = null, permanent = only) {
+    function setEnabled(value, force = null, permanent = only, nextLayout = layout) {
       enabled = value;
       override = force;
       if (typeof permanent === 'boolean') only = permanent;
+      if (layouts.includes(nextLayout)) layout = nextLayout;
+      localStorage.setItem(splitKey,layout);
+      layoutSelect.value = layout;
+      applySplit();
       localStorage.setItem(onlyKey, String(only));
       onlyCheckbox.checked = only;
       toggle.checkbox.checked = value;
@@ -373,7 +414,7 @@
     window.addEventListener('resize', fitCopy);
     if (document.fonts) document.fonts.ready.then(fitCopy);
     update();
-    return {update, setEnabled, isOnly:()=>only, setPublicEnabled(value){ publicEnabled=value;update(); }};
+    return {update, setEnabled, isOnly:()=>only, getLayout:()=>layout, setPublicEnabled(value){ publicEnabled=value;update(); }};
   }
 
   window.GurbaniPohView = {create};

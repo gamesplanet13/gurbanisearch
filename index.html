@@ -140,7 +140,7 @@ html.display-picker main{display:block;padding:0;margin:0}
 html.display-picker #searchColumn>section:not(#searchCard),html.display-picker #searchCard details{display:none!important}
 html.display-picker #searchCard{margin:0;border:0;border-radius:0}
 html.display-picker body{background:#101827}
-</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261225"></head><body><div id="databaseInstall" class="database-install" role="dialog" aria-modal="true" aria-labelledby="databaseInstallTitle" hidden>
+</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261227"></head><body><div id="databaseInstall" class="database-install" role="dialog" aria-modal="true" aria-labelledby="databaseInstallTitle" hidden>
  <div class="install-card">
   <div class="install-symbol">ੴ</div>
   <h2 id="databaseInstallTitle">Download &amp; Install Gurbani Database</h2>
@@ -225,7 +225,7 @@ html.display-picker body{background:#101827}
  <video id="desktopPreviewVideo" aria-label="Camera preview" autoplay muted playsinline hidden></video>
  <p id="desktopPreviewStatus" class="small" role="status"></p>
 </aside>
-<script src="gurbani-layout.js?v=4"></script><script src="gurbani-book-motion.js?v=4"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
+<script src="gurbani-layout.js?v=4"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
 <script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -587,6 +587,7 @@ function renderDevices(){
   const st=document.createElement('span');st.className='devstatus';st.textContent=connections.get(key)?.open?'Online':'Offline';
  const pamphlet=document.createElement('label');pamphlet.className='auto-reconnect';
  const onlyLabel=document.createElement('label');onlyLabel.className='auto-reconnect';
+ const layoutPicker=document.createElement('select');
  if(supportsPoh(key)){
   const tick=document.createElement('input');tick.type='checkbox';tick.checked=pohAllowed(key);
   tick.setAttribute('aria-label','Poh pamphlet on '+(info.name||info.code));
@@ -599,6 +600,10 @@ function renderDevices(){
    renderDevices();
   };
   tick.disabled=only.checked;
+  layoutPicker.setAttribute('aria-label','Gurbani and pamphlet position on '+(info.name||info.code));
+  for(const [value,label] of [['normal','Normal / full screen'],['top','Gurbani top / pamphlet bottom'],['bottom','Gurbani bottom / pamphlet top'],['left','Gurbani left / pamphlet right'],['right','Gurbani right / pamphlet left']])layoutPicker.add(new Option(label,value));
+  layoutPicker.value=perDeviceSettings[key]?.pohLayout||'normal';layoutPicker.disabled=only.checked;
+  layoutPicker.onchange=()=>{const settings=deviceSettings(key);settings.pohLayout=layoutPicker.value;if(layoutPicker.value!=='normal'){settings.pohEnabled=true;settings.pohOnly=false}persistDeviceSettings();sendPohPreference(key,connections.get(key));renderDevices()};
   onlyLabel.append(only,document.createTextNode(' Pamphlet only'));
   tick.onchange=()=>{
    deviceSettings(key).pohEnabled=tick.checked;persistDeviceSettings();
@@ -612,7 +617,7 @@ function renderDevices(){
   const arlabel=document.createElement('label');arlabel.className='auto-reconnect';const ar=document.createElement('input');ar.type='checkbox';ar.checked=autoReconnect[key]!==false;ar.setAttribute('aria-label','Auto reconnect '+(info.name||'Projection'));ar.onchange=()=>{autoReconnect[key]=ar.checked;put('gb-auto-reconnect',autoReconnect);if(ar.checked&&!connections.has(key))connectProjection(key,info.code)};arlabel.append(ar,document.createTextNode(' Auto reconnect'));
   line.append(cb,label,st,settingsButton);
   if(displayCanSwitch(key))line.append(screenModePicker(key));
-  line.append(b,remove,arlabel);if(pamphlet.childElementCount)line.append(pamphlet,onlyLabel);box.append(line);
+  line.append(b,remove,arlabel);if(pamphlet.childElementCount)line.append(pamphlet,onlyLabel,layoutPicker);box.append(line);
   if(openDeviceSettingsKey===key)box.append(renderDeviceSettingsPanel(key))
  }
 }
@@ -725,6 +730,9 @@ if(m.type==='book-line-selected'){
 
  return;
 }
+if(m.type==='poh-layout-changed'&&authorizedDisplays.has(conn)&&m.token===myToken&&supportsPoh(key)&&['normal','top','bottom','left','right'].includes(m.layout)){
+ deviceSettings(key).pohLayout=m.layout;if(typeof m.enabled==='boolean')deviceSettings(key).pohEnabled=m.enabled;persistDeviceSettings();renderDevices();return;
+}
 if(m.type==='poh-only-changed'&&authorizedDisplays.has(conn)&&m.token===myToken&&typeof m.only==='boolean'&&supportsPoh(key)){
  deviceSettings(key).pohOnly=m.only;persistDeviceSettings();
  if(m.only)hideCameraRoute(key);
@@ -736,6 +744,7 @@ if(m.type==='display-mode-changed'&&authorizedDisplays.has(conn)&&m.token===myTo
 if(m.type==='pong'){return}if(m.type==='applied'){const p=pendingDelivery.get(conn);if(p&&m.rev===p.rev)pendingDelivery.delete(conn);return}
 if(m.type==='hello'){if(m.owner && m.owner!==myToken){status('Screen is paired to another controller. On that screen choose Reset pairing.');conn.close();return}if(m.code){if(m.deviceId&&m.deviceId!==key){connections.delete(key);key=m.deviceId}if(m.displaySession&&displaySessions.get(key)!==m.displaySession){displaySessions.set(key,m.displaySession);delete deviceView[key]}
  if(m.activeView==='book'||m.activeView==='projection')deviceView[key]=m.activeView;
+ if(['normal','top','bottom','left','right'].includes(m.pohLayout)&&perDeviceSettings[key]?.pohLayout===undefined){deviceSettings(key).pohLayout=m.pohLayout;persistDeviceSettings()}
  if(typeof m.pohOnly==='boolean'&&perDeviceSettings[key]?.pohOnly===undefined){deviceSettings(key).pohOnly=m.pohOnly;persistDeviceSettings()}
  const hadBookSettings=!!perDeviceSettings[key]?.book;
  if(m.projectionSettings&&typeof m.projectionSettings==='object')adoptProjectionSettings(key,m.projectionSettings,true);
@@ -1147,14 +1156,14 @@ const pohPreferenceKey='gb-poh-controller-pamphlet';
 const oldPohPreference=localStorage.getItem(pohPreferenceKey);
 let pohEnabled=stored(pohPreferenceKey,false),pohOverride=null;
 let lastReadingContent=Array.isArray(lastContent?.bookLines)?lastContent:null;
-function supportsPoh(key){return displayCanSwitch(key)&&preferredView(key)==='projection'}
+function supportsPoh(key){return displayCanSwitch(key)}
 function pohOnly(key){return perDeviceSettings[key]?.pohOnly===true}
 function pohAllowed(key){return perDeviceSettings[key]?.pohEnabled??(oldPohPreference===null||oldPohPreference==='true')}
 function sendPohPreference(key,connection){
  if(!supportsPoh(key)||!authorizedDisplays.has(connection))return false;
  const enabled=pohAllowed(key);
  const forced=selected.has(key)&&enabled?pohOverride:null;
- return send(connection,{type:'poh-pamphlet',token:myToken,enabled,forced,only:perDeviceSettings[key]?.pohOnly});
+ return send(connection,{type:'poh-pamphlet',token:myToken,enabled,forced,only:perDeviceSettings[key]?.pohOnly,layout:perDeviceSettings[key]?.pohLayout});
 }
 
 const sangatPublisher=!isSearcher&&!isDisplayPicker&&window.setupSangatPublisher?.($('menuOptions'),()=>lastContent);
