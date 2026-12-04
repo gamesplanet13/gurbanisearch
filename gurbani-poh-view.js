@@ -98,6 +98,11 @@
     return Date.parse(date + 'T' + (time || '00:00').padStart(5, '0') + ':00+05:30');
   }
 
+  // Upcoming means strictly before the scheduled start, not before the end.
+  function isUpcoming(event, now = Date.now()) {
+    return !event.noProgram && clock(event.date, event.time) > now;
+  }
+
   function endTime(event) {
     const start = clock(event.date, event.time);
     let end = event.endTime;
@@ -301,8 +306,9 @@
     }
 
     function startRotation(events) {
+      clearTimeout(rotationTimer);
       const now = Date.now();
-      const programs = events.filter(event => !event.noProgram && endTime(event) > now)
+      const programs = events.filter(event => isUpcoming(event, now))
         .sort((a,b) => clock(a.date,a.time)-clock(b.date,b.time)).map(event => {
           const scene = sceneFor(event);
           return {event, scene, src: new URL('assets/poh/' + scene + '.webp', document.baseURI).href};
@@ -325,12 +331,25 @@
         startRotation(schedule);
         return;
       }
-      showProgram(rotation.programs[index], languages[slot % languages.length]);
-      rotationTimer = setTimeout(rotate, Math.max(1, rotation.since + (slot + 1) * languageDuration - performance.now()));
+      const program = rotation.programs[index];
+      const now = Date.now();
+      if (!isUpcoming(program.event, now)) {
+        startRotation(schedule);
+        return;
+      }
+      showProgram(program, languages[slot % languages.length]);
+      const nextLanguage = rotation.since + (slot + 1) * languageDuration - performance.now();
+      const untilStart = clock(program.event.date, program.event.time) - now;
+      rotationTimer = setTimeout(rotate, Math.max(1, Math.min(nextLanguage, untilStart)));
     }
 
     function update() {
       if (!canShow()) { hide(); return; }
+      if (rotation) {
+        const slot = Math.floor((performance.now() - rotation.since) / languageDuration);
+        const current = rotation.programs[Math.floor(slot / languages.length)];
+        if (!current || !isUpcoming(current.event)) startRotation(schedule);
+      }
       if (!rotation && (schedule.length || only)) startRotation(schedule);
       bundledSchedule().then(events => {
         if (canShow() && !rotation && events.length) startRotation(events);
