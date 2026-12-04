@@ -43,39 +43,30 @@
 }
 .gb-poh-copy {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-  grid-gap: .7em;
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-gap: .45em;
+  align-items: center;
   position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: 4%;
+  overflow: hidden;
   text-align: left;
   overflow-wrap: break-word;
   text-shadow: 0 .06em .12em #000, 0 0 .35em #000;
 }
-.gb-poh-scene[data-scene="gurdwara"] .gb-poh-copy {
-  bottom: 8%;
-}
-.gb-poh-scene[data-scene="kalgidhar-sahib"] .gb-poh-copy,
-.gb-poh-scene[data-scene="amrit-vela"] .gb-poh-copy {
-  bottom: 3%;
-}
 .gb-poh-event, .gb-poh-details { min-width: 0; }
-.gb-poh-details { padding-left: .35em; }
-.gb-poh-series, .gb-poh-details > p:last-child { color: #ffe0a2; font-size: .73em; }
-.gb-poh-copy h1 { font-size: 1.21em; line-height: 1.25; margin: .15em 0 0; }
+.gb-poh-details { font-weight: 680; }
+.gb-poh-series, .gb-poh-details > p:last-child { color: #ffe0a2; font-size: .85em; }
+.gb-poh-copy h1 { font-size: 1.12em; line-height: 1.2; margin: .15em 0 0; }
 .gb-poh-copy p { margin: .15em 0 0; }
 .gb-poh-copy [hidden] { display: none; }
-.gb-poh-ink { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
+.gb-poh-ink { position: absolute; pointer-events: none; overflow: hidden; }
 .gb-poh-ink i {
   position: absolute;
   display: block;
   background: #000;
   color: #000;
   border-radius: .2em;
-  box-shadow: 0 0 .6em .25em #000;
-  filter: blur(.43em);
+  box-shadow: 0 0 .19em .07em #000;
+  filter: blur(.11em);
   opacity: .86;
 }
 @media (orientation: portrait) {
@@ -100,3 +91,23 @@
 
 .gb-poh-empty { margin: 1.25rem; max-width: 32em; padding: .75em; text-align: center; font-size: clamp(18px, 3vw, 44px); }
 .gb-poh-scene[hidden], .gb-poh-empty[hidden] { display: none; }
+
+.gb-display-search {
+  position: fixed;
+  top: min(60px, 8vh);
+  right: 12px;
+  width: min(440px, calc(100vw - 24px));
+  height: min(470px, 84vh);
+  z-index: 2147482500;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  background: #18263b;
+  border: 1px solid #6d7a96;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px #0009;
+}
+.gb-display-search[hidden] { display: none; }
+.gb-display-search > div { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; }
+.gb-display-search iframe { flex:1; width:100%; border:0; }

@@ -1,6 +1,6 @@
 'use strict';
 
-window.setupSangatPublisher = function (menu, currentContent, showPamphlet = () => false) {
+window.setupSangatPublisher = function (menu, currentContent) {
   const base = 'https://sangat-view-live.gamesplanet.chatgpt.site';
   const endpoint = base + '/live';
   const grantStorage = 'gb-sangat-control-approval';
@@ -66,9 +66,9 @@ window.setupSangatPublisher = function (menu, currentContent, showPamphlet = () 
   // when the hosted /live service is unavailable; no viewer login or code.
   const publicPeerId='gurbani-sangat-public-v1';
   const audience=new Set();
-  let livePeer=null,latestSelection=null;
+  let livePeer=null,latestSelection=null,revision=0;
   function publicPacket() {
-    return {type:'sangat-live',revision:Date.now(),content:latestSelection};
+    return {type:'sangat-live',revision,content:latestSelection};
   }
   function broadcastPublic() {
     const packet=publicPacket();
@@ -112,12 +112,13 @@ window.setupSangatPublisher = function (menu, currentContent, showPamphlet = () 
     pending = undefined;
     publishing = true;
     let delay = 0;
+    const abort=new AbortController(), deadline=setTimeout(()=>abort.abort(),15000);
     try {
       const response = await fetch(endpoint, {
         method:'PUT',
         headers:{'Content-Type':'application/json', Authorization:'Bearer ' + legacyKey},
         body:packet,
-        signal:AbortSignal.timeout?.(9000),
+        signal:abort.signal,
       });
       if (response.status === 401) {
         legacyKey = '';
@@ -134,6 +135,7 @@ window.setupSangatPublisher = function (menu, currentContent, showPamphlet = () 
       delay = 3500;
       status('Sangat View reconnecting…');
     } finally {
+      clearTimeout(deadline);
       publishing = false;
       if (legacyKey && pending !== undefined) timer = setTimeout(browserPublish, delay);
     }
@@ -144,10 +146,10 @@ window.setupSangatPublisher = function (menu, currentContent, showPamphlet = () 
     if (content) {
       const rows = Array.isArray(content.bookLines) ? content.bookLines : [];
       const index = Number.isInteger(content.activeIndex) ? content.activeIndex : 0;
-      const first = Math.max(0, Math.min(index - 200, rows.length - 400));
+      const first = Math.max(0, Math.min(index - 14, rows.length - 29));
       selection = {
         verse:String(content.verse || '').slice(0,8192), mode:content.mode,
-        bookLines:rows.slice(first,first + 400).map(line => String(line).slice(0,500)),
+        bookLines:rows.slice(first,first + 29).map(line => String(line).slice(0,500)),
         activeIndex:Math.max(0,index - first), ang:content.ang,
         shabadTitle:String(content.shabadTitle || '').slice(0,180),
         scripts:{
@@ -160,14 +162,14 @@ window.setupSangatPublisher = function (menu, currentContent, showPamphlet = () 
           hindi:String(content.meanings?.hindi||'').slice(0,500),
           english:String(content.meanings?.english||'').slice(0,500)
         },
-        lineData:Array.isArray(content.lineData)?content.lineData.slice(first,first+400).map(item=>({
+        lineData:Array.isArray(content.lineData)?content.lineData.slice(first,first+29).map(item=>({
           scripts:Object.fromEntries(['gurmukhi','hindi','english'].map(k=>[k,String(item?.scripts?.[k]||'').slice(0,500)])),
           meanings:Object.fromEntries(['punjabi','hindi','english'].map(k=>[k,String(item?.meanings?.[k]||'').slice(0,500)]))
         })):[]
       };
     }
-    if(!selection&&showPamphlet())selection={mode:"poh-idle",verse:"",bookLines:[]};
     latestSelection=selection;
+    revision=Math.max(Date.now(),revision+1);
     broadcastPublic();
     if(legacyKey){
       const packet = JSON.stringify({content:selection});
@@ -178,7 +180,11 @@ window.setupSangatPublisher = function (menu, currentContent, showPamphlet = () 
   send(currentContent());
   if(legacyKey)showEnabled();
   else prepareApproval().catch(()=>status('Hosted Sangat approval unavailable; Internet fallback remains enabled.'));
-  window.addEventListener('online',()=>{claim();if(legacyKey)browserPublish()});
+  window.addEventListener('online',()=>{claim();broadcastPublic();if(legacyKey)browserPublish()});
+  setInterval(()=>{
+    if(audience.size)broadcastPublic();
+    if(navigator.onLine!==false&&legacyKey&&pending!==undefined&&!timer)browserPublish();
+  },20000);
   for(const name of ['pageshow','focus'])window.addEventListener(name,claim);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)claim()});
   return {send, active:()=>!!legacyKey||!!livePeer?.open};

@@ -30,6 +30,7 @@ public class MainActivity extends SessionActivity {
     private PermissionRequest pendingMediaPermission;
     private ValueCallback<Uri[]> fileCallback;
     private Updater updater;
+    private ApkShare apkShare;
     private CameraRecording cameraRecording;
     private WifiDiscovery wifiDiscovery;
     private WirelessOutput wirelessOutput;
@@ -41,9 +42,10 @@ public class MainActivity extends SessionActivity {
     private static final String SITE = "https://gamesplanet13.github.io/gurbanisearch/";
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        String launchRole = UNIFIED_DISPLAY && "book".equals(getPreferences(MODE_PRIVATE)
+        boolean displayControl = this instanceof DisplayControlActivity;
+        String launchRole = displayControl ? "controller" : UNIFIED_DISPLAY && "book".equals(getPreferences(MODE_PRIVATE)
                 .getString(VIEW_PREFERENCE, BuildConfig.ROLE)) ? "book" : BuildConfig.ROLE;
-        startPage = "book".equals(launchRole) ? "book.html" : BuildConfig.START_PAGE;
+        startPage = displayControl ? "index.html" : "book".equals(launchRole) ? "book.html" : BuildConfig.START_PAGE;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
@@ -79,7 +81,8 @@ public class MainActivity extends SessionActivity {
         boolean tvProjection = ("projection".equals(BuildConfig.ROLE) || "book".equals(BuildConfig.ROLE)) && uiMode != null
                 && uiMode.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
         String startUrl = SITE + startPage + "?app=" + BuildConfig.VERSION_CODE
-                + (tvProjection ? "&display=tv" : "");
+                + (tvProjection && !displayControl ? "&display=tv" : "")
+                + (displayControl ? "&localControl=1" : "");
         if ("controller".equals(BuildConfig.ROLE) || "book".equals(BuildConfig.ROLE)
                 || "projection".equals(BuildConfig.ROLE) || "camera".equals(BuildConfig.ROLE)) bundledPageUrl = startUrl;
         web.setWebViewClient(new WebViewClient() {
@@ -165,10 +168,12 @@ public class MainActivity extends SessionActivity {
             cameraRecording = new CameraRecording(this, web);
             web.addJavascriptInterface(cameraRecording, "GurbaniRecording");
         }
-        if ("controller".equals(BuildConfig.ROLE)) {
+        if ("controller".equals(launchRole)) {
+            apkShare = new ApkShare(this);
             wirelessOutput = new WirelessOutput();
             web.addJavascriptInterface(wirelessOutput, "GurbaniWireless");
         }
+        web.addJavascriptInterface(new DisplayTools(), "GurbaniDisplayTools");
         setContentView(frame);
         updater = new Updater(this);
         web.addJavascriptInterface(new UpdateBridge(), "GurbaniUpdates");
@@ -332,6 +337,7 @@ public class MainActivity extends SessionActivity {
                 android.webkit.MimeTypeMap.getFileExtensionFromUrl(uri.toString().split("\\?", 2)[0]));
         if (asset.endsWith(".js")) mime = "application/javascript";
         if (asset.endsWith(".json")) mime = "application/json";
+        if (asset.endsWith(".json.gz")) mime = "application/gzip";
         if (mime == null) return null;
         try {
             return new WebResourceResponse(mime, mime.startsWith("image/") ? null : "UTF-8",
@@ -358,6 +364,32 @@ public class MainActivity extends SessionActivity {
         return isTrustedOrigin(uri) && path != null && path.startsWith("/gurbanisearch/apk/")
                 && path.endsWith(".apk");
     }
+    public final class DisplayTools {
+        @android.webkit.JavascriptInterface public void openController() {
+            runOnUiThread(() -> {
+                if (!isNearbyPage() || !("book.html".equals(startPage) || "projection.html".equals(startPage))) return;
+                startActivity(new Intent(MainActivity.this, DisplayControlActivity.class));
+            });
+        }
+
+        @android.webkit.JavascriptInterface public void sendApk(String url) {
+            if (url == null) return;
+            Uri uri = Uri.parse(url);
+            String path = uri.getPath();
+            if (!isTrustedOrigin(uri) || path == null
+                    || !path.matches("/gurbanisearch/apk/Gurbani_(controller|projection|book|camera|searcher|sangat)_[0-9]+[.]apk")) return;
+            runOnUiThread(() -> {
+                if (apkShare != null && isNearbyPage()) apkShare.download(uri);
+            });
+        }
+
+        @android.webkit.JavascriptInterface public void closeController() {
+            runOnUiThread(() -> {
+                if (MainActivity.this instanceof DisplayControlActivity && isNearbyPage()) finish();
+            });
+        }
+    }
+
     public final class UpdateBridge {
         @android.webkit.JavascriptInterface public void check() {
             runOnUiThread(() -> {
@@ -427,11 +459,13 @@ public class MainActivity extends SessionActivity {
     @Override protected void onResume() {
         super.onResume();
         if (updater != null) updater.resume();
+        if (apkShare != null) apkShare.resume();
         if (wirelessOutput != null) wirelessOutput.resume();
         if(web!=null)web.evaluateJavascript("if(window.gbConnectionResume)window.gbConnectionResume();if(window.gbRefreshDisplayDiscovery)window.gbRefreshDisplayDiscovery()",null);
     }
     @Override protected void onPause() {
         if (updater != null) updater.pause();
+        if (apkShare != null) apkShare.pause();
         super.onPause();
     }
     @Override protected void onDestroy() {
@@ -448,6 +482,7 @@ public class MainActivity extends SessionActivity {
             web.removeJavascriptInterface("GurbaniNearby");
             web.removeJavascriptInterface("GurbaniUpdates");
             web.removeJavascriptInterface("GurbaniRecording");
+            web.removeJavascriptInterface("GurbaniDisplayTools");
         }
         if(web!=null){web.loadUrl("about:blank");web.destroy();}
         super.onDestroy();

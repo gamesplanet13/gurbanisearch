@@ -2,6 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'in.gurbanisearch.app'
     compileSdk 35
+    buildToolsVersion "35.0.0"
     defaultConfig {
         applicationId 'in.gurbanisearch'
         minSdk 23
@@ -13,8 +14,8 @@ android {
     productFlavors {
         controller {
             dimension 'role'
-            versionCode 20261223
-            versionName '2026.12.03.7'
+            versionCode 20261225
+            versionName '2026.12.04.2'
             applicationIdSuffix '.controller'
             resValue 'string', 'app_name', 'Gurbani Searching Control'
             buildConfigField 'String', 'START_PAGE', '"index.html"'
@@ -40,8 +41,8 @@ android {
         }
         projection {
             dimension 'role'
-            versionCode 20261222
-            versionName '2026.12.03.6'
+            versionCode 20261225
+            versionName '2026.12.04.2'
             applicationIdSuffix '.projection'
             resValue 'string', 'app_name', 'Gurbani Granth Projection'
             buildConfigField 'String', 'START_PAGE', '"projection.html"'
@@ -58,8 +59,8 @@ android {
         }
         book {
             dimension 'role'
-            versionCode 20261222
-            versionName '2026.12.03.6'
+            versionCode 20261225
+            versionName '2026.12.04.2'
             applicationIdSuffix '.book'
             resValue 'string', 'app_name', 'Gurbani Granth View'
             buildConfigField 'String', 'START_PAGE', '"book.html"'
@@ -80,8 +81,8 @@ dependencies {
 def bundledWeb = layout.buildDirectory.dir('generated/gurbaniAssets')
 tasks.register('bundleGurbaniWeb', Sync) {
     from(rootProject.projectDir.parentFile) {
-        include '*.html', '*.js', '*.css', 'assets/**'
-        include 'data/banis/**', 'data/anand-ending-salok.json'
+        include '*.html', '*.js', '*.css', 'assets/**', 'vendor/html2canvas*', 'vendor/fflate*'
+        include 'data/banis/**', 'data/anand-ending-salok.json', 'data/offline-packs/**'
         into 'web'
     }
     into bundledWeb

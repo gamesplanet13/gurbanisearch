@@ -1,7 +1,7 @@
 /* Keep the same reading position while changing the actual Gurbani font size. */
-window.GurbaniBookMotion = function (surface, scroller, fontSize, previewSize, saveSize) {
+window.GurbaniBookMotion = function (surface, scroller, fontSize, previewSize, saveSize, pinToCenter = false) {
  const page = scroller === (document.scrollingElement || document.documentElement);
- let pinch = null, zoomFrame = 0, scrollFrame = 0, pendingLine = null;
+ let pinch = null, zoomFrame = 0, scrollFrame = 0, pendingLine = null, currentLine = null;
 
  function stopScroll() {
   if (scrollFrame) cancelAnimationFrame(scrollFrame);
@@ -9,6 +9,7 @@ window.GurbaniBookMotion = function (surface, scroller, fontSize, previewSize, s
  }
 
  function center(line) {
+  currentLine = line;
   stopScroll();
   if (!line) { pendingLine = null; return; }
   if (pinch) { pendingLine = line; return; }
@@ -17,9 +18,16 @@ window.GurbaniBookMotion = function (surface, scroller, fontSize, previewSize, s
    if (!surface.contains(line) || !surface.getClientRects().length) return;
    const top = page ? 0 : scroller.getBoundingClientRect().top;
    const height = page ? window.innerHeight : scroller.clientHeight;
-   const bounds = line.getBoundingClientRect();
+   const details = pinToCenter && line.querySelector('.book-line-extra');
+   let bounds = line.getBoundingClientRect();
+   if (details) {
+    const verse = document.createRange();
+    verse.setStart(line, 0);
+    verse.setEndBefore(details);
+    bounds = verse.getBoundingClientRect();
+   }
    const target = Math.max(0, Math.min(scroller.scrollHeight - height,
-     scroller.scrollTop + bounds.top - top + (surface.dataset.alignment === 'top' ? -Math.min(96, height * .16) : bounds.height / 2 - height / 2)));
+     scroller.scrollTop + bounds.top - top + (!pinToCenter && surface.dataset.alignment === 'top' ? -Math.min(96, height * .16) : bounds.height / 2 - height / 2)));
    if (Math.abs(scroller.scrollTop - target) < 2) return;
    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
    const nativeScroller = page ? window : scroller;
@@ -76,11 +84,12 @@ window.GurbaniBookMotion = function (surface, scroller, fontSize, previewSize, s
   const changed = pinch.next !== pinch.size;
   pinch = null;
   if (changed) saveSize();
-  if (pendingLine) { const line = pendingLine; pendingLine = null; center(line); }
+  if (pendingLine || pinToCenter) { const line = pendingLine || currentLine; pendingLine = null; center(line); }
  }
 
  surface.addEventListener('touchend', finish);
  surface.addEventListener('touchcancel', finish);
+ if (pinToCenter) window.addEventListener('resize', () => center(currentLine));
  surface.addEventListener('wheel', stopScroll, {passive:true});
  return {center, pinching: () => pinch !== null};
 };

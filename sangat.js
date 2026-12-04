@@ -58,14 +58,8 @@ function textRow(fragment,kind,text){
 }
 let displayed = [];
 let highlighted = null;
-let latestPohContent=null;
-const pohView=GurbaniPohView.create(menu,()=>!!(latestPohContent&&(latestPohContent.mode==='waheguru'||
-  latestPohContent.verse||latestPohContent.bookLines?.length)),only=>{
- if(directConnection?.open&&owner)directConnection.send({type:'poh-only-changed',token:owner,only});
-});
+
 function render(content) {
- latestPohContent=content;
- pohView.setPublicEnabled(content?.mode==='poh-idle');
  const blessing=content?.mode==='waheguru';
  const rows=(!blessing&&content)?(Array.isArray(content.bookLines)&&content.bookLines.length?content.bookLines:(content.verse?[content.verse]:[])):[];
  const detailsByLine=Array.isArray(content?.lineData)?content.lineData:[];
@@ -99,7 +93,7 @@ function render(content) {
  highlighted?.setAttribute('aria-current','true');
  if(highlighted)motion.center(highlighted);
 }
-let etag, revision, content = null, timer, loading = false;
+let revision, content = null, timer, loading = false;
 const snapshotKey='gb-sangat-last-live-v1';
 // Public viewers retain the last received Gurbani during temporary internet outages.
 try {
@@ -149,7 +143,7 @@ function acceptControl(connection){
  const send=packet=>{if(connection.open)connection.send(packet)};
  const identify={kind:'sangat',name:'Sangat View',code:pairingCode,deviceId:pairingCode};
  const deadline=setTimeout(()=>{if(!authorized)connection.close()},25000);
- connection.on('open',()=>send({...identify,type:'hello',pohOnly:pohView.isOnly()}));
+ connection.on('open',()=>send({...identify,type:'hello'}));
  connection.on('data',message=>{
   if(!message||typeof message!=='object')return;
   const token=message.token;
@@ -174,7 +168,6 @@ function acceptControl(connection){
    return;
   }
   if(!authorized||directConnection!==connection||token!==owner)return;
-  if(message.type==='poh-pamphlet'&&typeof message.enabled==='boolean'){pohView.setEnabled(message.enabled,message.forced,message.only);return}
   if(message.type==='ping'){send({type:'pong',id:message.id});return}
   if(message.type==='project'){
    if('content' in message){
@@ -190,18 +183,21 @@ function acceptControl(connection){
  const drop=()=>{
   clearTimeout(deadline);
   if(directConnection!==connection)return;
-  directConnection=null;lastPeerAt=0;etag=null;revision=null;
-  content=null;render(content);sync();
+  directConnection=null;lastPeerAt=0;revision=null;
+  sync();
  };
  connection.on('close',drop);
  connection.on('error',()=>{drop();connection.close()});
 }
+let lastPeerRevision=0;
 function acceptLive(packet){
   if(directConnection||!packet||packet.type!=='sangat-live'||!Number.isFinite(packet.revision))return;
   const next=packet.content;
   if(next!==null&&(typeof next!=='object'||!Array.isArray(next.bookLines)||
       next.bookLines.length>400||next.bookLines.some(v=>typeof v!=='string'||v.length>500)))return;
   lastPeerAt=Date.now();
+  if(packet.revision<=lastPeerRevision){setLive(true);return;}
+  lastPeerRevision=packet.revision;
   revision='peer-'+String(packet.revision);
   content=next;
   render(content);
@@ -215,7 +211,7 @@ function connectPublic(){
     liveChannel=c;
     c.on('open',()=>{if(c===liveChannel)c.send({type:'sangat-join'})});
     c.on('data',acceptLive);
-    const drop=()=>{if(liveChannel===c){liveChannel=null;setLive(false)}};
+    const drop=()=>{if(liveChannel===c){liveChannel=null;lastPeerRevision=0;setLive(false)}};
     c.on('close',drop);
     c.on('error',()=>{drop();c.close()});
     setTimeout(()=>{if(liveChannel===c&&!c.open){drop();c.close()}},12000);
@@ -244,13 +240,12 @@ async function sync() {
   if (document.hidden || loading) return;
   loading = true;
   try {
-    const response = await fetch(endpoint, {
-      headers: etag ? {'If-None-Match':etag} : {}, signal:AbortSignal.timeout(9000),
-    });
+    const abort = new AbortController(), deadline = setTimeout(()=>abort.abort(),12000);
+    try {
+    const response = await fetch(endpoint, {cache:'no-cache',signal:abort.signal});
     if (response.status !== 304) {
       if (!response.ok) throw new Error('Live feed unavailable');
       const packet = await response.json();
-      etag = response.headers.get('etag');
       // Prefer active Internet live updates over an older hosted snapshot.
       if(!directConnection&&Date.now()-lastPeerAt>45000&&revision!==packet.revision){
         revision=packet.revision;
@@ -260,6 +255,7 @@ async function sync() {
       }
     }
     setLive(true);
+    } finally {clearTimeout(deadline)}
   } catch (_) {
     setLive(false);
   } finally {
@@ -268,5 +264,5 @@ async function sync() {
   }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else sync(); });
-window.addEventListener('online', sync);
+window.addEventListener('online', ()=>{connectPublic();sync()});
 sync();

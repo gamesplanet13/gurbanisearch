@@ -8,7 +8,28 @@
   const onlyKey = 'gb-poh-pamphlet-only:' + displayUrl.pathname +
     (desktopCode ? ':' + desktopCode : '');
   const languageDuration = 30000;
-  const programLimit = 5;
+  // Venue and occasion are explicit for programs whose names or directions overlap.
+  const approvedArtwork = new Map([
+    ['poster2026-1205-10', 'rain-sabai'],
+    ['poster2026-1212-17', 'rain-sabai'],
+    ['poster2026-1213-18', 'gurdwara'],
+    ['poster2026-1214-19', 'gurdwara'],
+    ['poster2026-1215-20', 'gurdwara'],
+    ['poster2026-1220-25', 'amrit-vela'],
+    ['poster2026-1220-26', 'home'],
+    ['poster2026-1222-28', 'gurdwara'],
+    ['poster2026-1225-31', 'kalgidhar-sahib'],
+    ['poster2026-1225-32', 'home'],
+    ['poster2026-1230-38', 'gurdwara']
+  ]);
+  // Percent bounds for the clear carpet or sheet in each supplied image.
+  const textArea = {
+    home: [10, 75, 79, 22],
+    gurdwara: [11, 69, 79, 26],
+    'amrit-vela': [43, 83, 52, 14],
+    'kalgidhar-sahib': [44, 86, 51, 12],
+    'rain-sabai': [31, 81, 61, 15]
+  };
   // Some WebViews fall back to numeric month codes for Punjabi Intl dates.
   const gurmukhiMonths = [
     'ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ',
@@ -58,6 +79,20 @@
 
   let freshUntil = 0;
   let request;
+  let localRequest;
+
+  function bundledSchedule() {
+    if (schedule.length) return Promise.resolve(schedule);
+    if (!localRequest) localRequest = fetch('assets/poh/programs-2026.json')
+      .then(response => {
+        if (!response.ok) throw Error('Bundled Poh schedule unavailable');
+        return response.json();
+      }).then(events => {
+        if (!schedule.length && Array.isArray(events)) schedule = events;
+        return schedule;
+      }).catch(() => schedule);
+    return localRequest;
+  }
 
   function clock(date, time) {
     return Date.parse(date + 'T' + (time || '00:00').padStart(5, '0') + ':00+05:30');
@@ -79,7 +114,9 @@
   function loadSchedule() {
     if (Date.now() < freshUntil) return Promise.resolve(schedule);
     if (request) return request;
-    request = fetch(root + 'programs-2026.js', {cache:'no-cache'})
+    const abort = new AbortController();
+    const deadline = setTimeout(() => abort.abort(), 8000);
+    request = fetch(root + 'programs-2026.js', {cache:'no-cache', signal:abort.signal})
       .then(response => {
         if (!response.ok) throw Error('Poh schedule unavailable');
         return response.text();
@@ -94,6 +131,7 @@
         freshUntil = Date.now() + 5 * 60000;
         return schedule;
       }).catch(() => schedule).then(events => {
+        clearTimeout(deadline);
         request = null;
         return events;
       });
@@ -101,6 +139,8 @@
   }
 
   function sceneFor(event) {
+    const approved = approvedArtwork.get(event.id);
+    if (approved) return approved;
     const venues = [event.gurdwaraNamePa, event.gurdwaraNameEn, event.gurdwaraNameHi,
       event.addressPa, event.addressEn, event.addressHi, event.address].filter(Boolean);
     const titles = [event.titlePa, event.titleEn, event.titleHi].filter(Boolean);
@@ -121,7 +161,7 @@
     return 'home';
   }
 
-  function create(container, isBusy, onOnlyChange = () => {}) {
+  function create(container, isBusy, onOnlyChange = () => {}, isProjection = () => true) {
     let enabled = localStorage.getItem(key) === 'true';
     let only = localStorage.getItem(onlyKey) === 'true';
     let publicEnabled = false;
@@ -187,18 +227,24 @@
 
     function fitCopy() {
       if (overlay.hidden) return;
-      let size = artwork.clientHeight * .051;
-      copy.style.fontSize = size + 'px';
-      const maxHeight = artwork.clientHeight * (Number(copy.dataset.maxHeight) || .30);
-      while (size > 6 && (copy.scrollWidth > copy.clientWidth || copy.offsetHeight > maxHeight)) {
-        size *= .94;
+      const columns = [header, details];
+      const fit = size => {
         copy.style.fontSize = size + 'px';
+        return columns.every(column => column.scrollWidth <= column.clientWidth &&
+          column.offsetHeight <= copy.clientHeight);
+      };
+      let low = 2, high = artwork.clientHeight * .09;
+      for (let trial = 0; trial < 12; trial++) {
+        const middle = (low + high) / 2;
+        if (fit(middle)) low = middle;
+        else high = middle;
       }
+      fit(low);
 
       // An inline span yields one rectangle per wrapped line, including in RTL scripts.
       ink.textContent = '';
-      ink.style.fontSize = size + 'px';
-      const bounds = artwork.getBoundingClientRect();
+      ink.style.fontSize = low + 'px';
+      const bounds = ink.getBoundingClientRect();
       const portrait = window.matchMedia('(orientation: portrait)').matches;
       for (const span of lineText.values()) {
         for (const rect of span.getClientRects()) {
@@ -221,7 +267,10 @@
       if (image.src !== src) {
         image.src = src;
         artwork.dataset.scene = scene;
-        copy.dataset.maxHeight = {home:.30,gurdwara:.35,'amrit-vela':.19,'kalgidhar-sahib':.19,'rain-sabai':.29}[scene];
+        const [x, y, width, height] = textArea[scene];
+        for (const layer of [copy, ink]) {
+          Object.assign(layer.style, {left:x+'%', top:y+'%', width:width+'%', height:height+'%'});
+        }
       }
       copy.lang = language.lang;
       lineText.get(series).textContent = language.series;
@@ -242,7 +291,7 @@
     }
 
     function canShow() {
-      return only || override === true || (override !== false && (enabled || publicEnabled) && !isBusy());
+      return isProjection() && (only || override === true || (override !== false && (enabled || publicEnabled) && !isBusy()));
     }
 
     function hide() {
@@ -253,8 +302,8 @@
 
     function startRotation(events) {
       const now = Date.now();
-      const programs = events.filter(event => (event.time ? clock(event.date, event.time) : endTime(event)) > now)
-        .slice(0, programLimit).map(event => {
+      const programs = events.filter(event => !event.noProgram && endTime(event) > now)
+        .sort((a,b) => clock(a.date,a.time)-clock(b.date,b.time)).map(event => {
           const scene = sceneFor(event);
           return {event, scene, src: new URL('assets/poh/' + scene + '.webp', document.baseURI).href};
         });
@@ -283,6 +332,9 @@
     function update() {
       if (!canShow()) { hide(); return; }
       if (!rotation && (schedule.length || only)) startRotation(schedule);
+      bundledSchedule().then(events => {
+        if (canShow() && !rotation && events.length) startRotation(events);
+      });
       loadSchedule().then(events => {
         if (canShow() && !rotation) startRotation(events);
       });
@@ -301,7 +353,6 @@
     window.addEventListener('online', update);
     window.addEventListener('resize', fitCopy);
     if (document.fonts) document.fonts.ready.then(fitCopy);
-    loadSchedule();
     update();
     return {update, setEnabled, isOnly:()=>only, setPublicEnabled(value){ publicEnabled=value;update(); }};
   }

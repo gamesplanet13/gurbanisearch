@@ -1,12 +1,12 @@
 /* Games Planet Gurbani — offline app shell. Search corpus stored in IndexedDB by Controller. */
-const VERSION='gurbani-shell-2026-12-02-poh-display-v42';
+const VERSION='gurbani-shell-2026-12-04-poh-v44';
 const CORE=[
  './','./index.html','./gurbani-display-menu.js','./gurbani-display-menu.css','./gurbani-poh-view.js','./searcher.html','./sangat.html','./sangat.js','./sangat-control.js','./gurbani-searcher.css','./gurbani-searcher-sync.js','./projection.html','./book.html','./obs.html','./camera.html',
- './gurbani-desktop-preview.js','./gurbani-desktop-fullscreen.js','./gurbani-screen-preview.js','./gurbani-waheguru-wide.js','./gurbani-updates.js','./gurbani-camera.js','./gurbani-layout.js','./gurbani-book-motion.js','./gurbani-peer-manager.js','./gurbani-nearby.js','./peerjs-1.5.5.min.js',
+ './gurbani-display-reading.js','./monitor.html','./vendor/html2canvas-1.4.1.min.js','./vendor/fflate-0.8.2.min.js','./gurbani-desktop-preview.js','./gurbani-desktop-fullscreen.js','./gurbani-screen-preview.js','./gurbani-waheguru-wide.js','./gurbani-updates.js','./gurbani-camera.js','./gurbani-layout.js','./gurbani-book-motion.js','./gurbani-peer-manager.js','./gurbani-nearby.js','./peerjs-1.5.5.min.js',
  './data/banis/anand-six.json','./data/banis/sukhmani-sahib.json',
  './data/anand-ending-salok.json','./assets/sahibzaade-family.webp',
  './assets/searcher/ang.png','./assets/searcher/favorites.png','./assets/searcher/history.png','./assets/searcher/initials.png','./assets/searcher/brand.svg','./assets/searcher/next-off.png','./assets/searcher/next.png','./assets/searcher/previous.png','./assets/searcher/search-mode.png','./assets/searcher/search.png','./assets/searcher/settings.png','./assets/searcher/waheguru.png','./assets/searcher/word.png',
- './assets/poh/gurdwara.webp','./assets/poh/home.webp','./assets/poh/amrit-vela.webp','./assets/poh/kalgidhar-sahib.webp','./assets/poh/rain-sabai.webp',
+ './assets/poh/programs-2026.json','./assets/poh/gurdwara.webp','./assets/poh/home.webp','./assets/poh/amrit-vela.webp','./assets/poh/kalgidhar-sahib.webp','./assets/poh/rain-sabai.webp',
  './assets/splash-portrait.svg','./assets/splash-landscape.svg'
 ];
 self.addEventListener('install',event=>{
@@ -37,13 +37,12 @@ self.addEventListener('fetch',event=>{
  if(url.pathname.startsWith(scopePath+'data/offline-packs/'))return;
  event.respondWith((async()=>{
   const cache=await caches.open(VERSION);
-  const navigation=request.mode==='navigate';
   const cached=await cache.match(request,{ignoreSearch:true});
-  const abort=navigation&&cached?new AbortController():null;
+  const abort=cached?new AbortController():null;
   const timer=abort?setTimeout(()=>abort.abort(),3000):null;
   try{
    const response=await fetch(request,abort?{signal:abort.signal}:undefined);
-   if(navigation&&response.status>=500&&cached)return cached;
+   if(response.status>=500&&cached)return cached;
    if(response.ok&&response.type==='basic')await cache.put(request,response.clone()).catch(()=>{});
    return response
   }catch(error){

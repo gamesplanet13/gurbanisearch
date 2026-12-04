@@ -22,6 +22,7 @@ body.day-mode .verse-meta-bar,body.alt-book .verse-meta-bar{background:#eee4d5e8
 body.day-mode .verse-meta-bar .ang-indicator,body.alt-book .verse-meta-bar .ang-indicator{color:#6d4c18}
 .gp-credit{bottom:2px!important;z-index:7}
 
+#alternateLines.centered-reading{padding-top:50vh;padding-bottom:50vh}
 </style><style>.developer-menu-foot{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:12px;padding:9px 7px;border-top:1px solid #ae8d4970;color:#f1d99c;font-size:11px}.developer-menu-foot a{color:#d1e7ff;text-decoration:none;font-size:11px}.developer-menu-foot strong{font-size:11px}
 /* Camera overlays use reserved flex/grid regions, never paint over Gurbani text. */
 #liveCameraStage{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -60,8 +61,8 @@ html.gb-windows-projection body.menu-open #setup{display:block!important}
 body.menu-open #setup{display:block!important;visibility:visible!important}
 #setup input[type=range]{touch-action:pan-x}
 #setup :is(button,input,select,textarea,a):focus-visible{outline:3px solid #f5d47f!important;outline-offset:3px}
-</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261221"></head><body><div id="stage"><div id="clock" hidden></div><div id="verse"></div><div id="hindiShabad" class="translation"></div><div id="englishShabad" class="translation"></div><div id="englishMeaning" class="translation"></div><div id="punjabiMeaning" class="translation"></div><div id="hindiMeaning" class="translation"></div><div id="hint" aria-hidden="true"></div><div id="rainbowScreen" aria-hidden="true"></div></div><div id="bookAlternate" hidden><div class="alt-book-heading">ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ</div><div id="alternateLines"></div></div><div id="liveCameraStage" hidden><video id="liveCameraVideo" autoplay muted playsinline></video></div><div id="photoStage" hidden><img id="photoImage" alt=""></div><div id="sahibzaadeStage" hidden role="img" aria-label="Sahibzaade family portrait"><img id="sahibzaadeImage" alt="Sahibzaade family portrait"></div><div id="verseMetaBar" class="verse-meta-bar" hidden><div id="sourceCredit" class="source-credit" hidden></div><div id="angIndicator" class="ang-indicator" hidden></div></div><footer class="gp-credit">Developed by Rajinder Singh · <a href="mailto:harjas.info@gmail.com">harjas.info@gmail.com</a> · 2026</footer><span id="mainPairingCode" aria-label="Projection connection code">•••••</span><section id="mainPairing" hidden role="status" aria-live="polite"><div class="main-pair-title"><span lang="pa">ਪ੍ਰੋਜੈਕਸ਼ਨ ਦਾ ਕਨੈਕਸ਼ਨ ਕੋਡ</span><br><span lang="en">Projection connection code</span></div><div class="main-pair-help"><div lang="pa">ਇਹ ਕੋਡ ਕੰਟਰੋਲ ਐਪ ਵਿੱਚ ਪਾਓ</div><div lang="en">Enter code in Control app</div></div><div id="mainPairingStatus">Connecting to pairing server…</div></section><button id="menuButton" aria-label="Projection settings" aria-expanded="false">☰</button><div id="setup"><div class="row"><b class="grow">Projection Settings</b><button id="closeMenu">✕</button></div><div class="body"><span class="muted"><span lang="pa">ਪ੍ਰੋਜੈਕਸ਼ਨ ਦਾ ਕਨੈਕਸ਼ਨ ਕੋਡ</span> · <span lang="en">Projection connection code</span></span><div id="code" class="code">•••••</div><p class="muted" id="status">Connecting…</p><div class="row"><input id="controllerCode" placeholder="ਕੰਟਰੋਲ ਕੋਡ / Controller code" aria-label="ਕੰਟਰੋਲ ਦਾ 5 ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ / 5-digit Controller code" inputmode="numeric" maxlength="5" class="grow"><button id="join"><span lang="pa">ਜੋੜੋ</span> · <span lang="en">Connect</span></button></div><div class="row"><input id="name" class="grow" placeholder="Display name"><button id="saveName">Save</button></div><div class="row" id="changeCodeRow"><input id="newCode" class="grow" inputmode="numeric" maxlength="5" placeholder="ਨਵਾਂ ਕੋਡ / New code"><button id="changeCode"><span lang="pa">ਕੋਡ ਬਦਲੋ</span> · <span lang="en">Change code</span></button></div><div class="developer-menu-foot"><strong>Developed by Rajinder Singh</strong><a href="mailto:harjas.info@gmail.com">✉ Email</a><a href="https://www.youtube.com/results?search_query=HarjasTV" target="_blank" rel="noopener noreferrer">▶ HarjasTV · YouTube</a></div><button id="resetPairing" class="action"><span lang="pa">ਜੋੜ ਹਟਾਓ</span> · <span lang="en">Reset pairing</span></button> <button id="fullscreen">Fullscreen</button><div class="small-heading">Sahibzaade Picture</div><div class="row"><button id="showSahibzaade" class="action">Show Picture · Full Screen</button><button id="hideSahibzaade" class="action">Close Picture</button></div><div class="row"><button id="chooseSahibzaade" class="action">Use Original High-Quality Picture</button><input id="sahibzaadeFile" type="file" accept="image/*" hidden></div><p class="muted">The included portrait opens with one tap. Optionally select the original high-resolution image once on this device for a sharper fullscreen display.</p><div class="small-heading">Pictures · This Projection</div><p class="muted">Choose several pictures on this device, set their order and start the slideshow.</p><input id="localPhotoFiles" type="file" accept="image/*" multiple><div id="localPhotoList"></div><label><input id="localPhotoFade" type="checkbox"> Fade</label><label class="control-slider">Duration <span id="localPhotoSecondsLabel">5</span>s<input id="localPhotoSeconds" type="range" min="2" max="30" value="5"></label><div class="row"><button id="localPhotoPlay">Start slideshow</button><button id="localPhotoStop">Close pictures</button></div><p class="muted">Pictures stay in this device's open page; choose them again after restarting.</p><fieldset id="projectionLanguages"><legend>Languages and Arth / ਅਰਥ</legend></fieldset><div class="small-heading">Font size · live adjustments</div><label class="control-slider">Line spacing <span id="projectionSpacingValue">135</span>%<input type="range" id="projectionSpacing" min="90" max="220" step="5" value="135"></label><label class="control-slider">Gurbani <span id="vValue">64</span> px<input type="range" id="vSize" min="24" max="360" value="64"></label><label class="control-slider">Hindi Shabad <span id="hsvValue">64</span> px<input id="hsvSize" type="range" min="24" max="360" value="64"></label><label class="control-slider">English Shabad <span id="esvValue">64</span> px<input id="esvSize" type="range" min="24" max="360" value="64"></label><label class="control-slider">English meaning <span id="enValue">28</span> px<input type="range" id="enSize" min="16" max="180" value="28"></label><label class="control-slider">Punjabi meaning <span id="paValue">28</span> px<input type="range" id="paSize" min="16" max="180" value="28"></label><label class="control-slider">Hindi meaning <span id="hiValue">28</span> px<input type="range" id="hiSize" min="16" max="180" value="28"></label><label><input type="checkbox" id="projectionDay"> Day mode</label><br><label><input type="checkbox" id="projectionFit" checked> Auto-fit full screen</label><br><label><input type="checkbox" id="projectionLari"> ਲੜੀਵਾਰ</label><br><label><input type="checkbox" id="projectionFlow"> Continuous shabad lines</label><br><label><input type="checkbox" id="projectionPause"> Colour words before punctuation</label><p class="muted">Colour marks source punctuation, not verified ਵਿਸਰਾਮ.</p><p class="muted">Latest slide is stored locally, even if the controller disconnects. Keep this browser running for live updates.</p><div class="app-update-menu"><hr><button type="button" id="checkAppUpdate">Check for App Update</button><p id="appUpdateStatus" role="status"></p></div></div></div>
-<script src="gurbani-display-menu.js?v=20261217"></script><script src="gurbani-poh-view.js?v=20261222"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="gurbani-waheguru-wide.js?v=1"></script><script src="gurbani-screen-preview.js?v=1"></script><script src="gurbani-layout.js?v=4"></script><script src="gurbani-book-motion.js?v=3"></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=2"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
+</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261225"></head><body><div id="stage"><div id="clock" hidden></div><div id="verse"></div><div id="hindiShabad" class="translation"></div><div id="englishShabad" class="translation"></div><div id="englishMeaning" class="translation"></div><div id="punjabiMeaning" class="translation"></div><div id="hindiMeaning" class="translation"></div><div id="hint" aria-hidden="true"></div><div id="rainbowScreen" aria-hidden="true"></div></div><div id="bookAlternate" hidden><div class="alt-book-heading">ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ</div><div id="alternateLines"></div></div><div id="liveCameraStage" hidden><video id="liveCameraVideo" autoplay muted playsinline></video></div><div id="photoStage" hidden><img id="photoImage" alt=""></div><div id="sahibzaadeStage" hidden role="img" aria-label="Sahibzaade family portrait"><img id="sahibzaadeImage" alt="Sahibzaade family portrait"></div><div id="verseMetaBar" class="verse-meta-bar" hidden><div id="sourceCredit" class="source-credit" hidden></div><div id="angIndicator" class="ang-indicator" hidden></div></div><footer class="gp-credit">Developed by Rajinder Singh · <a href="mailto:harjas.info@gmail.com">harjas.info@gmail.com</a> · 2026</footer><span id="mainPairingCode" aria-label="Projection connection code">•••••</span><section id="mainPairing" hidden role="status" aria-live="polite"><div class="main-pair-title"><span lang="pa">ਪ੍ਰੋਜੈਕਸ਼ਨ ਦਾ ਕਨੈਕਸ਼ਨ ਕੋਡ</span><br><span lang="en">Projection connection code</span></div><div class="main-pair-help"><div lang="pa">ਇਹ ਕੋਡ ਕੰਟਰੋਲ ਐਪ ਵਿੱਚ ਪਾਓ</div><div lang="en">Enter code in Control app</div></div><div id="mainPairingStatus">Connecting to pairing server…</div></section><button id="menuButton" aria-label="Projection settings" aria-expanded="false">☰</button><div id="setup"><div class="row"><b class="grow">Projection Settings</b><button id="closeMenu">✕</button></div><div class="body"><span class="muted"><span lang="pa">ਪ੍ਰੋਜੈਕਸ਼ਨ ਦਾ ਕਨੈਕਸ਼ਨ ਕੋਡ</span> · <span lang="en">Projection connection code</span></span><div id="code" class="code">•••••</div><p class="muted" id="status">Connecting…</p><div class="row"><input id="controllerCode" placeholder="ਕੰਟਰੋਲ ਕੋਡ / Controller code" aria-label="ਕੰਟਰੋਲ ਦਾ 5 ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ / 5-digit Controller code" inputmode="numeric" maxlength="5" class="grow"><button id="join"><span lang="pa">ਜੋੜੋ</span> · <span lang="en">Connect</span></button></div><div class="row"><input id="name" class="grow" placeholder="Display name"><button id="saveName">Save</button></div><div class="row" id="changeCodeRow"><input id="newCode" class="grow" inputmode="numeric" maxlength="5" placeholder="ਨਵਾਂ ਕੋਡ / New code"><button id="changeCode"><span lang="pa">ਕੋਡ ਬਦਲੋ</span> · <span lang="en">Change code</span></button></div><div class="developer-menu-foot"><strong>Developed by Rajinder Singh</strong><a href="mailto:harjas.info@gmail.com">✉ Email</a><a href="https://www.youtube.com/results?search_query=HarjasTV" target="_blank" rel="noopener noreferrer">▶ HarjasTV · YouTube</a></div><button id="resetPairing" class="action"><span lang="pa">ਜੋੜ ਹਟਾਓ</span> · <span lang="en">Reset pairing</span></button> <button id="fullscreen">Fullscreen</button><div class="small-heading">Sahibzaade Picture</div><div class="row"><button id="showSahibzaade" class="action">Show Picture · Full Screen</button><button id="hideSahibzaade" class="action">Close Picture</button></div><div class="row"><button id="chooseSahibzaade" class="action">Use Original High-Quality Picture</button><input id="sahibzaadeFile" type="file" accept="image/*" hidden></div><p class="muted">The included portrait opens with one tap. Optionally select the original high-resolution image once on this device for a sharper fullscreen display.</p><div class="small-heading">Pictures · This Projection</div><p class="muted">Choose several pictures on this device, set their order and start the slideshow.</p><input id="localPhotoFiles" type="file" accept="image/*" multiple><div id="localPhotoList"></div><label><input id="localPhotoFade" type="checkbox"> Fade</label><label class="control-slider">Duration <span id="localPhotoSecondsLabel">5</span>s<input id="localPhotoSeconds" type="range" min="2" max="30" value="5"></label><div class="row"><button id="localPhotoPlay">Start slideshow</button><button id="localPhotoStop">Close pictures</button></div><p class="muted">Pictures stay in this device's open page; choose them again after restarting.</p><fieldset id="projectionLanguages"><legend>Languages and Arth / ਅਰਥ</legend></fieldset><div class="small-heading">Font size · live adjustments</div><label class="control-slider">Line spacing <span id="projectionSpacingValue">135</span>%<input type="range" id="projectionSpacing" min="90" max="220" step="5" value="135"></label><label class="control-slider">Gurbani <span id="vValue">64</span> px<input type="range" id="vSize" min="24" max="360" value="64"></label><label class="control-slider">Hindi Shabad <span id="hsvValue">64</span> px<input id="hsvSize" type="range" min="24" max="360" value="64"></label><label class="control-slider">English Shabad <span id="esvValue">64</span> px<input id="esvSize" type="range" min="24" max="360" value="64"></label><label class="control-slider">English meaning <span id="enValue">28</span> px<input type="range" id="enSize" min="16" max="180" value="28"></label><label class="control-slider">Punjabi meaning <span id="paValue">28</span> px<input type="range" id="paSize" min="16" max="180" value="28"></label><label class="control-slider">Hindi meaning <span id="hiValue">28</span> px<input type="range" id="hiSize" min="16" max="180" value="28"></label><label><input type="checkbox" id="projectionDay"> Day mode</label><br><label><input type="checkbox" id="projectionFit" checked> Auto-fit full screen</label><br><label><input type="checkbox" id="projectionLari"> ਲੜੀਵਾਰ</label><br><label><input type="checkbox" id="projectionFlow"> Continuous shabad lines</label><br><label><input type="checkbox" id="projectionPause"> Colour words before punctuation</label><p class="muted">Colour marks source punctuation, not verified ਵਿਸਰਾਮ.</p><p class="muted">Latest slide is stored locally, even if the controller disconnects. Keep this browser running for live updates.</p><div class="app-update-menu"><hr><button type="button" id="checkAppUpdate">Check for App Update</button><p id="appUpdateStatus" role="status"></p></div></div></div>
+<script src="gurbani-display-menu.js?v=20261217"></script><script src="gurbani-display-reading.js?v=2"></script><script src="gurbani-poh-view.js?v=20261225"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="gurbani-waheguru-wide.js?v=1"></script><script src="gurbani-screen-preview.js?v=2"></script><script src="gurbani-layout.js?v=4"></script><script src="gurbani-book-motion.js?v=4"></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=2"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const localWireless=!!window.GurbaniWirelessReceiver;
@@ -141,7 +142,7 @@ function setDisplayMode(mode, notify=false){
  if(!['projection','book'].includes(mode))return;
  if(displayMode!==mode){
   displayMode=mode;store('gb-projection-view-mode',mode);
-  if(mode==='book'){allowedCameraCode=null;allowedCameraController=null;clearCamera()}
+  if(mode==='book'){allowedCameraCode=null;allowedCameraController=null;clearCamera();stopPhotos();closeSahibzaade()}
   window.scrollTo(0,0);render();
  }
  syncViewMenu(displayMode);
@@ -149,14 +150,23 @@ function setDisplayMode(mode, notify=false){
 }
 function setDisplayContent(content){
  if(content===null)delete slide.readingContent;
- else if(content?.mode!=='waheguru'&&content?.bookLines?.length)slide.readingContent=content;
- else if(content?.mode==='waheguru'&&slide.content?.bookLines?.length)slide.readingContent=slide.content;
+ else if(GurbaniDisplayReading.isGurbani(content))slide.readingContent=content;
+ else if(GurbaniDisplayReading.isGurbani(slide.content))slide.readingContent=slide.content;
  slide.content=content;
 }
 function visibleContent(){
  const content=slide.content;
- if(displayMode==='book'&&content?.mode==='waheguru')return slide.readingContent||null;
+ if(displayMode==='book')return GurbaniDisplayReading.isGurbani(content)?content:slide.readingContent||null;
  return content;
+}
+function displayLocalReading(content){
+ if(content!==undefined){
+  setDisplayContent(content);
+  GurbaniDisplayReading.saveLocalSelection(slide,content,authorization);
+  store('gb-projection-slide',slide);
+  markAwaitSelection(false);
+ }
+ render();
 }
 const controllerCodes=read('gb-projection-controller-codes',{});
 let reverseSince=Date.now(),reverseAttempts=new Map();
@@ -171,10 +181,10 @@ function previewAlternateFont(size){
 const alternateMotion=GurbaniBookMotion($('bookAlternate'),$('bookAlternate'),
  ()=>Math.max(14,Math.min(85,Number(altBookSettings.fontSize)||30)),previewAlternateFont,()=>{
   store('gb-projection-alternate-book-settings',altBookSettings);
-  for(const c of connections)send(c,{type:'book-settings',...altBookSettings});
- });
+  for(const c of connections)send(c,{type:'book-settings',...altBookSettings},true);
+ },true);
 function renderAlternateBook(){
- const c=visibleContent()||{},arr=Array.isArray(c.bookLines)&&c.bookLines.length?c.bookLines:(c.verse?[c.verse]:[]);
+ const c=(displayReading?.isHidden()?null:visibleContent())||{},arr=Array.isArray(c.bookLines)&&c.bookLines.length?c.bookLines:(c.verse?[c.verse]:[]);
  const active=displayMode==='book';
  for(const [side,initial] of [['Top',92],['Right',16],['Bottom',30],['Left',16]]){
   const key='margin'+side;
@@ -187,6 +197,7 @@ function renderAlternateBook(){
  document.body.classList.toggle('alt-book-flow',active&&!!altBookSettings.flow);
  if(!active){alternateMotion.center(null);alternateCurrent=null;return;}
  const root=$('alternateLines');
+ root.classList.toggle('centered-reading',!!arr.length);
  root.style.lineHeight=String((altBookSettings.lineSpacing||160)/100);
  previewAlternateFont(Math.max(14,Math.min(85,Number(altBookSettings.fontSize)||30)));
  if(!arr.length){alternateMotion.center(null);alternateLines=[];alternateCurrent=null;root.textContent='Waiting for Gurbani Shabad';return;}
@@ -203,8 +214,7 @@ function renderAlternateBook(){
    const select=()=>{
     const content=visibleContent();
     if(displayMode!=='book'||content?.bookLines?.[index]!==arr[index])return;
-    content.activeIndex=index;store('gb-projection-slide',slide);render();
-    for(const [link,token] of authorization)send(link,{type:'book-line-selected',token,index,verse:arr[index]});
+    displayLocalReading(GurbaniDisplayReading.lineAt(content,index));
    };
    line.onclick=select;line.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select()}};
    fragment.appendChild(line);
@@ -219,14 +229,16 @@ function renderAlternateBook(){
  if(line!==alternateCurrent){
   if(alternateCurrent)alternateCurrent.classList.remove('selected');
   alternateCurrent=line;
-  if(line){line.classList.add('selected');alternateMotion.center(line);}
+  if(line)line.classList.add('selected');
  }
+ alternateMotion.center(line);
 }
-let pohView;
+let pohView, displayReading;
 function render(){
  syncViewMenu(displayMode);
  pohView?.update();
- const c=GurbaniLayout.languageContent(visibleContent()||{},slide.languages),settings=slide.settings||{};
+ displayReading?.sync();
+ const c=GurbaniLayout.languageContent((displayReading?.isHidden()?null:visibleContent())||{},slide.languages),settings=slide.settings||{};
  syncLanguageMenu(slide.languages,c);const source=c.sourceMeta||null;const credit=$('sourceCredit');credit.textContent=(source&&source.name)?('Source: '+source.name+(source.detail?' · '+source.detail:'')):'';credit.hidden=!credit.textContent;document.body.classList.toggle('day-mode',!!settings.dayMode);$('projectionDay').checked=!!settings.dayMode;const angVal=(source&&source.ang)||c.ang||'';$('angIndicator').hidden=!angVal;$('angIndicator').textContent=angVal?'(Ang '+angVal+')':'';$('verseMetaBar').hidden=credit.hidden&&!angVal;
  document.body.classList.toggle('projection-top',settings.alignment==='top');
  const waheguru=c.mode==='waheguru';document.body.classList.toggle('waheguru-live',waheguru);rainbow(waheguru||(displayMode==='projection'&&!c.verse));document.body.classList.toggle('custom-scrolling',c.mode==='custom'&&!!c.scroll);document.body.style.setProperty('--projection-leading',String((settings.lineSpacing||135)/100));$('projectionSpacing').value=settings.lineSpacing||135;$('projectionSpacingValue').textContent=$('projectionSpacing').value;
@@ -304,6 +316,7 @@ async function sahibzaadePhoto(operation,blob){
  })
 }
 async function openSahibzaade(){
+ if(displayMode!=='projection')return;
  try{
   // Show bundled Sahibzaade picture directly; a user-chosen original photo overrides it.
   let photo=await sahibzaadePhoto('read').catch(()=>null);
@@ -313,7 +326,8 @@ async function openSahibzaade(){
    photo=await response.blob();
    sahibzaadePhoto('write',photo).catch(()=>{});
   }
-  if(sahibzaadeBlobUrl)URL.revokeObjectURL(sahibzaadeBlobUrl);
+  if(displayMode!=='projection')return;
+ if(sahibzaadeBlobUrl)URL.revokeObjectURL(sahibzaadeBlobUrl);
   sahibzaadeBlobUrl=URL.createObjectURL(photo);
   $('sahibzaadeImage').src=sahibzaadeBlobUrl;
   $('sahibzaadeStage').hidden=false;
@@ -338,7 +352,7 @@ $('sahibzaadeFile').onchange=async e=>{
 };
 function stopPhotos(){if(photoTimer)clearInterval(photoTimer);photoTimer=null;$('photoStage').hidden=true}
 function showPhoto(){if(!photos.length)return;const el=$('photoImage'),next=photos[photoIndex%photos.length];if((photoBatch||{}).fade){el.style.transition='opacity .5s ease';el.style.opacity='0';setTimeout(()=>{if(!photos.length)return;el.src=next.src;el.style.opacity='1'},220)}else{el.style.transition='none';el.src=next.src;el.style.opacity='1'}}
-function startPhotos(){stopPhotos();if(!photos.length)return;$('photoStage').hidden=false;photoIndex=0;showPhoto();if(photos.length>1)photoTimer=setInterval(()=>{photoIndex=(photoIndex+1)%photos.length;showPhoto()},Math.max(2,Math.min(30,(photoBatch||{}).seconds||5))*1000)}
+function startPhotos(){if(displayMode!=='projection')return;stopPhotos();if(!photos.length)return;$('photoStage').hidden=false;photoIndex=0;showPhoto();if(photos.length>1)photoTimer=setInterval(()=>{photoIndex=(photoIndex+1)%photos.length;showPhoto()},Math.max(2,Math.min(30,(photoBatch||{}).seconds||5))*1000)}
 let localPhotos=[];
 const localPrefs=read('gb-local-photo-prefs',{fade:true,seconds:5});
 $('localPhotoFade').checked=localPrefs.fade!==false;
@@ -369,7 +383,7 @@ function remotePhoto(m){
  if(m.type==='photo-add'&&Number.isInteger(m.index)&&m.index>=0&&m.index<photoBatch.total&&typeof (m.photo&&m.photo.src)==='string'&&/^data:image\/jpeg;base64,/.test(m.photo.src)&&m.photo.src.length<180000){photos[m.index]={name:String(m.photo.name||'Picture'),src:m.photo.src};return}
  if(m.type==='photo-play'){photos=photos.filter(Boolean);startPhotos()}
 }
-function updateMainPairing(){ if(localWireless){$('mainPairing').hidden=true;$('mainPairingCode').style.display='none';document.body.classList.remove('pairing-active');return} $('mainPairingCode').textContent=code; $('mainPairing').hidden=!!controllers.size&&!awaitSelection;document.body.classList.toggle('pairing-active',!$('mainPairing').hidden); }
+function updateMainPairing(){ if(localWireless){$('mainPairing').hidden=true;$('mainPairingCode').style.display='none';document.body.classList.remove('pairing-active');return} $('mainPairingCode').textContent=code; $('mainPairing').hidden=!awaitSelection;document.body.classList.toggle('pairing-active',!$('mainPairing').hidden); }
 function send(c,m){try{if(c.open)c.send(m)}catch(_){ }}
 function hello(c){send(c,{type:'hello',deviceId:code,code:code,name:name,multiController:true,kind:'projection',viewLocked,activeView:displayMode,pohOnly:pohView?.isOnly(),displaySession,localWaheguru:tvWaheguru,projectionSettings:slide.settings,bookSettings:altBookSettings})}
 
@@ -451,7 +465,7 @@ if(m.type==='camera-layout'&&authorized){
 if(m.type==='camera-hide'&&authorized){if(allowedCameraLink===c){allowedCameraCode=null;allowedCameraController=null;allowedCameraLink=null;clearCamera()}return}
 if(m.type==='sahibzaade-show'&&authorized){openSahibzaade();return}
 if(m.type==='sahibzaade-close'&&authorized){closeSahibzaade();return}
-if((typeof m.type==='string'&&m.type.startsWith('photo-'))&&authorized){remotePhoto(m);return}
+if((typeof m.type==='string'&&m.type.startsWith('photo-'))&&authorized){if(displayMode==='projection')remotePhoto(m);return}
 if(m.type==='remove-pairing'&&typeof m.token==='string'&&m.token.length>0&&m.token.length<=128&&(!authorization.has(c)||authorized)){
   controllers.delete(m.token);delete controllerCodes[m.token];store('gb-projection-controller-codes',controllerCodes);saveControllers();updateMainPairing();
   for(const [old,token] of authorization)if(old!==c&&token===m.token){disconnectController(old);old.close()}
@@ -489,7 +503,7 @@ if(m.type==='project'&&authorized){
  if(Object.keys(changed).length)for(const [link,token] of authorization)if(link!==c)
   send(link,{type:'display-languages',token,languages:changed});
  if(Object.prototype.hasOwnProperty.call(m,'content')&&(!m.selection||GurbaniLayout.compareSelections(m.selection,slide.selection)>0)){
-  setDisplayContent(m.content);slide.lastWriter=m.token;
+  setDisplayContent(m.content);displayReading?.reveal();slide.lastWriter=m.token;
   if(m.content?.verse||m.content?.bookLines?.length)markAwaitSelection(false);
   if(m.selection){
    slide.selection=m.selection;
@@ -583,7 +597,7 @@ const alternateSettings=GurbaniDisplayMenu.displaySettings(displayMenu,'Granth V
  ['fontSize','Gurbani font',14,85,30],['lineSpacing','Line spacing',90,220,160],
  ['marginLeft','Left space',0,160,16],['marginRight','Right space',0,160,16],
  ['marginTop','Top space',0,200,92],['marginBottom','Bottom space',0,200,30],
- ['alignment','Text position'],['nightMode','Night mode'],['larrivaar','Larrivaar'],['flow','Continuous Gurbani lines'],['pause','Colour punctuation markers']
+ ['nightMode','Night mode'],['larrivaar','Larrivaar'],['flow','Continuous Gurbani lines'],['pause','Colour punctuation markers']
 ],(key,value)=>{
  altBookSettings[key]=value;store('gb-projection-alternate-book-settings',altBookSettings);render();
  for(const [link,token] of authorization)send(link,{type:'book-settings',token,...altBookSettings});
@@ -597,11 +611,13 @@ syncViewMenu=mode=>{
 pohView=GurbaniPohView.create(displayMenu,()=>!!(visibleContent()?.verse||visibleContent()?.bookLines?.length||visibleContent()?.mode==='waheguru')||['photoStage','liveCameraStage','sahibzaadeStage'].some(id=>!$(id).hidden),only=>{
  if(only){allowedCameraCode=null;allowedCameraController=null;clearCamera()}
  for(const [link,token] of authorization)send(link,{type:'poh-only-changed',token,only});
-});
+},()=>displayMode==='projection');
 for(const id of ['photoStage','liveCameraStage','sahibzaadeStage']){
  new MutationObserver(()=>pohView.update()).observe($(id),{attributes:true,attributeFilter:['hidden']});
 }
 
+if(!localWireless)displayReading=GurbaniDisplayReading.install(displayMenu,()=>menu(false),displayLocalReading,
+ ()=>displayMode==='projection',visibleContent,$('stage'));
 updateMainPairing();render();
 if(localWireless){
  $('menuButton').style.setProperty('display','none','important');

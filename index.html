@@ -135,7 +135,12 @@ main{width:100%;max-width:none;margin:3px auto;padding:0 4px;gap:4px;align-items
 #desktopPreviewToggle[hidden],#desktopPreview[hidden],#desktopPreview img[hidden],#desktopPreview video[hidden]{display:none!important}
 #desktopPreview{position:fixed;right:20px;bottom:20px;z-index:30;width:min(42vw,640px);min-width:280px;max-width:calc(100vw - 40px);padding:14px;background:#101c2d;color:#f7f4eb;border:1px solid #486081;border-radius:12px;box-shadow:0 12px 40px #0009}
 #desktopPreview select{width:100%;margin-bottom:8px}#desktopPreview img,#desktopPreview video{display:block;width:100%;max-height:42vh;object-fit:contain;background:#000;border-radius:6px}
-</style><link rel="stylesheet" href="gurbani-display-menu.css"></head><body><div id="databaseInstall" class="database-install" role="dialog" aria-modal="true" aria-labelledby="databaseInstallTitle" hidden>
+html.display-picker header,html.display-picker footer,html.display-picker main>div:not(#searchColumn){display:none!important}
+html.display-picker main{display:block;padding:0;margin:0}
+html.display-picker #searchColumn>section:not(#searchCard),html.display-picker #searchCard details{display:none!important}
+html.display-picker #searchCard{margin:0;border:0;border-radius:0}
+html.display-picker body{background:#101827}
+</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261225"></head><body><div id="databaseInstall" class="database-install" role="dialog" aria-modal="true" aria-labelledby="databaseInstallTitle" hidden>
  <div class="install-card">
   <div class="install-symbol">ੴ</div>
   <h2 id="databaseInstallTitle">Download &amp; Install Gurbani Database</h2>
@@ -192,8 +197,8 @@ main{width:100%;max-width:none;margin:3px auto;padding:0 4px;gap:4px;align-items
  <p id="searcherLinkStatus" role="status"></p>
 </section>
 <section class="card" id="connectCard"><h2><span lang="pa">ਜੁੜੀਆਂ ਸਕ੍ਰੀਨਾਂ</span> · <span lang="en">Connected Displays</span></h2><div class="row"><div class="grow"><span class="muted"><span lang="pa">ਤੁਹਾਡਾ ਕੰਟਰੋਲ ਕੋਡ</span> · <span lang="en">Your Controller code</span></span><div id="code" class="code">•••••</div></div><span id="connStatus" class="muted">Connecting…</span></div><div class="row"><input id="newControllerCode" class="grow" inputmode="numeric" maxlength="5" placeholder="ਨਵਾਂ ਕੰਟਰੋਲ ਕੋਡ / New Controller code"><button id="changeControllerCode"><span lang="pa">ਕੋਡ ਬਦਲੋ</span> · <span lang="en">Change code</span></button></div><div class="row"><button id="searchWifi" class="primary"><span lang="pa">ਵਾਈ-ਫਾਈ ’ਤੇ ਸਕ੍ਰੀਨਾਂ ਲੱਭੋ</span> · <span lang="en">Search Wi-Fi Displays</span></button></div><p id="wifiStatus" class="small" aria-live="polite"><span lang="pa">ਇੱਕੋ ਵਾਈ-ਫਾਈ ’ਤੇ ਪ੍ਰੋਜੈਕਸ਼ਨ ਜਾਂ ਗ੍ਰੰਥ ਵਿਊ ਲੱਭੋ।</span><br><span lang="en">Find Projection or Granth View on the same Wi-Fi.</span></p><div id="wifiResults"></div><div class="row"><input id="pairCode" placeholder="ਸਕ੍ਰੀਨ ਦਾ ਕੋਡ / Display code" aria-label="ਸਕ੍ਰੀਨ ਦਾ 5 ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ / 5-digit display code" inputmode="numeric" maxlength="5" class="grow"><button id="pair" class="primary"><span lang="pa">ਜੋੜੋ</span> · <span lang="en">Connect</span></button></div><p class="small"><span lang="pa">ਸਕ੍ਰੀਨ ਦਾ ਪੰਜ ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ ਇੱਥੇ ਪਾਓ ਜਾਂ ਕੰਟਰੋਲ ਕੋਡ ਸਕ੍ਰੀਨ ਵਿੱਚ ਪਾਓ।</span><br><span lang="en">Enter the five-digit display code here, or enter the Controller code on the display.</span></p><p id="pairStatus" class="small" aria-live="polite">Connecting…</p><div id="devices"></div></section>
-<section class="card" id="searchCard"><h2>Search Gurbani</h2><div class="row"><label for="corpusSource" class="small">Source</label><select id="corpusSource" class="grow"><option value="all">All Sources</option><option value="G">Sri Guru Granth Sahib Ji</option><option value="D">Sri Dasam Granth</option><option value="B">Bhai Gurdas Ji Vaaran</option><option value="N">Bhai Nand Lal Ji</option><option value="A">Amrit Keertan</option><option value="S">Bhai Gurdas Singh Ji Vaaran</option><option value="R">Rehatnamas / Panthic Sources</option></select></div><div class="row"><select id="keyboard" hidden aria-label="Keyboard language"><option value="en">English</option><option value="pa">Gurmukhi</option><option value="hi">Hindi</option></select><button id="keyboardToggle" class="icon-btn" title="Open language keyboard" aria-label="Open language keyboard" aria-expanded="false">⌨</button><select id="searchType"><option value="7">First letters (English)</option><option value="0">First letters (Gurmukhi)</option><option value="2">Full word (Gurmukhi)</option><option value="4">Romanized word</option></select></div><div class="row"><input id="query" class="grow" placeholder="Type first letters (e.g. ddss)"><button id="search" class="primary icon-btn" title="Search Gurbani" aria-label="Search Gurbani">⌕</button></div><div id="onscreenKeyboard" hidden><div id="keyboardLanguages" class="row"><button type="button" data-lang="en">EN</button><button type="button" data-lang="pa">ਗੁਰਮੁਖੀ</button><button type="button" data-lang="hi">हिन्दी</button><button id="keyboardHide" type="button" aria-label="Close keyboard">✕</button></div><div id="keyboardKeys"></div></div><div class="quick-actions" id="baniQuickActions"><button id="waheguru" class="waheguru-quick" aria-label="Project animated Waheguru">ਵਾਹਿਗੁਰੂ ✨</button><button id="nitnem" title="Nitnem morning Banis">ਨਿਤਨੇਮ</button><button id="japji" title="Japji Sahib">ਜਪੁਜੀ</button><button id="jaap" title="Jaap Sahib">ਜਾਪ</button><button id="tavPrasad" title="Tav Prasad Savaiye">ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ</button><button id="deenan" title="Savaiye Deenan Ki Pratipal">ਦੀਨਨ ਕੀ ਪ੍ਰਤਿਪਾਲ</button><button id="chaupai" title="Chaupai Sahib">ਚੌਪਈ</button><button id="anandFull" title="Full Anand Sahib">ਅਨੰਦ ਸਾਹਿਬ</button><button id="anandSix" title="Anand Sahib Six Pauris">ਅਨੰਦ 6</button><button id="rehras" title="Rehras Sahib">ਰਹਿਰਾਸ</button><button id="sohila" title="Kirtan Sohila Sahib">ਸੋਹਿਲਾ</button><button id="asaVar" title="Asa Di Vaar">ਆਸਾ ਦੀ ਵਾਰ</button><button id="ardas" title="Ardas">ਅਰਦਾਸ</button><button id="sukhmani" title="Sukhmani Sahib">ਸੁਖਮਨੀ</button><button id="aapeSangat" title="ਆਪੇ ਸੰਗਤਿ ਸਦਿ ਬਹਾਲੈ">ਆਪੇ ਸੰਗਤਿ…</button><button id="sehaj" title="Sehaj Path">ਸਹਿਜ ਪਾਠ</button></div><p id="searcherMessage" class="searcher-message" role="status" hidden></p><div id="results" class="list" hidden></div><details class="offline-tools" id="offlineToolsDetails"><summary>Offline Library · Download &amp; Storage</summary><div class="row"><strong class="grow">Offline Gurbani Library</strong><span id="offlineBadge" class="small">Checking storage…</span></div><div class="row"><button id="offlineDownload" class="primary" title="Download Sri Guru Granth Sahib Ji Angs from Open Granth for offline search">↓ SGGS 1430 Angs</button><button id="offlineSourceDownload" class="primary" title="Save the chosen GitHub source pack on this device">↓ Selected Source</button><button id="offlineStop" title="Pause offline downloading">Ⅱ</button><button id="offlineRefresh" title="Check offline downloaded pages">↻</button></div><progress id="offlineProgress" value="0" max="1430"></progress><div class="row"><label class="small grow" for="offlineImport">Import vetted source pack (JSON)</label><input id="offlineImport" type="file" accept=".json,application/json" aria-label="Import locally saved scripture source pack"></div><div id="sourceAvailability" class="small" aria-live="polite"></div><p id="offlineMessage" class="small" aria-live="polite">Public-domain Gurbani text from Open Granth (Shabad OS source). Download once online; then search and read offline. English meaning is available when included in source.</p></details></section></div>
-<div><section class="card" id="shabadCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Shabad · Choose a Line <span id="readingAngLabel" class="reading-ang-label" hidden></span></h2><button id="projectionSwitch" class="icon-btn projection-enabled" type="button" title="Projection ON — click to turn off" aria-label="Projection ON" aria-pressed="true">▣</button><button id="closeReading" class="icon-btn icon-danger" type="button" title="Close opened Shabad / Path" aria-label="Close opened Shabad / Path">✕</button><button id="historyToggle" class="icon-btn" type="button" aria-expanded="false" title="Recent Shabads History" aria-label="Recent Shabads History">☷</button></div><section class="card" id="historyCard" hidden><div class="row" style="justify-content:space-between"><strong>Recent Shabads</strong><button id="historyClose" type="button">✕</button></div><div id="historyList"></div></section><div class="row"><button id="mainLine" class="primary icon-btn" title="Go to Main Line" aria-label="Go to Main Line">⌂</button><span id="mainLabel" class="small">Main: —</span></div><p class="small">Tap any line to project; use ☆ to set that line as Main.</p><div id="readingNavigator" hidden><div class="small" id="readingKindLabel"></div><div id="sukhmaniNavigation" hidden class="row"><button id="prevSalok" class="icon-btn" title="Previous Salok" aria-label="Previous Salok">◀</button><input id="salokNumber" type="number" min="1" max="24" inputmode="numeric" placeholder="Salok 1–24" style="width:120px"><button id="openSalok" class="icon-btn" title="Open selected Salok" aria-label="Open selected Salok">↵</button><button id="nextSalok" class="icon-btn" title="Next Salok" aria-label="Next Salok">▶</button><span id="salokPosition" class="small"></span></div><div id="asaNavigation" class="row" style="flex-wrap:wrap" hidden><button id="prevPauri">Previous Chhakka</button><label>Chhakka <input id="pauriNumber" type="number" min="1" max="24" inputmode="numeric" value="1"></label><button id="openPauri">Open</button><button id="nextPauri">Next Chhakka</button><span id="pauriPosition"></span></div><div id="sehajNavigation" hidden><div class="row"><input id="angInput" type="number" min="1" max="1430" inputmode="numeric" placeholder="Custom Ang 1–1430" class="grow"><button id="angSearch" class="icon-btn" title="Open selected Ang" aria-label="Open selected Ang">↵</button><button id="prevAng" class="icon-btn" title="Previous Ang" aria-label="Previous Ang">◀</button><button id="nextAng" class="icon-btn" title="Next Ang" aria-label="Next Ang">▶</button></div></div></div><div id="lines" class="list"></div><div class="row"><button id="previous" class="icon-btn" type="button" title="Previous line" aria-label="Previous line">◀</button><button id="next" class="icon-btn" type="button" title="Next line" aria-label="Next line">▶</button><button id="previousShabad" class="icon-btn" type="button" title="Previous searched Shabad" aria-label="Previous searched Shabad">↶</button><button id="pohNow" class="icon-btn" type="button" aria-pressed="false" title="Show Poh pamphlet now" aria-label="Show Poh pamphlet now">▤</button><button id="clear" class="icon-btn icon-danger" type="button" title="Clear projection" aria-label="Clear projection">⌫</button></div></section>
+<section class="card" id="searchCard"><h2>Search Gurbani</h2><div class="row"><label for="corpusSource" class="small">Source</label><select id="corpusSource" class="grow"><option value="all">All Sources</option><option value="G">Sri Guru Granth Sahib Ji</option><option value="D">Sri Dasam Granth</option><option value="B">Bhai Gurdas Ji Vaaran</option><option value="N">Bhai Nand Lal Ji</option><option value="A">Amrit Keertan</option><option value="S">Bhai Gurdas Singh Ji Vaaran</option><option value="R">Rehatnamas / Panthic Sources</option></select></div><div class="row"><select id="keyboard" hidden aria-label="Keyboard language"><option value="en">English</option><option value="pa">Gurmukhi</option><option value="hi">Hindi</option></select><button id="keyboardToggle" class="icon-btn" title="Open language keyboard" aria-label="Open language keyboard" aria-expanded="false">⌨</button><select id="searchType"><option value="7">First letters (English)</option><option value="0">First letters (Gurmukhi)</option><option value="2">Full word (Gurmukhi)</option><option value="4">Romanized word</option></select></div><div class="row"><input id="query" class="grow" placeholder="Type first letters (e.g. ddss)"><button id="search" class="primary icon-btn" title="Search Gurbani" aria-label="Search Gurbani">⌕</button></div><div id="onscreenKeyboard" hidden><div id="keyboardLanguages" class="row"><button type="button" data-lang="en">EN</button><button type="button" data-lang="pa">ਗੁਰਮੁਖੀ</button><button type="button" data-lang="hi">हिन्दी</button><button id="keyboardHide" type="button" aria-label="Close keyboard">✕</button></div><div id="keyboardKeys"></div></div><div class="quick-actions" id="baniQuickActions"><button id="waheguru" class="waheguru-quick" aria-label="Project animated Waheguru">ਵਾਹਿਗੁਰੂ ✨</button><button id="nitnem" title="Nitnem morning Banis">ਨਿਤਨੇਮ</button><button id="japji" title="Japji Sahib">ਜਪੁਜੀ</button><button id="jaap" title="Jaap Sahib">ਜਾਪ</button><button id="tavPrasad" title="Tav Prasad Savaiye">ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ</button><button id="deenan" title="Savaiye Deenan Ki Pratipal">ਦੀਨਨ ਕੀ ਪ੍ਰਤਿਪਾਲ</button><button id="chaupai" title="Chaupai Sahib">ਚੌਪਈ</button><button id="anandFull" title="Full Anand Sahib">ਅਨੰਦ ਸਾਹਿਬ</button><button id="anandSix" title="Anand Sahib Six Pauris">ਅਨੰਦ 6</button><button id="rehras" title="Rehras Sahib">ਰਹਿਰਾਸ</button><button id="sohila" title="Kirtan Sohila Sahib">ਸੋਹਿਲਾ</button><button id="asaVar" title="Asa Di Vaar">ਆਸਾ ਦੀ ਵਾਰ</button><button id="ardas" title="Ardas">ਅਰਦਾਸ</button><button id="sukhmani" title="Sukhmani Sahib">ਸੁਖਮਨੀ</button><button id="aapeSangat" title="ਆਪੇ ਸੰਗਤਿ ਸਦਿ ਬਹਾਲੈ">ਆਪੇ ਸੰਗਤਿ…</button><button id="sehaj" title="Sehaj Path">ਸਹਿਜ ਪਾਠ</button></div><p id="searcherMessage" class="searcher-message" role="status" hidden></p><p id="pickerStatus" class="small" role="status"></p><div id="results" class="list" hidden></div><details class="offline-tools" id="offlineToolsDetails"><summary>Offline Library · Download &amp; Storage</summary><div class="row"><strong class="grow">Offline Gurbani Library</strong><span id="offlineBadge" class="small">Checking storage…</span></div><div class="row"><button id="offlineDownload" class="primary" title="Download Sri Guru Granth Sahib Ji Angs from Open Granth for offline search">↓ SGGS 1430 Angs</button><button id="offlineSourceDownload" class="primary" title="Save the chosen GitHub source pack on this device">↓ Selected Source</button><button id="offlineStop" title="Pause offline downloading">Ⅱ</button><button id="offlineRefresh" title="Check offline downloaded pages">↻</button></div><progress id="offlineProgress" value="0" max="1430"></progress><div class="row"><label class="small grow" for="offlineImport">Import vetted source pack (JSON)</label><input id="offlineImport" type="file" accept=".json,application/json" aria-label="Import locally saved scripture source pack"></div><div id="sourceAvailability" class="small" aria-live="polite"></div><p id="offlineMessage" class="small" aria-live="polite">Public-domain Gurbani text from Open Granth (Shabad OS source). Download once online; then search and read offline. English meaning is available when included in source.</p></details></section></div>
+<div><section class="card" id="shabadCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Shabad · Choose a Line <span id="readingAngLabel" class="reading-ang-label" hidden></span></h2><button id="projectionSwitch" class="icon-btn projection-enabled" type="button" title="Projection ON — click to turn off" aria-label="Projection ON" aria-pressed="true">▣</button><button id="closeReading" class="icon-btn icon-danger" type="button" title="Close opened Shabad / Path" aria-label="Close opened Shabad / Path">✕</button><button id="historyToggle" class="icon-btn" type="button" aria-expanded="false" title="Recent Shabads History" aria-label="Recent Shabads History">☷</button></div><section class="card" id="historyCard" hidden><div class="row" style="justify-content:space-between"><strong>Recent Shabads</strong><button id="historyClose" type="button">✕</button></div><div id="historyList"></div></section><div class="row"><button id="mainLine" class="primary icon-btn" title="Go to Main Line" aria-label="Go to Main Line">⌂</button><span id="mainLabel" class="small">Main: —</span></div><p class="small">Tap any line to project; use ☆ to set that line as Main.</p><div id="readingNavigator" hidden><div class="small" id="readingKindLabel"></div><div id="sukhmaniNavigation" hidden class="row"><button id="prevSalok" class="icon-btn" title="Previous Salok" aria-label="Previous Salok">◀</button><input id="salokNumber" type="number" min="1" max="24" inputmode="numeric" placeholder="Salok 1–24" style="width:120px"><button id="openSalok" class="icon-btn" title="Open selected Salok" aria-label="Open selected Salok">↵</button><button id="nextSalok" class="icon-btn" title="Next Salok" aria-label="Next Salok">▶</button><span id="salokPosition" class="small"></span></div><div id="asaNavigation" class="row" style="flex-wrap:wrap" hidden><button id="prevPauri">Previous Chhakka</button><label>Chhakka <input id="pauriNumber" type="number" min="1" max="24" inputmode="numeric" value="1"></label><button id="openPauri">Open</button><button id="nextPauri">Next Chhakka</button><span id="pauriPosition"></span></div><div id="sehajNavigation" hidden><div class="row"><input id="angInput" type="number" min="1" max="1430" inputmode="numeric" placeholder="Custom Ang 1–1430" class="grow"><button id="angSearch" class="icon-btn" title="Open selected Ang" aria-label="Open selected Ang">↵</button><button id="prevAng" class="icon-btn" title="Previous Ang" aria-label="Previous Ang">◀</button><button id="nextAng" class="icon-btn" title="Next Ang" aria-label="Next Ang">▶</button></div></div></div><div id="lines" class="list"></div><div class="row"><button id="previous" class="icon-btn" type="button" title="Previous line" aria-label="Previous line">◀</button><button id="next" class="icon-btn" type="button" title="Next line" aria-label="Next line">▶</button><button id="previousShabad" class="icon-btn" type="button" title="Previous searched Shabad" aria-label="Previous searched Shabad">↶</button><button id="nextShabad" class="icon-btn" type="button" title="Next visited Shabad" aria-label="Next visited Shabad" disabled>↷</button><button id="pohNow" class="icon-btn" type="button" aria-pressed="false" title="Show Poh pamphlet now" aria-label="Show Poh pamphlet now">▤</button><button id="clear" class="icon-btn icon-danger" type="button" title="Clear projection" aria-label="Clear projection">⌫</button></div></section>
 <details class="card" id="fontCard"><summary>Defaults for new displays</summary><p class="small">For connected screens, open ⚙ Settings beside each device. These presets do not overwrite other devices.</p><label class="field">Gurbani size <span id="vsLabel">64</span> px<input type="range" id="vs" min="24" max="360" value="64"></label><label class="field">Hindi shabad size <span id="hsvLabel">64</span> px<input type="range" id="hsv" min="24" max="360" value="64"></label><label class="field">English shabad size <span id="esvLabel">64</span> px<input type="range" id="esv" min="24" max="360" value="64"></label><label class="field">English meaning size <span id="enLabel">28</span> px<input type="range" id="enSize" min="16" max="180" value="28"></label><label class="field">Punjabi meaning size <span id="paLabel">28</span> px<input type="range" id="paSize" min="16" max="180" value="28"></label><label class="field">Hindi meaning size <span id="hiLabel">28</span> px<input type="range" id="hiSize" min="16" max="180" value="28"></label><label class="field">Projection line spacing <span id="projectionSpacingLabel">135</span>%<input type="range" id="projectionSpacing" min="90" max="220" step="5" value="135"></label><h2>Projection display</h2><label><input type="checkbox" id="projectionFit" checked> Auto-fit full screen</label><label><input type="checkbox" id="projectionLari"> ਲੜੀਵਾਰ (Larrivaar)</label><label><input type="checkbox" id="projectionFlow"> Continuous shabad lines</label><label><input type="checkbox" id="projectionPause"> Colour words before punctuation</label><h2>Granth View Settings</h2><label><input type="checkbox" id="bookLari"> ਲੜੀਵਾਰ (Larrivaar)</label><label><input type="checkbox" id="bookFlow"> Continuous shabad lines</label><label><input type="checkbox" id="bookPause"> Colour words before punctuation</label><label class="field">Book font <span id="bookSizeLabel">30</span> px<input type="range" id="bookSize" min="14" max="85" value="30"></label><label class="field">Granth line spacing <span id="bookSpacingLabel">160</span>%<input type="range" id="bookSpacing" min="90" max="220" step="5" value="160"></label><p class="small">Changes apply to selected Granth View screens and are saved.</p><label><input id="clock" type="checkbox"> Show clock (top left)</label><p class="small">Font size changes live. No Apply needed.</p><p id="status" class="muted">Ready.</p><p class="small">Last projected line remains on the display when controller disconnects. Reconnection needs the Projection tab to remain open and online.</p></details></div></main><footer class="gp-credit">Developed by Rajinder Singh · <a href="mailto:harjas.info@gmail.com">harjas.info@gmail.com</a> · 2026</footer><aside id="functionsMenu" hidden><div class="row" style="justify-content:space-between"><strong>Functions</strong><button id="closeMenu">✕</button></div><div id="menuOptions"><details id="cameraMenu"><summary>📹 Live Camera</summary>
  <p class="small"><span lang="pa">ਦੂਜੇ ਫੋਨ ’ਤੇ ਕੈਮਰਾ ਐਪ ਖੋਲ੍ਹੋ, ਕੈਮਰੇ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ ਅਤੇ ਉਸ ਦਾ ਪੰਜ ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ ਇੱਥੇ ਪਾਓ।</span><br><span lang="en">On another phone open <a href="camera.html" target="_blank" rel="noopener">Camera Phone</a>, enable camera permission and enter its 5-digit code here.</span></p>
  <div class="row"><input id="cameraCodeInput" placeholder="ਕੈਮਰਾ ਕੋਡ / Camera code" aria-label="ਕੈਮਰੇ ਦਾ 5 ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ / 5-digit Camera code" inputmode="numeric" maxlength="5" style="width:130px"><button id="cameraConnect" class="primary"><span lang="pa">ਕੈਮਰਾ ਜੋੜੋ</span> · <span lang="en">Connect Camera</span></button></div>
@@ -220,11 +225,18 @@ main{width:100%;max-width:none;margin:3px auto;padding:0 4px;gap:4px;align-items
  <video id="desktopPreviewVideo" aria-label="Camera preview" autoplay muted playsinline hidden></video>
  <p id="desktopPreviewStatus" class="small" role="status"></p>
 </aside>
-<script src="gurbani-layout.js?v=4"></script><script src="gurbani-book-motion.js?v=3"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
-<script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120201"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
+<script src="gurbani-layout.js?v=4"></script><script src="gurbani-book-motion.js?v=4"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
+<script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const isSearcher=document.documentElement.classList.contains('searcher');
+const isDisplayPicker=window.parent!==window && new URLSearchParams(location.search).has('displaySearch');
+if(isDisplayPicker){
+ document.documentElement.classList.add('display-picker');
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape')window.parent.postMessage({type:'gurbani-display-search-escape'},location.origin);
+ });
+}
 const stored=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}};
 const put=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const code=()=>String(10000+Math.floor(Math.random()*90000));
@@ -236,7 +248,7 @@ const wirelessKey='local-wireless';
 delete known[wirelessKey];selected.delete(wirelessKey);delete autoReconnect[wirelessKey];
  let lastSelection=stored('gb-last-selection-v1',null);
 put(isSearcher?'gb-searcher-code':'gb-controller-code',myCode);put('gb-controller-token',myToken);$('code').textContent=myCode;
-const status=s=>{$('status').textContent=s;$('pairStatus').textContent=s;if(isSearcher)$('searcherMessage').textContent=/^(Ready to connect|Connecting…)$/.test(s)?'':s};
+const status=s=>{if(isDisplayPicker){$('pickerStatus').textContent=s;return}$('status').textContent=s;$('pairStatus').textContent=s;if(isSearcher)$('searcherMessage').textContent=/^(Ready to connect|Connecting…)$/.test(s)?'':s};
 const extract=v=>typeof v==='string'?v:(v?.unicode||v?.gurmukhi||v?.text||v?.translation||'');
 const verses=obj=>Array.isArray(obj)?obj:obj?.verses||obj?.shabads||obj?.results||obj?.data?.results||obj?.data?.verses||obj?.shabad?.verses||obj?.data||[];
 function verse(x){return extract(x?.verse)||extract(x?.gurmukhi)||extract(x?.line)||extract(x?.unicode)||extract(x?.text)||''}
@@ -270,24 +282,42 @@ function selectedScripts(x){const result={};for(const [lang,id] of [['gurmukhi',
 let searcherFavorites=isSearcher?stored('gb-searcher-favorites',[]):[];
 let favoritesOpen=false;
 let history=stored('gb-history-v1',[]),currentShabad=null,searchNonce=0;
-let previousShabads=null, previousShabadTarget=null;
-$('previousShabad').onclick=()=>{
- if(!previousShabads)previousShabads=history.filter(item=>String(item.id)!==String(currentShabad?.id));
- const item=previousShabads[0];
- if(!item)return status('No earlier searched Shabad');
- previousShabadTarget=String(item.id);
- if(item.offline)openOfflineSearchResult(item.offline,item);
- else openShabad({shabadId:item.id,verseId:item.matchId},true,item);
-};
-function saveHistory(){put('gb-history-v1',history.slice(0,35))}
+let shabadTrail=null, shabadPosition=0, shabadJump=null;
+function refreshShabadNavigation(){
+ $('previousShabad').disabled=shabadTrail ? shabadPosition+1>=shabadTrail.length : !history.some(item=>String(item.id)!==String(currentShabad?.id));
+ $('nextShabad').disabled=!shabadTrail||shabadPosition===0;
+}
+function navigateShabad(step){
+ if(!shabadTrail){
+  const older=history.filter(item=>String(item.id)!==String(currentShabad?.id));
+  shabadTrail=[currentShabad,...older].filter(Boolean);
+  shabadPosition=currentShabad?0:-1;
+ }
+ const position=shabadPosition+step,item=shabadTrail[position];
+ if(!item)return;
+ shabadJump={id:String(item.id),position,nonce:searchNonce+1};
+ const opened=item.offline?openOfflineSearchResult(item.offline,item):openShabad({shabadId:item.id,verseId:item.matchId},true,item);
+ Promise.resolve(opened).finally(()=>{if(shabadJump?.position===position)shabadJump=null});
+}
+$('previousShabad').onclick=()=>navigateShabad(1);
+$('nextShabad').onclick=()=>navigateShabad(-1);
+function saveHistory(){if(!isDisplayPicker)put('gb-history-v1',history.slice(0,35))}
 function rememberShabad(entry){
- if(previousShabadTarget===String(entry.id))previousShabads?.shift();
- else previousShabads=null;
- previousShabadTarget=null;
+ if(shabadJump?.id===String(entry.id)&&shabadJump.nonce===searchNonce){
+  shabadPosition=shabadJump.position;
+  shabadTrail[shabadPosition]=entry;
+ }else{
+  const previous=shabadTrail?.[shabadPosition]||currentShabad;
+  const older=shabadTrail?.slice(shabadPosition+1)||history;
+  shabadTrail=[entry,previous,...older].filter((item,i,items)=>item&&items.findIndex(other=>other&&String(other.id)===String(item.id))===i).slice(0,35);
+  shabadPosition=0;
+ }
+ shabadJump=null;
  currentShabad=entry;
  history=[entry,...history.filter(h=>String(h.id)!==String(entry.id))].slice(0,35);
- saveHistory();renderHistory();
+ saveHistory();renderHistory();refreshShabadNavigation();
 }
+refreshShabadNavigation();
 function toggleHistory(open){
  $('historyCard').hidden=!open;$('historyToggle').setAttribute('aria-expanded',String(open));
  if(isSearcher)document.documentElement.classList.toggle('searcher-history-open',open);
@@ -478,6 +508,22 @@ function makeDeviceToggle(container,key,config,label,field){
 }
 const deviceSettingTimers=new Map();
 function queueDeviceSettings(key){clearTimeout(deviceSettingTimers.get(key));deviceSettingTimers.set(key,setTimeout(()=>{deviceSettingTimers.delete(key);sendOneDeviceSettings(key,true)},100))}
+function displayCanSwitch(key){
+ return ['projection','book'].includes(known[key]?.kind)&&known[key]?.viewLocked!==true;
+}
+function screenModePicker(key){
+ const mode=document.createElement('select');mode.setAttribute('aria-label','Screen display mode');
+ for(const [value,label] of [['projection','Projection'],['book','Granth View']]){
+  mode.add(new Option(label,value));
+ }
+ mode.value=preferredView(key);
+ mode.onchange=()=>{
+  deviceView[key]=mode.value;
+  if(mode.value==='book')hideCameraRoute(key);
+  sendOneDeviceSettings(key,true);sendPohPreference(key,connections.get(key));renderDevices();
+ };
+ return mode;
+}
 function renderDeviceSettingsPanel(key){
  const card=document.createElement('section');card.className='device-settings-editor';card.id='deviceSettingsEditor';
  const head=document.createElement('div');head.className='row';head.style.justifyContent='space-between';
@@ -485,10 +531,7 @@ function renderDeviceSettingsPanel(key){
  const close=document.createElement('button');close.textContent='✕';close.onclick=()=>{openDeviceSettingsKey=null;renderDevices()};
  head.append(heading,close);card.append(head);
  const v=deviceSettings(key),isBook=preferredView(key)==='book';
- const mode=document.createElement('select');mode.setAttribute('aria-label','Screen display mode');
- for(const [value,label] of [['projection','Normal Projection'],['book','Granth View']]){const option=document.createElement('option');option.value=value;option.textContent=label;mode.append(option)}
- mode.value=preferredView(key);mode.onchange=()=>{deviceView[key]=mode.value;if(mode.value==='book')hideCameraRoute(key);sendOneDeviceSettings(key,true);renderDevices()};
- if(!known[key]?.viewLocked)card.append(mode);
+ if(displayCanSwitch(key))card.append(screenModePicker(key));
  const summary=document.createElement('p');summary.className='small';summary.textContent=isBook?'Granth View settings · only this device':'Projection settings · only this device';card.append(summary);
  const area=document.createElement('div');card.append(area);
  if(isBook){
@@ -516,7 +559,7 @@ function renderDeviceSettingsPanel(key){
   makeDeviceToggle(area,key,p,'Continuous Gurbani lines','flow');
   makeDeviceToggle(area,key,p,'Colour punctuation markers','pause');
  }
- makeAlignment(area,key,isBook?v.book:v.projection);
+ if(!isBook)makeAlignment(area,key,v.projection);
  const languages=document.createElement('details');
  const summaryLabel=document.createElement('summary');summaryLabel.textContent='Languages and Arth for this display';languages.append(summaryLabel);
  for(const [lang,label,,id] of displayLanguages){
@@ -568,6 +611,7 @@ function renderDevices(){
   const remove=document.createElement('button');compactIconButton(remove,'×','Remove '+(info.name||'Projection'));remove.classList.add('icon-danger');remove.onclick=()=>removeDevice(key);
   const arlabel=document.createElement('label');arlabel.className='auto-reconnect';const ar=document.createElement('input');ar.type='checkbox';ar.checked=autoReconnect[key]!==false;ar.setAttribute('aria-label','Auto reconnect '+(info.name||'Projection'));ar.onchange=()=>{autoReconnect[key]=ar.checked;put('gb-auto-reconnect',autoReconnect);if(ar.checked&&!connections.has(key))connectProjection(key,info.code)};arlabel.append(ar,document.createTextNode(' Auto reconnect'));
   line.append(cb,label,st,settingsButton);
+  if(displayCanSwitch(key))line.append(screenModePicker(key));
   line.append(b,remove,arlabel);if(pamphlet.childElementCount)line.append(pamphlet,onlyLabel);box.append(line);
   if(openDeviceSettingsKey===key)box.append(renderDeviceSettingsPanel(key))
  }
@@ -610,28 +654,32 @@ const health=new WeakMap(),pendingDelivery=new WeakMap(),authorizedDisplays=new 
 const liveMonitor=(()=>{
  if(isSearcher||typeof BroadcastChannel!=='function')return {receive(){}};
  const bus=new BroadcastChannel('gurbani-multiview-v1');
- let lastReady=0;const subscribed=new Set();
+ let lastReady=0;const subscribed=new Map(),frames=new WeakMap();
  function online(){return Date.now()-lastReady<14000}
  function update(){
   if(!online())return;
   const devices=Object.entries(known).filter(([id,d])=>d.kind==='book'||d.kind==='projection')
    .map(([id,d])=>({id,name:d.name||'Screen',code:d.code,mode:preferredView(id),online:!!connections.get(id)?.open}));
   bus.postMessage({type:'devices',devices});
+  const now=Date.now();
+  for(const c of subscribed.keys())if(!c.open)subscribed.delete(c);
   for(const d of devices.slice(0,12))if(d.online){
    const c=connections.get(d.id);
    if(!c||!authorizedDisplays.has(c))continue;
-   if(!subscribed.has(c)){subscribed.add(c);send(c,{type:'screen-preview',token:myToken,enabled:true})}
+   if(now-(subscribed.get(c)||0)>12000&&now-(frames.get(c)||0)>12000){
+    if(send(c,{type:'screen-preview',token:myToken,enabled:true}))subscribed.set(c,now);
+   }
   }
  }
  bus.onmessage=event=>{
   if(event.data?.type==='monitor-ready'){lastReady=Date.now();update()}
-  if(event.data?.type==='monitor-stop'){lastReady=0;for(const c of subscribed){if(c.open)send(c,{type:'screen-preview',token:myToken,enabled:false})}subscribed.clear()}
+  if(event.data?.type==='monitor-stop'){lastReady=0;for(const c of subscribed.keys()){if(c.open)send(c,{type:'screen-preview',token:myToken,enabled:false})}subscribed.clear()}
  };
- setInterval(()=>{if(online())update();else if(subscribed.size){for(const c of subscribed)if(c.open)send(c,{type:'screen-preview',token:myToken,enabled:false});subscribed.clear()}},3500);
+ setInterval(()=>{if(online())update();else if(subscribed.size){for(const c of subscribed.keys())if(c.open)send(c,{type:'screen-preview',token:myToken,enabled:false});subscribed.clear()}},3500);
  return {receive(conn,m,key){
   if(!online()||!subscribed.has(conn))return;
   if(m.type==='screen-preview-error'){bus.postMessage({type:'error',id:key});return}
-  if(typeof m.frame==='string'&&m.frame.length<=150000)bus.postMessage({type:'frame',id:key,frame:m.frame})
+  if(typeof m.frame==='string'&&m.frame.length<=150000){frames.set(conn,Date.now());bus.postMessage({type:'frame',id:key,frame:m.frame})}
  }};
 })();
 function setupConn(conn,key,codeValue){
@@ -683,7 +731,7 @@ if(m.type==='poh-only-changed'&&authorizedDisplays.has(conn)&&m.token===myToken&
  renderDevices();return;
 }
 if(m.type==='display-mode-changed'&&authorizedDisplays.has(conn)&&m.token===myToken&&['book','projection'].includes(m.mode)){
- deviceView[key]=m.mode;if(m.mode==='book')hideCameraRoute(key);renderDevices();return;
+ deviceView[key]=m.mode;if(m.mode==='book')hideCameraRoute(key);sendPohPreference(key,conn);renderDevices();return;
 }
 if(m.type==='pong'){return}if(m.type==='applied'){const p=pendingDelivery.get(conn);if(p&&m.rev===p.rev)pendingDelivery.delete(conn);return}
 if(m.type==='hello'){if(m.owner && m.owner!==myToken){status('Screen is paired to another controller. On that screen choose Reset pairing.');conn.close();return}if(m.code){if(m.deviceId&&m.deviceId!==key){connections.delete(key);key=m.deviceId}if(m.displaySession&&displaySessions.get(key)!==m.displaySession){displaySessions.set(key,m.displaySession);delete deviceView[key]}
@@ -976,6 +1024,7 @@ $('cameraRecord').onclick=()=>{const c=cameraSelected();if(c?.open&&pairedCamera
 $('cameraRecordStop').onclick=()=>{const c=cameraSelected();if(c?.open&&pairedCameraLinks.has(c))send(c,{type:'camera-record-stop'});else cameraStatus('Choose a camera first')};
 
 function start(){
+ if(isDisplayPicker)return;
  if(typeof GurbaniPeer==='undefined'){ $('connStatus').textContent='Connection library unavailable';return }
  GurbaniPeer.start({id:()=>controlPrefix+myCode,onPeer:p=>{peer=p;p.on('call',showCameraStream)},
  onStatus:message=>{$('connStatus').textContent=message;status(message)},
@@ -1089,8 +1138,8 @@ function refreshProjectionSwitch(){
 }
 $('projectionSwitch').onclick=()=>{
  projectionIsOn=!projectionIsOn;put('gb-projection-switch-on',projectionIsOn);refreshProjectionSwitch();
- if(!projectionIsOn)publish({content:null},false,true);
- else if(lastContent)publish({content:lastContent},false,true);
+ if(!projectionIsOn)publish({content:null},false,true,false,false);
+ else if(lastContent)publish({content:lastContent},false,true,false,false);
  status(projectionIsOn?'Projection ON':'Projection OFF — local line selection still works')
 };
 refreshProjectionSwitch();
@@ -1098,7 +1147,7 @@ const pohPreferenceKey='gb-poh-controller-pamphlet';
 const oldPohPreference=localStorage.getItem(pohPreferenceKey);
 let pohEnabled=stored(pohPreferenceKey,false),pohOverride=null;
 let lastReadingContent=Array.isArray(lastContent?.bookLines)?lastContent:null;
-function supportsPoh(key){return ['projection','book','sangat'].includes(known[key]?.kind)}
+function supportsPoh(key){return displayCanSwitch(key)&&preferredView(key)==='projection'}
 function pohOnly(key){return perDeviceSettings[key]?.pohOnly===true}
 function pohAllowed(key){return perDeviceSettings[key]?.pohEnabled??(oldPohPreference===null||oldPohPreference==='true')}
 function sendPohPreference(key,connection){
@@ -1107,31 +1156,81 @@ function sendPohPreference(key,connection){
  const forced=selected.has(key)&&enabled?pohOverride:null;
  return send(connection,{type:'poh-pamphlet',token:myToken,enabled,forced,only:perDeviceSettings[key]?.pohOnly});
 }
-function publicPohContent(content){return pohEnabled&&pohOverride===true?{mode:'poh-idle'}:content}
-const sangatPublisher=!isSearcher&&window.setupSangatPublisher?.($('menuOptions'),
- ()=>publicPohContent(lastContent),()=>pohEnabled&&pohOverride!==false);
+
+const sangatPublisher=!isSearcher&&!isDisplayPicker&&window.setupSangatPublisher?.($('menuOptions'),()=>lastContent);
 const pohNow=$('pohNow');
 pohNow.hidden=isSearcher;
 pohNow.onclick=()=>{
  const targets=[...selected].filter(key=>supportsPoh(key)&&!pohOnly(key)&&pohAllowed(key)&&authorizedDisplays.has(connections.get(key)));
- if(!targets.length&&!(pohEnabled&&sangatPublisher?.active()))return status('Select a paired screen with Poh pamphlet checked');
+ if(!targets.length)return status('Select a paired screen with Poh pamphlet checked');
  pohOverride=pohOverride!==true;
  pohNow.setAttribute('aria-pressed',String(pohOverride));
  pohNow.title=pohOverride?'Hide Poh pamphlet':'Show Poh pamphlet now';
  pohNow.setAttribute('aria-label',pohNow.title);
  for(const key of targets)sendPohPreference(key,connections.get(key));
- sangatPublisher?.send(publicPohContent(lastContent));
  status(pohOverride?'Poh pamphlet shown':'Poh pamphlet hidden');
 };
 if(!isSearcher){
  const poh=GurbaniDisplayMenu.menuToggle(pohEnabled,enabled=>{
   pohEnabled=enabled;put(pohPreferenceKey,enabled);
-  sangatPublisher?.send(publicPohContent(lastContent));
  });
  $('menuOptions').append(poh.panel);
 }
+if(!isSearcher&&!isDisplayPicker){
+ const tools=document.createElement('details');
+ const heading=document.createElement('summary');
+ heading.textContent='APK ਟੀਵੀ ਨੂੰ ਭੇਜੋ · Send APK to TV';
+ const app=document.createElement('select');
+ app.setAttribute('aria-label','APK to send');
+ for(const [role,label] of [['projection','Gurbani Granth Projection'],['book','Granth View'],['controller','Gurbani Control'],['camera','Camera'],['searcher','Gurbani Searcher'],['sangat','Sangat View']]){
+  app.add(new Option(label,role));
+ }
+ const sendApk=document.createElement('button');
+ sendApk.type='button';sendApk.textContent='Send APK';
+ const link=document.createElement('a');
+ link.hidden=true;link.target='_blank';link.rel='noopener';link.textContent='Open APK download';
+ const copy=document.createElement('button');
+ copy.type='button';copy.textContent='Copy TV download link';copy.hidden=true;
+ const note=document.createElement('p');
+ note.className='small';note.setAttribute('role','status');
+ async function getApk(){
+  const response=await fetch('android-updates.json',{cache:'no-store'});
+  if(!response.ok)throw Error('Download list unavailable');
+  const record=(await response.json())[app.value];
+  const expected='https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_'+app.value+'_'+record?.versionCode+'.apk';
+  if(record?.apkUrl!==expected||!Number.isInteger(record.versionCode))throw Error('APK not available');
+  return expected;
+ }
+ app.onchange=()=>{link.hidden=true;copy.hidden=true;note.textContent=''};
+ sendApk.onclick=async()=>{
+  sendApk.disabled=true;
+  try{
+   const apk=await getApk();
+   link.href=apk;link.hidden=!!window.GurbaniDisplayTools;copy.hidden=false;
+   copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(apk);note.textContent='Download link copied.'}
+    catch(_){note.textContent=apk}
+   };
+   if(window.GurbaniDisplayTools){
+    window.GurbaniDisplayTools.sendApk(apk);
+    note.textContent='Choose a transfer app that is available on your TV. Open the received APK on the TV to install.';
+   }else if(navigator.share){
+    try{await navigator.share({title:app.selectedOptions[0].text,url:apk})}
+    catch(error){if(error.name!=='AbortError')note.textContent='Open or copy the download link.'}
+   }else note.textContent='Open or copy this link to download the APK on your TV.';
+  }catch(_){note.textContent='Could not load the latest APK. Try again when internet is available.'}
+  finally{sendApk.disabled=false}
+ };
+ tools.append(heading,app,sendApk,copy,link,note);$('menuOptions').prepend(tools);
+ if(new URLSearchParams(location.search).has('localControl')&&window.GurbaniDisplayTools){
+  const back=document.createElement('button');
+  back.type='button';back.id='backToDisplay';back.textContent='← Back to display';
+  back.onclick=()=>window.GurbaniDisplayTools.closeController();
+  $('menuButton').before(back);
+ }
+}
 if(!isSearcher){
- const button=document.createElement('button');button.type='button';button.textContent='▦ Multi View Monitor';
+ const button=document.createElement('button');button.type='button';button.id='multiViewMonitor';button.textContent='▦ Multi View Monitor';
  const overlay=document.createElement('div');
  overlay.style.cssText='position:fixed;inset:0;background:#090b0e;z-index:999999;display:none;flex-direction:column';
  const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#1b2231;color:white';
@@ -1192,13 +1291,13 @@ function receiveControlSelection(selection,content,source){
   }
  }
 }
-function publish(payload,projectionOnly=false,force=false,fromSync=false){
+function publish(payload,projectionOnly=false,force=false,fromSync=false,publicBroadcast=true){
  // Public Sangat broadcast follows the Controller's current selection independently
  // of the private Projection ON/OFF switch. Viewers never need pairing.
  if(Object.prototype.hasOwnProperty.call(payload,'content')){
   if(payload.content===null)lastReadingContent=null;
   else if(Array.isArray(payload.content?.bookLines))lastReadingContent=payload.content;
-  if(!isSearcher&&sangatPublisher)sangatPublisher.send(publicPohContent(payload.content));
+  if(publicBroadcast&&!isSearcher&&sangatPublisher)sangatPublisher.send(payload.content);
  }
  if(!projectionIsOn&&!force&&payload.content!==null)return 0;
  const synced=!fromSync&&Object.prototype.hasOwnProperty.call(payload,'content')&&(!payload.content||payload.content.mode==='waheguru'||Array.isArray(payload.content.bookLines))&&searcherSync.send(payload.content);
@@ -1519,12 +1618,30 @@ async function refreshSourcesAvailability(){
 
 const latestPackBase='https://raw.githubusercontent.com/gamesplanet13/gurbanisearch/main/data/offline-packs/';
 async function fetchLatestPack(path){
- const suffix=path==='manifest.json'?'?v='+Math.floor(Date.now()/60000):'';
- try{
-  const response=await fetch(latestPackBase+path+suffix,{cache:'no-store'});
-  if(response.ok)return response
- }catch(_){}
- return fetch('data/offline-packs/'+path,{cache:'no-store'})
+ const manifest=path==='manifest.json';
+ const local='data/offline-packs/'+path;
+ const remote=latestPackBase+path+(manifest?'?v='+Math.floor(Date.now()/60000):'');
+ for(const url of manifest?[remote,local]:[local,remote]){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),10000);
+  try{
+   const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+   if(response.ok)return response;
+  }catch(_){}
+  finally{clearTimeout(timer)}
+ }
+ throw Error('Source file unavailable: '+path);
+}
+let gzipFallback;
+function loadGzipFallback(){
+ if(!gzipFallback)gzipFallback=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='vendor/fflate-0.8.2.min.js';
+  script.onload=()=>resolve(window.fflate);
+  script.onerror=()=>{gzipFallback=null;script.remove();reject(Error('Gzip reader unavailable'))};
+  document.head.append(script);
+ });
+ return gzipFallback;
 }
 async function readCompressedGurbaniPack(path,expected){
  const response=await fetchLatestPack(path);
@@ -1538,20 +1655,24 @@ async function readCompressedGurbaniPack(path,expected){
   if(actual!==expected.sha256)throw Error('Gurbani pack checksum mismatch: '+path)
  }
  if(path.endsWith('.json.gz')){
-  if(typeof DecompressionStream==='undefined')throw Error('Please update Android WebView or browser for compressed offline library support');
+  if(typeof DecompressionStream==='undefined'){
+   return JSON.parse(new TextDecoder().decode((await loadGzipFallback()).gunzipSync(new Uint8Array(bytes))));
+  }
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   return JSON.parse(await new Response(stream).text())
  }
  return JSON.parse(new TextDecoder('utf-8').decode(bytes))
 }
+let corpusManifest, corpusManifestUntil=0;
 async function readGithubPackManifest(){
+ if(corpusManifest&&Date.now()<corpusManifestUntil)return corpusManifest;
  const response=await fetchLatestPack('manifest.json');
  if(!response.ok)throw Error('GitHub source manifest unavailable');
  const document=await response.json();
  if(document.format!=='gamesplanet-gurbani-packs-v1')throw Error('Source manifest format is unsupported');
- return document
+ corpusManifest=document;corpusManifestUntil=Date.now()+60000;return document
 }
-async function installGithubOfflineSource(src=corpusSource()){
+async function installGithubOfflineSource(src=corpusSource(),manifest=null){
  if(src==='all')return status('Choose a specific source first (Dasam / Bhai Gurdas / Bhai Nand Lal)');
  if(src==='G')return downloadOfflineLibrary();
  if(navigator.onLine===false)return status('Connect to internet once to save selected source');
@@ -1559,21 +1680,23 @@ async function installGithubOfflineSource(src=corpusSource()){
  offlineDownloading=true;offlineStopRequested=false;
  $('offlineSourceDownload').disabled=true;
  try{
-  const manifest=await readGithubPackManifest(),item=manifest.sources?.[src];
+  manifest=manifest||await readGithubPackManifest();
+  const item=manifest.sources?.[src];
   if(!item||!Array.isArray(item.parts)||!item.parts.length)throw Error('This source is not yet published as GitHub offline data. You can import a vetted JSON pack.');
   let done=0;
   for(const part of item.parts){
    if(offlineStopRequested)break;
    if(!/^[DBNASR]\/chunk-\d{4}\.json(?:\.gz)?$/.test(part.path)||!part.path.startsWith(src+'/'))throw Error('Invalid source pack path');
    const filename=part.path.slice(src.length+1),key=src+':shabados-'+src+'-'+filename.replace(/^chunk-|\.json(?:\.gz)?$/g,'');
-   if(await offlineGet('corpora',key).catch(()=>null)){done++;continue}
+   const saved=await offlineGet('corpora',key).catch(()=>null);
+   if(saved?.lines?.length===part.lines&&(!saved.sha256||saved.sha256===part.sha256)){done++;continue}
    const pack=await readCompressedGurbaniPack(part.path,part);
    if(pack.source!==src||pack.format!=='gamesplanet-gurbani-source-v1')throw Error('Pack source does not match manifest');
    const lines=pack.lines?.map(verifyImportRow);
    if(!Array.isArray(lines)||!lines.length||lines.some(v=>!v))throw Error('Invalid Gurbani in '+part.path);
    if(part.lines&&part.lines!==lines.length)throw Error('Manifest verse count mismatch: '+part.path);
    if(!pack.citation)throw Error('Missing original source citation');
-   await offlineStore('corpora','readwrite',store=>store.put({key:src+':'+pack.id,source:src,title:pack.title,citation:pack.citation,lines,updatedAt:Date.now()}));
+   await offlineStore('corpora','readwrite',store=>store.put({key,source:src,title:pack.title,citation:pack.citation,lines,sha256:part.sha256,updatedAt:Date.now()}));
    cachedOfflineCorpora=null;
    done++;
    $('offlineMessage').textContent=SOURCE_META[src].label+' · '+done+'/'+item.parts.length+' packs saved on this device';
@@ -1833,7 +1956,7 @@ async function downloadOfflineLibrary(){
  }catch(e){showOfflineProgress('Offline download paused at '+offlineIndexedCount+'/1430 Angs · '+e.message)}
  finally{offlineDownloading=false;$('offlineDownload').disabled=false;offlineStopRequested=false}
 }
-$('offlineStop').onclick=()=>{offlineStopRequested=true;$('offlineMessage').textContent='Pausing after the current Ang…'};
+$('offlineStop').onclick=()=>{localStorage.setItem('gb-offline-autodownload-paused','yes');offlineStopRequested=true;$('offlineMessage').textContent='Pausing after the current Ang…'};
 $('offlineRefresh').onclick=refreshOfflineProgress;
 $('search').onclick=async()=>{
  const q=$('query').value.trim();if(!q)return;
@@ -1888,55 +2011,72 @@ $('search').onclick=async()=>{
 refreshOfflineProgress();refreshSourcesAvailability();
 
 // Non-blocking database manager: move the existing Offline Library panel into the bottom hamburger section.
-$('menuDatabaseHost').append($('offlineToolsDetails'));
-$('offlineToolsDetails').open=isSearcher;
+const databasePanel=$('menuDatabasePanel'),offlineTools=$('offlineToolsDetails');
+$('menuDatabaseHost').append(...Array.from(offlineTools.children).filter(child=>child.tagName!=='SUMMARY'));
+offlineTools.remove();
+$('menuOptions').prepend(databasePanel);
 $('databaseInstall').hidden=true;
-let automaticInstallRunning=false,automaticInstallTimer=null,onlineCorpusManifest=null;
+let automaticInstallRunning=false,automaticInstallTimer=null;
 const dbManagerStatus=(message)=>{if(message)$('offlineMessage').textContent=message;};
-async function knownSourcePacks(){
- try{
-  const manifest=await readGithubPackManifest();
-  return ['D','B','N','A','S','R'].filter(k=>manifest.sources?.[k]?.parts?.length)
- }catch(error){return []}
-}
-async function sourcePackInstalled(k,manifest){
- const parts=manifest.sources?.[k]?.parts||[];
+async function sourcePackInstalled(key,manifest){
+ const parts=manifest.sources?.[key]?.parts||[];
  if(!parts.length)return false;
- const entries=await offlineSourceRecords();
- return parts.every(part=>{
-  const suffix=part.path.split('/').at(-1).replace(/^chunk-/,'').replace(/\.json(?:\.gz)?$/,'');
-  return entries.some(entry=>entry.key===k+':shabados-'+k+'-'+suffix&&entry.lines?.length===part.lines)
- })
+ const db=await offlineDb();
+ return new Promise((resolve,reject)=>{
+  const transaction=db.transaction('corpora','readonly'),store=transaction.objectStore('corpora');
+  let count=0;
+  for(const part of parts){
+   const name=part.path.split('/').pop().replace(/^chunk-/,'').replace(/\.json(?:\.gz)?$/,'');
+   const request=store.get(key+':shabados-'+key+'-'+name);
+   request.onsuccess=()=>{
+    const saved=request.result;
+    if(saved?.lines?.length===part.lines&&(!saved.sha256||saved.sha256===part.sha256))count++;
+   };
+  }
+  transaction.oncomplete=()=>resolve(count===parts.length);
+  transaction.onerror=()=>reject(transaction.error);
+ });
+}
+function scheduleDatabaseSync(delay){
+ clearTimeout(automaticInstallTimer);
+ automaticInstallTimer=setTimeout(autoInstallDatabase,delay);
 }
 async function autoInstallDatabase(force=false){
  if(!force&&localStorage.getItem('gb-offline-autodownload-paused')==='yes')return;
  if(automaticInstallRunning||offlineDownloading||navigator.onLine===false)return;
  automaticInstallRunning=true;
+ let needsRetry=false;
+ const paused=()=>localStorage.getItem('gb-offline-autodownload-paused')==='yes'||navigator.onLine===false;
  try{
   await refreshOfflineProgress();
-  if(offlineIndexedCount<1430){
-   await downloadOfflineLibrary();
-  }
-  try{await prepareAngFirstLetterIndex()}catch(e){console.warn('Index will build on next search',e)}
-  if(navigator.onLine===false)return;
-  let manifest;
-  try{manifest=await readGithubPackManifest()}catch(e){
-   dbManagerStatus('SGGS '+offlineCount+'/1430 saved. Other GitHub data packs are not yet available.');
-   return
-  }
-  for(const key of ['D','B','N','A','S','R']){
-   if(!manifest.sources?.[key]?.parts?.length||navigator.onLine===false)continue;
+  const manifest=await readGithubPackManifest().catch(()=>null);
+  const sources=['D','B','N','A','S','R'].filter(key=>manifest?.sources?.[key]?.parts?.length);
+  if(!manifest)needsRetry=true;
+  const pending=[];
+  for(const key of sources){
+   if(paused())return;
    if(await sourcePackInstalled(key,manifest))continue;
-   dbManagerStatus('Installing '+SOURCE_META[key].label+' from GitHub…');
-   await installGithubOfflineSource(key);
+   dbManagerStatus('Installing '+SOURCE_META[key].label+'…');
+   await installGithubOfflineSource(key,manifest);
+   if(!await sourcePackInstalled(key,manifest))pending.push(SOURCE_META[key].label);
   }
+  if(paused())return;
+  if(offlineIndexedCount<1430)await downloadOfflineLibrary();
+  if(paused())return;
+  if(offlineIndexedCount===1430)prepareAngFirstLetterIndex().catch(()=>{});
   await refreshSourcesAvailability();
-  if(offlineCount===1430){
-   const pending=['D','B','N','A','S','R'].filter(key=>!manifest.sources?.[key]?.parts?.length);
-   dbManagerStatus(pending.length?'SGGS ready offline. Unpublished sources pending: '+pending.map(k=>SOURCE_META[k].label).join(', '):'Published Gurbani databases installed. Missing text can still be searched online.')
-  }
- }catch(error){dbManagerStatus('Automatic download paused: '+error.message+'. Will resume on next opening or Retry.')}
- finally{automaticInstallRunning=false}
+  needsRetry=needsRetry||offlineIndexedCount<1430||pending.length>0;
+  const saved='SGGS '+offlineIndexedCount+'/1430 Angs';
+  const unpublished=['D','B','N','A','S','R'].filter(key=>!sources.includes(key));
+  dbManagerStatus(pending.length?saved+' · Pending: '+pending.join(', '):
+   !manifest?saved+' · Checking other sources again shortly.':
+   saved+' · '+sources.map(key=>SOURCE_META[key].label).join(', ')+' saved.'+
+   (unpublished.length?' Offline packs unavailable for '+unpublished.map(key=>SOURCE_META[key].label).join(', ')+'.':''));
+ }catch(error){needsRetry=true;dbManagerStatus('Database download paused: '+error.message)}
+ finally{
+  automaticInstallRunning=false;
+  if(needsRetry&&!paused())scheduleDatabaseSync(30000);
+ }
 }
 async function deleteOfflineDatabase(){
  if(!confirm('Delete ALL downloaded Gurbani texts and cached Shabads from this device? You will need internet to download them again.'))return;
@@ -1963,12 +2103,12 @@ $('menuDatabasePanel').addEventListener('toggle',()=>{if($('menuDatabasePanel').
 refreshOfflineProgress();refreshSourcesAvailability();
 // Do not freeze the Controller at startup; download only while the browser/app is running.
 if(!isSearcher){
- setTimeout(autoInstallDatabase,350);
- window.addEventListener('online',()=>setTimeout(autoInstallDatabase,700));
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoInstallDatabase,400)});
+ scheduleDatabaseSync(350);
+ window.addEventListener('online',()=>scheduleDatabaseSync(500));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleDatabaseSync(400)});
 }
 $('offlineRefresh').addEventListener('click',refreshSourcesAvailability);
-if(!window.GurbaniNearby&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(e=>console.warn('Offline app-shell cache unavailable',e))}
+if(!isDisplayPicker&&!window.GurbaniNearby&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(e=>console.warn('Offline app-shell cache unavailable',e))}
 $('query').onkeydown=e=>{if(e.key==='Enter')$('search').click()};
 const KB_LAYOUT={
  en:['qwertyuiop','asdfghjkl','zxcvbnm'],
@@ -2434,10 +2574,15 @@ function show(i,mark=true){
  const obsData={sg:getScript(lines[i],'gurmukhi'),sh:getScript(lines[i],'hindi'),se:getScript(lines[i],'english'),mp:meaning(lines[i],'punjabi'),mh:meaning(lines[i],'hindi'),me:meaning(lines[i],'english')};
  const readingRows=lines.slice(start,end);
  const lineData=readingRows.map(row=>({
+  ang:getAng(row),
   scripts:{gurmukhi:getScript(row,'gurmukhi')||verse(row),hindi:getScript(row,'hindi')||'',english:getScript(row,'english')||''},
   meanings:{punjabi:meaning(row,'punjabi')||'',hindi:meaning(row,'hindi')||'',english:meaning(row,'english')||''}
  }));
  lastContent={obsData,verse:scripts.gurmukhi||scripts.hindi||scripts.english||'',scripts,meanings,meaning:meanings.english||'',bookLines:readingRows.map(x=>verse(x)),lineData,activeIndex:i-start,ang,sourceMeta:sourceLabelForLine(lines[i],i,ang),shabadTitle:currentShabad?.title||readingTitle||''};
+ if(isDisplayPicker){
+  window.parent.postMessage({type:'gurbani-display-search-result',content:lastContent},location.origin);
+  return;
+ }
  put('gb-last-content',lastContent);publish({content:lastContent,settings:settings(),obsSettings:obsValues()})
 }
 $('next').onclick=()=>{if(readingAng&&active>=lines.length-1&&readingAng<1430)loadAng(readingAng+1);else show(active+1)};$('previous').onclick=()=>{if(readingAng&&active<=0&&readingAng>1)loadAng(readingAng-1);else show(active-1)};
@@ -2787,7 +2932,7 @@ if(isSearcher){
  readerStyle();
 }
 renderHistory();
-if(window.GurbaniNearbyLink&&!isSearcher){
+if(window.GurbaniNearbyLink&&!isSearcher&&!isDisplayPicker){
  GurbaniNearbyLink.controller($('wifiResults'),(link,target)=>{
   const previous=connections.get(target.code);
   if(previous&&previous!==link){connections.delete(target.code);previous.close()}
@@ -2809,7 +2954,7 @@ if(!isSearcher){
   }else if(item.tagName==='HR'){
    item.remove();
    group=null;
-  }else if(item.id==='connectCard'||item.tagName==='DETAILS'){
+  }else if(item.id==='connectCard'||item.id==='multiViewMonitor'||item.tagName==='DETAILS'){
    group=null;
   }else if(group){
    group.append(item);
@@ -2820,7 +2965,7 @@ if(!isSearcher){
   }
  }
 }
-if(!isSearcher&&window.GurbaniWireless){
+if(!isSearcher&&!isDisplayPicker&&window.GurbaniWireless){
  const area=document.createElement('div');area.className='device';
  const title=document.createElement('strong');title.textContent='Wireless TV · Miracast / Smart View / DeX';
  const note=document.createElement('p');note.className='small';note.textContent='No TV app required if Android provides a separate display.';
@@ -2858,7 +3003,9 @@ if(!isSearcher&&window.GurbaniWireless){
    authorizedDisplays.add(c);sendOneDeviceSettings(wirelessKey,true);sendPohPreference(wirelessKey,c);
    if(!projectionIsOn||!lastContent)send(c,{type:'project',token:myToken,content:null});
    note.textContent='Connected · '+known[wirelessKey].name+' · separate display';
-  }else if(m.type==='applied'){const q=pendingDelivery.get(c);if(q&&m.rev===q.rev)pendingDelivery.delete(c)}
+  }else if(m.type==='screen-preview-frame'||m.type==='screen-preview-error'){liveMonitor.receive(c,m,wirelessKey)}
+  else if(m.type==='control-selection'&&m.token===myToken){receiveControlSelection(m.selection,m.content,wirelessKey)}
+  else if(m.type==='applied'){const q=pendingDelivery.get(c);if(q&&m.rev===q.rev)pendingDelivery.delete(c)}
   else if(m.type==='display-mode-changed'&&m.token===myToken){deviceView[wirelessKey]=m.mode;mode.value=m.mode;renderDevices()}
  };
 }

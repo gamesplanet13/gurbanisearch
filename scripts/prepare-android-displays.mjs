@@ -14,13 +14,17 @@ if (!Object.fromEntries) Object.fromEntries = function (entries) {
   });
   return result;
 };
+if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', {value: function (index) {
+  var integer = Math.trunc(Number(index)) || 0;
+  return this[integer < 0 ? this.length + integer : integer];
+}});
 if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function () {
   while (this.firstChild) this.removeChild(this.firstChild);
   this.append.apply(this, arguments);
 };
 </script>`;
 
-for (const page of ['projection.html', 'book.html', 'camera.html']) {
+for (const page of ['index.html', 'projection.html', 'book.html', 'camera.html', 'monitor.html']) {
   const filename = resolve(web, page);
   const html = await readFile(filename, 'utf8');
   const scripts = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
