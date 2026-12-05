@@ -14,8 +14,8 @@ android {
     productFlavors {
         controller {
             dimension 'role'
-            versionCode 20261228
-            versionName '2026.12.06.1'
+            versionCode 20261229
+            versionName '2026.12.06.2'
             applicationIdSuffix '.controller'
             resValue 'string', 'app_name', 'Gurbani Searching Control'
             buildConfigField 'String', 'START_PAGE', '"index.html"'

@@ -40,3 +40,18 @@ button[data-gb-icon="play"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3
 button[data-gb-icon="copy"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%208h12v12H8zM4%2016V4h12%22%2F%3E%3C%2Fsvg%3E")}
 button[data-gb-icon="swap"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%208h17l-4-4m5%2012H4l4%204%22%2F%3E%3C%2Fsvg%3E")}
 button[data-gb-icon="default"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204v16M4%2012h16%22%2F%3E%3C%2Fsvg%3E")}
+
+/* Respectful, offline-capable controller entry screen. */
+.gb-respect-welcome[hidden]{display:none!important}
+.gb-respect-welcome{position:fixed;inset:0;z-index:2147483600;background:#000;color:#f7f1e5;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:clamp(12px,3vw,28px);font-family:system-ui,"Noto Sans Gurmukhi",sans-serif;box-sizing:border-box}
+.gb-respect-card{margin:auto;width:min(100%,650px);padding:clamp(16px,4vw,32px);text-align:center;background:#111;border:1px solid #9f7c39;border-radius:20px;box-shadow:0 0 30px #b48a2626}
+.gb-respect-card h1{font-size:clamp(22px,5vw,32px);color:#f6cf7c;margin:0 0 14px;line-height:1.45}
+.gb-respect-card p{font-size:clamp(14px,3.8vw,19px);line-height:1.65;margin:10px 0;color:#f4efe6}
+.gb-respect-card .gb-respect-emphasis{color:#f1cd80;font-weight:650}
+.gb-respect-card .gb-respect-fateh{color:#f6d58b;font-weight:750;font-size:clamp(17px,4.3vw,23px);line-height:1.65}
+.gb-respect-hands{font-size:clamp(46px,12vw,74px);line-height:1.2;margin:0 auto 12px;transform-origin:50% 90%;animation:gb-respect-bow 2.8s ease-in-out infinite}
+@keyframes gb-respect-bow{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.gb-respect-hands{animation:none}}
+.gb-respect-card #gbRespectContinue{display:block;min-height:46px;width:min(100%,330px);margin:18px auto 0;padding:10px 20px;border-radius:12px;background:#166b48!important;border:1px solid #65c99a!important;color:white!important;font-size:18px;font-weight:700}
+body.gb-respect-open{overflow:hidden!important}
+@media(orientation:landscape) and (max-height:500px){.gb-respect-card{padding:12px 22px}.gb-respect-hands{font-size:42px}.gb-respect-card p{font-size:14px;margin:5px 0}}

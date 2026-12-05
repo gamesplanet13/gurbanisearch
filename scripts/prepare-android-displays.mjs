@@ -24,7 +24,7 @@ if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = func
 };
 </script>`;
 
-for (const page of ['index.html', 'projection.html', 'book.html', 'camera.html', 'monitor.html']) {
+for (const page of ['index.html', 'projection.html', 'book.html', 'camera.html', 'monitor.html', 'sangat.html', 'searcher.html']) {
   const filename = resolve(web, page);
   const html = await readFile(filename, 'utf8');
   const scripts = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;

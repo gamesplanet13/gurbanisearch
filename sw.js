@@ -1,5 +1,5 @@
 /* Games Planet Gurbani — offline app shell. Search corpus stored in IndexedDB by Controller. */
-const VERSION='gurbani-shell-2026-12-06-brand-v47';
+const VERSION='gurbani-shell-2026-12-06-welcome-v48';
 const CORE=[
  './gurbani-brand.css','./gurbani-brand.js','./assets/brand/controller.svg','./assets/brand/projection.svg','./assets/brand/book.svg','./assets/brand/camera.svg','./assets/brand/searcher.svg','./assets/brand/sangat.svg',
  './','./index.html','./gurbani-display-menu.js','./gurbani-display-menu.css','./gurbani-poh-view.js','./searcher.html','./sangat.html','./sangat.js','./sangat-control.js','./gurbani-searcher.css','./gurbani-searcher-sync.js','./projection.html','./book.html','./obs.html','./camera.html',

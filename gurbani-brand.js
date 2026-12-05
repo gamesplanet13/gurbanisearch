@@ -32,7 +32,27 @@ function decorate(button){
  else delete button.dataset.gbIconOnly;
 }
 function scan(root){if(root.nodeType!==1&&root.nodeType!==9)return;if(root.matches&&root.matches('button'))decorate(root);if(root.querySelectorAll)Array.prototype.forEach.call(root.querySelectorAll('button'),decorate);}
+function showRespectWelcome(){
+ var dialog=document.getElementById('gbRespectWelcome'), proceed=document.getElementById('gbRespectContinue');
+ var params=new URLSearchParams(location.search);
+ if(!dialog||!proceed||window.parent!==window||params.get('view')==='searcher'||params.has('displaySearch')||params.has('localControl'))return;
+ if(document.documentElement.classList.contains('searcher'))return;
+ var prior=document.activeElement;
+ dialog.hidden=false;
+ document.body.classList.add('gb-respect-open');
+ var siblings=Array.prototype.filter.call(document.body.children,function(el){return el!==dialog&&el.tagName!=='SCRIPT'&&el.tagName!=='STYLE';});
+ var original=siblings.map(function(el){return {el:el,inert:el.inert,aria:el.getAttribute('aria-hidden')};});
+ original.forEach(function(item){if('inert' in item.el)item.el.inert=true;item.el.setAttribute('aria-hidden','true');});
+ proceed.addEventListener('click',function(){
+  dialog.hidden=true;document.body.classList.remove('gb-respect-open');
+  original.forEach(function(item){if('inert' in item.el)item.el.inert=item.inert;if(item.aria===null)item.el.removeAttribute('aria-hidden');else item.el.setAttribute('aria-hidden',item.aria);});
+  if(prior&&prior!==document.body&&prior.focus)prior.focus();
+ },{once:true});
+ dialog.addEventListener('keydown',function(event){if(event.key==='Tab'){event.preventDefault();proceed.focus();}});
+ proceed.focus();
+}
 scan(document);
+showRespectWelcome();
 var observer=new MutationObserver(function(records){records.forEach(function(r){if(r.type==='characterData'){var b=r.target.parentElement&&r.target.parentElement.closest('button');if(b)decorate(b);}else{if(r.target.matches&&r.target.matches('button'))decorate(r.target);Array.prototype.forEach.call(r.addedNodes,scan);}});});
 observer.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
