@@ -1,0 +1,38 @@
+(function(){
+'use strict';
+var path=location.pathname.split('/').pop()||'index.html';
+var roles={'index.html':'controller','searcher.html':'controller','projection.html':'projection','book.html':'book','camera.html':'camera','sangat.html':'sangat','monitor.html':'monitor','obs.html':'obs'};
+document.documentElement.classList.add('gb-'+(roles[path]||'controller'));
+function decorate(button){
+ if(button.closest('#lines,#results,#historyList,#alternateLines,.searcher-continuous')||button.classList.contains('item')||button.classList.contains('historyItem'))return;
+ var label=(button.getAttribute('aria-label')||button.title||button.textContent||'').trim(), id=button.id||'', name=(id+' '+label).toLowerCase();
+ var spec=['default','purple'];
+ if(/delete|resetpair|unpair|remove|disconnect|stop|clear|hide|close|cancel|unlink/.test(name))spec=[/stop/.test(name)?'stop':'close','red'];
+ else if(/previous|prev|back/.test(name))spec=['back','teal'];
+ else if(/next|forward/.test(name))spec=['next','teal'];
+ else if(/menu|preferences|setting/.test(name))spec=[/menu/.test(name)?'menu':'settings','purple'];
+ else if(/record/.test(name))spec=['record','red'];
+ else if(/search|find/.test(name))spec=['search','blue'];
+ else if(/update|download|install/.test(name))spec=['download','blue'];
+ else if(/refresh|reload|reconnect/.test(name))spec=['refresh','teal'];
+ else if(/flip|switch camera|swap/.test(name))spec=['swap','purple'];
+ else if(/connect|pair|join|link/.test(name))spec=['connect','green'];
+ else if(/camera/.test(name))spec=['camera','teal'];
+ else if(/projection|screen|fullscreen|display|preview|obs/.test(name))spec=['screen','blue'];
+ else if(/poh|pamphlet|picture|photo|sahibzaade/.test(name))spec=['image','amber'];
+ else if(/history/.test(name))spec=['history','purple'];
+ else if(/favorite|mainline|markmain/.test(name))spec=['star','pink'];
+ else if(/copy/.test(name))spec=['copy','teal'];
+ else if(/nitnem|japji|jaap|bani|anand|rehras|sohila|ardas|sukhmani|sehaj|pauri|salok|waheguru|ang|granth|book|tavprasad|deenan|chaupai|asavar|aapesangat/.test(name))spec=['book','amber'];
+ else if(/start|play|save|apply|send|open|use/.test(name))spec=['play','green'];
+ button.dataset.gbTone=spec[1];button.dataset.gbIcon=spec[0];
+ var glyph=(button.textContent||'').trim();
+ var only=/^[☰✕×↻⇄⛶■⏺⚙⌕←→‹›❮❯★☆]+$/.test(glyph)&&!!label;
+ if(only){if(!button.hasAttribute('aria-label'))button.setAttribute('aria-label',button.title||label);button.dataset.gbIconOnly='true';}
+ else delete button.dataset.gbIconOnly;
+}
+function scan(root){if(root.nodeType!==1&&root.nodeType!==9)return;if(root.matches&&root.matches('button'))decorate(root);if(root.querySelectorAll)Array.prototype.forEach.call(root.querySelectorAll('button'),decorate);}
+scan(document);
+var observer=new MutationObserver(function(records){records.forEach(function(r){if(r.type==='characterData'){var b=r.target.parentElement&&r.target.parentElement.closest('button');if(b)decorate(b);}else{if(r.target.matches&&r.target.matches('button'))decorate(r.target);Array.prototype.forEach.call(r.addedNodes,scan);}});});
+observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();

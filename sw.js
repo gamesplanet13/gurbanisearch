@@ -1,6 +1,7 @@
 /* Games Planet Gurbani — offline app shell. Search corpus stored in IndexedDB by Controller. */
-const VERSION='gurbani-shell-2026-12-05-poh-v46';
+const VERSION='gurbani-shell-2026-12-06-brand-v47';
 const CORE=[
+ './gurbani-brand.css','./gurbani-brand.js','./assets/brand/controller.svg','./assets/brand/projection.svg','./assets/brand/book.svg','./assets/brand/camera.svg','./assets/brand/searcher.svg','./assets/brand/sangat.svg',
  './','./index.html','./gurbani-display-menu.js','./gurbani-display-menu.css','./gurbani-poh-view.js','./searcher.html','./sangat.html','./sangat.js','./sangat-control.js','./gurbani-searcher.css','./gurbani-searcher-sync.js','./projection.html','./book.html','./obs.html','./camera.html',
  './gurbani-display-reading.js','./monitor.html','./vendor/html2canvas-1.4.1.min.js','./vendor/fflate-0.8.2.min.js','./gurbani-desktop-preview.js','./gurbani-desktop-fullscreen.js','./gurbani-screen-preview.js','./gurbani-waheguru-wide.js','./gurbani-updates.js','./gurbani-camera.js','./gurbani-layout.js','./gurbani-book-motion.js','./gurbani-peer-manager.js','./gurbani-nearby.js','./peerjs-1.5.5.min.js',
  './data/banis/anand-six.json','./data/banis/sukhmani-sahib.json',
