@@ -19,27 +19,6 @@ button[data-gb-tone]:focus-visible{outline:3px solid #f6d080!important;outline-o
 button[data-gb-icon]::before{content:"";display:inline-block;width:1.1em;height:1.1em;vertical-align:-.16em;margin-right:.35em;background:currentColor;-webkit-mask:var(--gb-symbol) center/contain no-repeat;mask:var(--gb-symbol) center/contain no-repeat}
 button[data-gb-icon-only="true"]{font-size:0!important}
 button[data-gb-icon-only="true"]::before{width:17px;height:17px;margin:0}
-button[data-gb-icon="search"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%2018a8%208%200%201%201%200-16%208%208%200%200%201%200%2016M16%2016l5%205%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="menu"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%206h16M4%2012h16M4%2018h16%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="back"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%205l-7%207%207%207%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="next"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%205l7%207-7%207%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="connect"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%2016l8-8M7%2014l-2%202a4%204%200%200%200%206%206l3-3M10%205l3-3a4%204%200%200%201%206%206l-2%202%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="stop"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206h12v12H6z%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="close"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206L6%2018%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="refresh"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%207a8%208%200%201%200%201%208M20%202v6h-6%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="camera"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%207h4l2-3h6l2%203h4v13H3zM16%2013a4%204%200%201%201-8%200%204%204%200%200%201%208%200%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="book"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%205c4-2%206-1%209%201%203-2%205-3%209-1v14c-4-2-6-1-9%201-3-2-5-3-9-1zM12%206v14%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="screen"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%204h18v13H3zM8%2021h8M12%2017v4%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="history"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%206a9%209%200%201%201-1%209M4%202v5h5M12%207v6l4%202%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="download"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-5%205%205%205-5M4%2018v3h16v-3%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="settings"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%206h16M4%2012h16M4%2018h16M8%203v6M16%209v6M10%2015v6%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="record"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204a8%208%200%201%200%200%2016%208%208%200%200%200%200-16z%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="image"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%204h18v16H3zM3%2017l6-6%204%204%203-3%205%205%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="star"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203l3%206%207%201-5%205%201%207-6-4-6%204%201-7-5-5%207-1z%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="play"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%204l15%208-15%208z%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="copy"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%208h12v12H8zM4%2016V4h12%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="swap"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%208h17l-4-4m5%2012H4l4%204%22%2F%3E%3C%2Fsvg%3E")}
-button[data-gb-icon="default"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%204v16M4%2012h16%22%2F%3E%3C%2Fsvg%3E")}
 
 /* Respectful, offline-capable controller entry screen. */
 .gb-respect-welcome[hidden]{display:none!important}
@@ -55,3 +34,52 @@ button[data-gb-icon="default"]{--gb-symbol:url("data:image/svg+xml,%3Csvg%20xmln
 .gb-respect-card #gbRespectContinue{display:block;min-height:46px;width:min(100%,330px);margin:18px auto 0;padding:10px 20px;border-radius:12px;background:#166b48!important;border:1px solid #65c99a!important;color:white!important;font-size:18px;font-weight:700}
 body.gb-respect-open{overflow:hidden!important}
 @media(orientation:landscape) and (max-height:500px){.gb-respect-card{padding:12px 22px}.gb-respect-hands{font-size:42px}.gb-respect-card p{font-size:14px;margin:5px 0}}
+
+/* Approved gold / Khanda design family; no changes to displayed Gurbani. */
+button[data-gb-tone]{background:linear-gradient(160deg,var(--gb-button),#090909 115%)!important;border:1px solid #D8A649!important;color:#FFF9E8!important;box-shadow:inset 0 0 0 1px #FFD36B25;border-radius:8px}
+button[data-gb-tone="green"]{--gb-button:#145527}
+button[data-gb-tone="blue"]{--gb-button:#15396D}
+button[data-gb-tone="red"]{--gb-button:#781A24}
+button[data-gb-tone="amber"]{--gb-button:#7B4110}
+button[data-gb-tone="teal"]{--gb-button:#075B59}
+button[data-gb-tone="purple"]{--gb-button:#55126B}
+button[data-gb-tone="pink"]{--gb-button:#713251}
+button[data-gb-icon]::before{background:var(--gb-symbol) center/contain no-repeat;-webkit-mask:none;mask:none;width:1.65em;height:1.65em;vertical-align:-.42em;margin-right:.3em}
+button[data-gb-icon-only="true"]::before{width:25px;height:25px;margin:0}
+button[data-gb-tone][aria-pressed="true"]{outline:2px solid #F5D67D;outline-offset:1px}
+button[data-gb-tone]:disabled{opacity:.45}
+button[data-gb-icon="search"]{--gb-symbol:url("assets/brand/functions/search.svg")}
+button[data-gb-icon="menu"]{--gb-symbol:url("assets/brand/functions/menu.svg")}
+button[data-gb-icon="back"]{--gb-symbol:url("assets/brand/functions/back.svg")}
+button[data-gb-icon="next"]{--gb-symbol:url("assets/brand/functions/next.svg")}
+button[data-gb-icon="connect"]{--gb-symbol:url("assets/brand/functions/connect.svg")}
+button[data-gb-icon="stop"]{--gb-symbol:url("assets/brand/functions/stop.svg")}
+button[data-gb-icon="close"]{--gb-symbol:url("assets/brand/functions/close.svg")}
+button[data-gb-icon="refresh"]{--gb-symbol:url("assets/brand/functions/refresh.svg")}
+button[data-gb-icon="camera"]{--gb-symbol:url("assets/brand/functions/camera.svg")}
+button[data-gb-icon="book"]{--gb-symbol:url("assets/brand/functions/book.svg")}
+button[data-gb-icon="screen"]{--gb-symbol:url("assets/brand/functions/screen.svg")}
+button[data-gb-icon="history"]{--gb-symbol:url("assets/brand/functions/history.svg")}
+button[data-gb-icon="download"]{--gb-symbol:url("assets/brand/functions/download.svg")}
+button[data-gb-icon="settings"]{--gb-symbol:url("assets/brand/functions/settings.svg")}
+button[data-gb-icon="record"]{--gb-symbol:url("assets/brand/functions/record.svg")}
+button[data-gb-icon="image"]{--gb-symbol:url("assets/brand/functions/image.svg")}
+button[data-gb-icon="star"]{--gb-symbol:url("assets/brand/functions/star.svg")}
+button[data-gb-icon="play"]{--gb-symbol:url("assets/brand/functions/play.svg")}
+button[data-gb-icon="copy"]{--gb-symbol:url("assets/brand/functions/copy.svg")}
+button[data-gb-icon="swap"]{--gb-symbol:url("assets/brand/functions/swap.svg")}
+button[data-gb-icon="default"]{--gb-symbol:url("assets/brand/functions/default.svg")}
+button[data-gb-icon="calendar"]{--gb-symbol:url("assets/brand/functions/calendar.svg")}
+button[data-gb-icon="fullscreen"]{--gb-symbol:url("assets/brand/functions/fullscreen.svg")}
+button[data-gb-icon="update"]{--gb-symbol:url("assets/brand/functions/update.svg")}
+button[data-gb-icon="users"]{--gb-symbol:url("assets/brand/functions/users.svg")}
+button[data-gb-icon="keyboard"]{--gb-symbol:url("assets/brand/functions/keyboard.svg")}
+button[data-gb-icon="power"]{--gb-symbol:url("assets/brand/functions/power.svg")}
+button[data-gb-icon="save"]{--gb-symbol:url("assets/brand/functions/save.svg")}
+button[data-gb-icon="exit"]{--gb-symbol:url("assets/brand/functions/exit.svg")}
+button[data-gb-icon="check"]{--gb-symbol:url("assets/brand/functions/check.svg")}
+button[data-gb-icon="link"]{--gb-symbol:url("assets/brand/functions/link.svg")}
+button[data-gb-icon="layout"]{--gb-symbol:url("assets/brand/functions/layout.svg")}
+button[data-gb-icon="wifi"]{--gb-symbol:url("assets/brand/functions/wifi.svg")}
+button[data-gb-icon="font"]{--gb-symbol:url("assets/brand/functions/font.svg")}
+button[data-gb-icon="trash"]{--gb-symbol:url("assets/brand/functions/trash.svg")}
