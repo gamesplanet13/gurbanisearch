@@ -1,12 +1,13 @@
 (function () {
   'use strict';
   const root = 'https://gamesplanet13.github.io/Gamesplanet_in/poh-samagam/';
-  const key = 'gb-poh-idle-pamphlet';
+  const wirelessId = new URLSearchParams(location.search).get('wirelessId');
+  const key = 'gb-poh-idle-pamphlet' + (wirelessId ? ':'+wirelessId : '');
   // Browser Projection and Granth View can share one origin but are distinct screens.
   const displayUrl = new URL(document.baseURI);
   const desktopCode = new URLSearchParams(displayUrl.hash.slice(1)).get('lanCode');
   const onlyKey = 'gb-poh-pamphlet-only:' + displayUrl.pathname +
-    (desktopCode ? ':' + desktopCode : '');
+    (desktopCode ? ':' + desktopCode : '') + (wirelessId ? ':wireless:'+wirelessId : '');
   const splitKey = onlyKey + ':split';
   const layouts = ['normal','top','bottom','left','right'];
   const languageDuration = 30000;
