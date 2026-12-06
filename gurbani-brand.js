@@ -14,6 +14,8 @@ function decorate(button){
  else if(/poh|pamphlet|program|samagam/.test(name))spec=['calendar','amber'];
  else if(/history/.test(name))spec=['history','purple'];
  else if(/favorite|mainline|markmain/.test(name))spec=['star','green'];
+ else if(/tenpatshahian|foursahibzaade|panjpyare/.test(name))spec=['users','amber'];
+ else if(/moolmantar|salokmahalla9/.test(name))spec=['book','amber'];
  else if(/sangat|users/.test(name))spec=['users','teal'];
  else if(/projectionSwitch|power/i.test(name))spec=['power','green'];
  else if(/layout|split/.test(name))spec=['layout','purple'];
