@@ -7,6 +7,9 @@ function decorate(button){
  if(button.id==='gbRespectContinue'||button.classList.contains('item')||button.classList.contains('historyItem')||(button.closest('#lines,#results,#historyList,#alternateLines,.searcher-continuous')&&!button.classList.contains('markMain')))return;
  var label=(button.getAttribute('aria-label')||button.title||button.textContent||'').trim(), id=button.id||'', name=(id+' '+label).toLowerCase();
  var spec=['default','purple'];
+ var exact={moolMantar:'moolmantar',salokMahalla9:'salokmahalla9',tenPatshahian:'tenpatshahian',fourSahibzaade:'foursahibzaade',panjPyare:'panjpyare',nitnem:'nitnem',ardas:'ardas',waheguru:'moolmantar',gbBaniMore:'more',gbBaniCustomize:'customize',gbBaniReset:'refresh',gbBaniSave:'save',allOfflineBaniInstall:'download',allOfflineBaniOpen:'book',kirtanListenStart:'record',kirtanListenStop:'stop'};
+ if(button.dataset.gbApproved){button.dataset.gbIcon=button.dataset.gbApproved;button.dataset.gbTone=button.dataset.gbTone||'amber';return}
+ if(exact[id]){button.dataset.gbIcon=exact[id];button.dataset.gbTone='amber';return}
  if(/delete|trash/.test(name))spec=['trash','red'];
  else if(/fullscreen/.test(name))spec=['fullscreen','blue'];
  else if(/update/.test(name))spec=['update','purple'];

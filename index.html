@@ -140,7 +140,7 @@ html.display-picker main{display:block;padding:0;margin:0}
 html.display-picker #searchColumn>section:not(#searchCard),html.display-picker #searchCard details{display:none!important}
 html.display-picker #searchCard{margin:0;border:0;border-radius:0}
 html.display-picker body{background:#101827}
-</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261227"><link rel="icon" type="image/svg+xml" href="assets/brand/controller.svg"><link rel="stylesheet" href="gurbani-brand.css?v=20261231"><script src="gurbani-brand.js?v=20261234" defer></script><script src="gurbani-kirtan-match.js?v=2"></script></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
+</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261227"><link rel="icon" type="image/png" href="assets/brand/approved/apps/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261238"><script src="gurbani-brand.js?v=20261238" defer></script><script src="gurbani-kirtan-match.js?v=2"></script></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
   <div class="gb-respect-card">
     <div class="gb-respect-hands" aria-hidden="true">🙏</div>
     <h1 id="gbRespectTitle">ਸਤਿਕਾਰ ਸਹਿਤ ਬੇਨਤੀ</h1>
@@ -2633,6 +2633,7 @@ async function refreshAllBaniLibrary(){
  const total=allBaniCatalog.length;
  const complete=total>0&&saved===total&&BANI_REQUIRED_IDS.every(id=>readyIds.has(id));
  $('allOfflineBaniStatus').textContent=total?('Offline Banis: '+saved+'/'+total+(complete?' · all published catalog entries installed':' · setup incomplete')):('Saved Banis: '+installed.length+' · full catalog not yet verified');
+ if(window.gbRefreshQuickBani)window.gbRefreshQuickBani();
  return {saved:total?saved:installed.length,total,complete}
 }
 async function installAllBanis(paused){
@@ -3328,6 +3329,74 @@ if(!isSearcher&&!isDisplayPicker&&window.GurbaniWireless){
   else if(m.type==='poh-only-changed'&&m.token===myToken&&typeof m.only==='boolean'){deviceSettings(key).pohOnly=m.only;persistDeviceSettings();renderDevices()}
  };
 }
+
+// Keep original buttons and handlers; pin, hide and reorder them without deleting any Bani.
+if(!isSearcher&&!isDisplayPicker){
+ const bar=$('baniQuickActions'),defaults=[...bar.querySelectorAll('button[id]')].map(b=>b.id),original=new Map([...bar.querySelectorAll('button[id]')].map(b=>[b.id,b]));
+ const pref='gb-bani-quick-order-v2';
+ let order=stored(pref,null);if(!Array.isArray(order))order=defaults.slice();
+ order=[...new Set(order.filter(x=>typeof x==='string'))];
+ let editing=false;
+ const more=document.createElement('button');more.id='gbBaniMore';more.type='button';more.textContent='ਹੋਰ ਬਾਣੀਆਂ · More';more.dataset.gbApproved='more';
+ const panel=document.createElement('section');panel.id='gbBaniMorePanel';panel.hidden=true;
+ const heading=document.createElement('strong');heading.textContent='ਸਾਰੀਆਂ ਬਾਣੀਆਂ · All Banis';
+ const tools=document.createElement('div');tools.className='row';
+ function control(text,icon,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.dataset.gbApproved=icon;b.onclick=fn;return b}
+ const edit=control('Customize','customize',()=>{editing=!editing;edit.textContent=editing?'Done · Save':'Customize';draw()});edit.id='gbBaniCustomize';
+ const reset=control('Reset','refresh',()=>{order=defaults.slice();save()});reset.id='gbBaniReset';
+ const close=control('Close','remove',()=>{panel.hidden=true;editing=false;edit.textContent='Customize'});
+ tools.append(edit,reset,close);
+ const filter=document.createElement('input');filter.type='search';filter.placeholder='ਬਾਣੀ ਖੋਜੋ / Find Bani';filter.setAttribute('aria-label','Filter Banis');filter.oninput=()=>draw();
+ const list=document.createElement('div');panel.append(heading,tools,filter,list);bar.after(panel);
+ const catalogButtons=new Map();
+ function catalog(){
+  const rows=Array.isArray(allBaniCatalog)?allBaniCatalog:[];
+  const duplicateIds=new Set(NITNEM_SOURCES.map(row=>Number(row[1])));
+  return rows.filter(r=>!duplicateIds.has(Number(r.id))).map(r=>({key:'bani:'+r.id,title:r.title||r.english||('Bani '+r.id),english:r.english||'',id:Number(r.id)}));
+ }
+ async function openCatalog(item){
+  const saved=await offlineGet('banis',item.id).catch(()=>null);
+  if(!saved?.data){status('ਬਾਣੀ ਹਾਲੇ download ਨਹੀਂ ਹੋਈ। Complete Database Setup first.');return}
+  const items=normalizeBaniResult(saved.data);
+  if(!items.length)return status('Saved Bani incomplete.');
+  ++searchNonce;setReading(items,item.title,null);status(item.title+' · Offline');
+ }
+ function syncBar(){
+  const entries=catalog();const byKey=new Map(entries.map(e=>[e.key,e]));
+  for(const [key,b] of original)b.hidden=!order.includes(key);
+  for(const [key,b] of catalogButtons)b.hidden=true;
+  for(const key of order){
+   let b=original.get(key);
+   if(!b&&byKey.has(key)){
+    b=catalogButtons.get(key);if(!b){const e=byKey.get(key);b=control(e.title,'book',()=>openCatalog(e));catalogButtons.set(key,b)}
+   }
+   if(b){b.hidden=false;bar.append(b)}
+  }
+  bar.append(more);
+ }
+ function save(){put(pref,order);syncBar();draw()}
+ function shift(key,delta){const n=order.indexOf(key),to=n+delta;if(n<0||to<0||to>=order.length)return;[order[n],order[to]]=[order[to],order[n]];save()}
+ function draw(){
+  list.replaceChildren();const rows=[...original].map(([key,b])=>({key,title:b.textContent.trim(),english:b.title,button:b})).concat(catalog());
+  const q=filter.value.trim().toLowerCase(),ordered=rows.slice().sort((a,b)=>{const ai=order.indexOf(a.key),bi=order.indexOf(b.key);return (ai<0?9999:ai)-(bi<0?9999:bi)});
+  for(const item of ordered){
+   if(q&&!(item.title+' '+(item.english||'')).toLowerCase().includes(q))continue;
+   const row=document.createElement('div');row.className='gb-bani-row';
+   const open=control(item.title,item.button?.dataset.gbIcon||'book',()=>{if(item.button)item.button.click();else openCatalog(item)});open.className='gb-bani-open';row.append(open);
+   if(editing){
+    const pinned=order.includes(item.key);
+    row.append(control(pinned?'ਹਟਾਓ':'ਜੋੜੋ',pinned?'remove':'add',()=>{order=pinned?order.filter(k=>k!==item.key):[...order,item.key];save()}));
+    if(pinned){const up=control('↑','move',()=>shift(item.key,-1)),down=control('↓','move',()=>shift(item.key,1));up.disabled=order.indexOf(item.key)===0;down.disabled=order.indexOf(item.key)===order.length-1;row.append(up,down)}
+   }
+   list.append(row)
+  }
+  if(!catalog().length){const p=document.createElement('p');p.className='small';p.textContent='Additional Banis appear after the BaniDB catalog is downloaded.';list.append(p)}
+ }
+ more.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)draw()};
+ window.gbRefreshQuickBani=()=>{syncBar();if(!panel.hidden)draw()};
+ syncBar();
+}
+
 renderDevices();start();
 </script><script src="gurbani-desktop-fullscreen.js?v=5" defer></script></body></html>
 

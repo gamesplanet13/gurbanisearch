@@ -22,7 +22,7 @@
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false"/>
     <uses-feature android:name="android.hardware.wifi" android:required="false"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
-    <application android:enableOnBackInvokedCallback="false" android:icon="@drawable/brand_launcher" android:roundIcon="@drawable/brand_launcher" android:banner="@drawable/tv_banner" android:theme="@android:style/Theme.Material.NoActionBar"
+    <application android:enableOnBackInvokedCallback="false" android:icon="@drawable/approved_launcher" android:roundIcon="@drawable/approved_launcher" android:banner="@drawable/tv_banner" android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="@string/app_name" android:usesCleartextTraffic="false"
         android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true"
