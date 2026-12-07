@@ -1,5 +1,5 @@
 /* Games Planet Gurbani — offline app shell. Search corpus stored in IndexedDB by Controller. */
-const VERSION='gurbani-shell-2026-12-08-kirtan-v52';
+const VERSION='gurbani-shell-2026-12-08-kirtan-v53';
 const CORE=[
  './gurbani-kirtan-match.js',
  './assets/brand/obs.svg','./assets/brand/monitor.svg',

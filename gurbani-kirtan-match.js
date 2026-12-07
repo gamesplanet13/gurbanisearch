@@ -8,13 +8,13 @@ function phrases(text){
  const words=normalize(text).split(' ').filter(Boolean).slice(-18);
  if(words.length<4)return [];
  const out=[];
- for(const size of [Math.min(words.length,8),6,4]){
+ // Mix long and short windows so a single misheard word cannot block every query.
+ for(const size of [...new Set([Math.min(words.length,8),4,6])]){
   if(size>words.length)continue;
-  for(let i=words.length-size;i>=0&&out.length<12;i--){
+  const offsets=[words.length-size,0,Math.floor((words.length-size)/2)];
+  for(const i of offsets){
    const q=words.slice(i,i+size).join(' ');
    if(!out.includes(q))out.push(q);
-   if(size===8&&out.length>=3)break;
-   if(size===6&&out.length>=6)break;
   }
  }
  return out;
