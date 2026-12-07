@@ -10,6 +10,7 @@ function decorate(button){
  if(/delete|trash/.test(name))spec=['trash','red'];
  else if(/fullscreen/.test(name))spec=['fullscreen','blue'];
  else if(/update/.test(name))spec=['update','purple'];
+ else if(/kirtanlistenstart/.test(name))spec=['record','green'];
  else if(/keyboard/.test(name))spec=['keyboard','teal'];
  else if(/poh|pamphlet|program|samagam/.test(name))spec=['calendar','amber'];
  else if(/history/.test(name))spec=['history','purple'];

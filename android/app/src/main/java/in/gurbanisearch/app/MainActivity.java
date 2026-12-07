@@ -27,6 +27,8 @@ public class MainActivity extends SessionActivity {
     private WebView web;
     private static final int FILE_PICKER_REQUEST=3804;
     private static final int CAMERA_PERMISSION_REQUEST=3805;
+    private static final int KIRTAN_PERMISSION_REQUEST=3806;
+    private KirtanListening kirtan;
     private PermissionRequest pendingMediaPermission;
     private ValueCallback<Uri[]> fileCallback;
     private Updater updater;
@@ -172,6 +174,8 @@ public class MainActivity extends SessionActivity {
             apkShare = new ApkShare(this);
             wirelessOutput = new WirelessOutput();
             web.addJavascriptInterface(wirelessOutput, "GurbaniWireless");
+            kirtan=new KirtanListening();
+            web.addJavascriptInterface(kirtan,"GurbaniKirtan");
         }
         web.addJavascriptInterface(new DisplayTools(), "GurbaniDisplayTools");
         setContentView(frame);
@@ -331,6 +335,95 @@ public class MainActivity extends SessionActivity {
         void close(){closed=true;pending=false;if(picker!=null)picker.dismiss();stopAll();if(manager!=null)manager.unregisterDisplayListener(this);}
     }
 
+    // Foreground-only bounded Punjabi speech recognition. Not a dedicated singing model.
+    public final class KirtanListening {
+        private android.speech.SpeechRecognizer recognizer;
+        private final android.os.Handler handler=new android.os.Handler(android.os.Looper.getMainLooper());
+        private boolean active,allowOnline,awaitingPermission;
+        private long deadline;
+        private int consecutiveErrors;
+        private void event(String state,String detail){
+            if(web!=null&&isNearbyPage())web.evaluateJavascript("window.gbKirtanEvent&&window.gbKirtanEvent("
+                +org.json.JSONObject.quote(state)+","+org.json.JSONObject.quote(detail)+")",null);
+        }
+        @android.webkit.JavascriptInterface public void start(boolean online){
+            runOnUiThread(()->{
+                if(!isNearbyPage()||active||awaitingPermission)return;
+                allowOnline=online;
+                if(Build.VERSION.SDK_INT>=23&&checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){
+                    awaitingPermission=true;requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},KIRTAN_PERMISSION_REQUEST);return;
+                }
+                begin();
+            });
+        }
+        @android.webkit.JavascriptInterface public void stop(){runOnUiThread(()->finish(false,""));}
+        void permissionsChanged(boolean granted){
+            if(!awaitingPermission)return;awaitingPermission=false;
+            if(granted&&isNearbyPage())begin();else event("error","Microphone permission denied.");
+        }
+        private void begin(){
+            if(!isNearbyPage())return;
+            active=true;deadline=android.os.SystemClock.elapsedRealtime()+120000;consecutiveErrors=0;
+            try{
+                if(!allowOnline){
+                    if(Build.VERSION.SDK_INT<31||!android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(MainActivity.this)){
+                        finish(true,"On-device speech recognition unavailable. Install Punjabi speech data or enable online recognition.");return;
+                    }
+                    recognizer=android.speech.SpeechRecognizer.createOnDeviceSpeechRecognizer(MainActivity.this);
+                }else{
+                    if(!android.speech.SpeechRecognizer.isRecognitionAvailable(MainActivity.this)){finish(true,"No Android speech recognition service installed.");return;}
+                    recognizer=android.speech.SpeechRecognizer.createSpeechRecognizer(MainActivity.this);
+                }
+                recognizer.setRecognitionListener(new android.speech.RecognitionListener(){
+                    public void onReadyForSpeech(Bundle p){if(active)event("listening","Listening to Kirtan…");}
+                    public void onBeginningOfSpeech(){}
+                    public void onRmsChanged(float r){}
+                    public void onBufferReceived(byte[] b){}
+                    public void onEndOfSpeech(){}
+                    public void onError(int error){
+                        if(!active)return;
+                        if(error==android.speech.SpeechRecognizer.ERROR_NO_MATCH||error==android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT){
+                            schedule();return;
+                        }
+                        if(error==android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY&&++consecutiveErrors<3){schedule();return;}
+                        finish(true,"Punjabi recognition unavailable or interrupted (code "+error+"). Check speech language and microphone settings.");
+                    }
+                    public void onResults(Bundle results){
+                        if(!active)return;consecutiveErrors=0;
+                        java.util.ArrayList<String> texts=results.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                        if(texts!=null&&!texts.isEmpty())event("text",texts.get(0));
+                        schedule();
+                    }
+                    public void onPartialResults(Bundle p){}
+                    public void onEvent(int t,Bundle p){}
+                });
+                handler.postDelayed(()->finish(true,"Listening session ended. Tap Start to continue."),120000);
+                listen();
+            }catch(RuntimeException e){finish(true,"Speech recognition could not start: "+e.getMessage());}
+        }
+        private void schedule(){
+            if(active)handler.postDelayed(this::listen,1500);
+        }
+        private void listen(){
+            if(!active||recognizer==null)return;
+            if(!isNearbyPage()||android.os.SystemClock.elapsedRealtime()>=deadline){finish(true,"Listening session ended.");return;}
+            Intent intent=new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,"pa-IN");
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE,!allowOnline);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS,false);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS,3);
+            try{recognizer.startListening(intent);}catch(RuntimeException e){finish(true,"Speech recognition could not listen.");}
+        }
+        void finish(boolean notify,String message){
+            boolean wasActive=active||awaitingPermission;
+            active=false;awaitingPermission=false;handler.removeCallbacksAndMessages(null);
+            if(recognizer!=null){try{recognizer.cancel();recognizer.destroy();}catch(RuntimeException ignored){}recognizer=null;}
+            if(notify&&wasActive)event("stopped",message);
+        }
+        void pause(){if(active)finish(true,"App left foreground. Microphone stopped.");}
+    }
+
     private void openStartPage() {
         if (bundledPageUrl == null) {
             web.loadUrl(SITE + startPage + "?app=" + BuildConfig.VERSION_CODE);
@@ -441,6 +534,7 @@ public class MainActivity extends SessionActivity {
     }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results){
         super.onRequestPermissionsResult(requestCode,permissions,results);
+        if(requestCode==KIRTAN_PERMISSION_REQUEST&&kirtan!=null){kirtan.permissionsChanged(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED);return;}
         if (requestCode == NearbyDisplays.PERMISSION_REQUEST && nearby != null) {
             nearby.permissionsChanged();
             return;
@@ -492,11 +586,13 @@ public class MainActivity extends SessionActivity {
         if(web!=null)web.evaluateJavascript("if(window.gbConnectionResume)window.gbConnectionResume();if(window.gbRefreshDisplayDiscovery)window.gbRefreshDisplayDiscovery()",null);
     }
     @Override protected void onPause() {
+        if(kirtan!=null)kirtan.pause();
         if (updater != null) updater.pause();
         if (apkShare != null) apkShare.pause();
         super.onPause();
     }
     @Override protected void onDestroy() {
+        if(kirtan!=null)kirtan.finish(false,"");
         if(pendingMediaPermission != null){pendingMediaPermission.deny();pendingMediaPermission=null;}
         if(fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
         if(wirelessOutput!=null) wirelessOutput.close();
@@ -506,6 +602,7 @@ public class MainActivity extends SessionActivity {
         if(cameraRecording!=null) cameraRecording.close();
         if(web!=null) {
             web.removeJavascriptInterface("GurbaniWireless");
+            web.removeJavascriptInterface("GurbaniKirtan");
             web.removeJavascriptInterface("GurbaniWifi");
             web.removeJavascriptInterface("GurbaniNearby");
             web.removeJavascriptInterface("GurbaniUpdates");
