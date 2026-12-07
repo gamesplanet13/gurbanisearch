@@ -208,7 +208,7 @@ html.display-picker body{background:#101827}
  <p id="searcherLinkStatus" role="status"></p>
 </section>
 <section class="card" id="connectCard"><h2><span lang="pa">ਜੁੜੀਆਂ ਸਕ੍ਰੀਨਾਂ</span> · <span lang="en">Connected Displays</span></h2><div class="row"><div class="grow"><span class="muted"><span lang="pa">ਤੁਹਾਡਾ ਕੰਟਰੋਲ ਕੋਡ</span> · <span lang="en">Your Controller code</span></span><div id="code" class="code">•••••</div></div><span id="connStatus" class="muted">Connecting…</span></div><div class="row"><input id="newControllerCode" class="grow" inputmode="numeric" maxlength="5" placeholder="ਨਵਾਂ ਕੰਟਰੋਲ ਕੋਡ / New Controller code"><button id="changeControllerCode"><span lang="pa">ਕੋਡ ਬਦਲੋ</span> · <span lang="en">Change code</span></button></div><div class="row"><button id="searchWifi" class="primary"><span lang="pa">ਵਾਈ-ਫਾਈ ’ਤੇ ਸਕ੍ਰੀਨਾਂ ਲੱਭੋ</span> · <span lang="en">Search Wi-Fi Displays</span></button></div><p id="wifiStatus" class="small" aria-live="polite"><span lang="pa">ਇੱਕੋ ਵਾਈ-ਫਾਈ ’ਤੇ ਪ੍ਰੋਜੈਕਸ਼ਨ ਜਾਂ ਗ੍ਰੰਥ ਵਿਊ ਲੱਭੋ।</span><br><span lang="en">Find Projection or Granth View on the same Wi-Fi.</span></p><div id="wifiResults"></div><div class="row"><input id="pairCode" placeholder="ਸਕ੍ਰੀਨ ਦਾ ਕੋਡ / Display code" aria-label="ਸਕ੍ਰੀਨ ਦਾ 5 ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ / 5-digit display code" inputmode="numeric" maxlength="5" class="grow"><button id="pair" class="primary"><span lang="pa">ਜੋੜੋ</span> · <span lang="en">Connect</span></button></div><p class="small"><span lang="pa">ਸਕ੍ਰੀਨ ਦਾ ਪੰਜ ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ ਇੱਥੇ ਪਾਓ ਜਾਂ ਕੰਟਰੋਲ ਕੋਡ ਸਕ੍ਰੀਨ ਵਿੱਚ ਪਾਓ।</span><br><span lang="en">Enter the five-digit display code here, or enter the Controller code on the display.</span></p><p id="pairStatus" class="small" aria-live="polite">Connecting…</p><div id="devices"></div></section>
-<section class="card" id="searchCard"><h2>Search Gurbani</h2><div class="row"><label for="corpusSource" class="small">Source</label><select id="corpusSource" class="grow"><option value="all">All Sources</option><option value="G">Sri Guru Granth Sahib Ji</option><option value="D">Sri Dasam Granth</option><option value="B">Bhai Gurdas Ji Vaaran</option><option value="N">Bhai Nand Lal Ji</option><option value="A">Amrit Keertan</option><option value="S">Bhai Gurdas Singh Ji Vaaran</option><option value="R">Rehatnamas / Panthic Sources</option></select></div><div class="row"><select id="keyboard" hidden aria-label="Keyboard language"><option value="en">English</option><option value="pa">Gurmukhi</option><option value="hi">Hindi</option></select><button id="keyboardToggle" class="icon-btn" title="Open language keyboard" aria-label="Open language keyboard" aria-expanded="false">⌨</button><select id="searchType"><option value="7">First letters (English)</option><option value="0">First letters (Gurmukhi)</option><option value="2">Full word (Gurmukhi)</option><option value="4">Romanized word</option></select></div><div class="row"><input id="query" class="grow" placeholder="Type first letters (e.g. ddss)"><button id="search" class="primary icon-btn" title="Search Gurbani" aria-label="Search Gurbani">⌕</button></div><div id="onscreenKeyboard" hidden><div id="keyboardLanguages" class="row"><button type="button" data-lang="en">EN</button><button type="button" data-lang="pa">ਗੁਰਮੁਖੀ</button><button type="button" data-lang="hi">हिन्दी</button><button id="keyboardHide" type="button" aria-label="Close keyboard">✕</button></div><div id="keyboardKeys"></div></div><div class="quick-actions" id="baniQuickActions"><button id="waheguru" class="waheguru-quick" aria-label="Project animated Waheguru">ਵਾਹਿਗੁਰੂ ✨</button><button id="nitnem" title="Nitnem morning Banis">ਨਿਤਨੇਮ</button><button id="japji" title="Japji Sahib">ਜਪੁਜੀ</button><button id="jaap" title="Jaap Sahib">ਜਾਪ</button><button id="tavPrasad" title="Tav Prasad Savaiye">ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ</button><button id="deenan" title="Savaiye Deenan Ki Pratipal">ਦੀਨਨ ਕੀ ਪ੍ਰਤਿਪਾਲ</button><button id="chaupai" title="Chaupai Sahib">ਚੌਪਈ</button><button id="anandFull" title="Full Anand Sahib">ਅਨੰਦ ਸਾਹਿਬ</button><button id="anandSix" title="Anand Sahib Six Pauris">ਅਨੰਦ 6</button><button id="rehras" title="Rehras Sahib">ਰਹਿਰਾਸ</button><button id="sohila" title="Kirtan Sohila Sahib">ਸੋਹਿਲਾ</button><button id="asaVar" title="Asa Di Vaar">ਆਸਾ ਦੀ ਵਾਰ</button><button id="ardas" title="Ardas">ਅਰਦਾਸ</button><button id="sukhmani" title="Sukhmani Sahib">ਸੁਖਮਨੀ</button><button id="aapeSangat" title="ਆਪੇ ਸੰਗਤਿ ਸਦਿ ਬਹਾਲੈ">ਆਪੇ ਸੰਗਤਿ…</button><button id="sehaj" title="Sehaj Path">ਸਹਿਜ ਪਾਠ</button><button id="moolMantar" title="Mool Mantar">ਮੂਲ ਮੰਤਰ</button><button id="salokMahalla9" title="Salok Mahalla 9">ਸਲੋਕ ਮਹਲਾ ੯</button><button id="tenPatshahian" title="Names of the ten Gurus">ਦਸ ਪਾਤਸ਼ਾਹੀਆਂ</button><button id="fourSahibzaade" title="Names of the four Sahibzade">ਚਾਰ ਸਾਹਿਬਜ਼ਾਦੇ</button><button id="panjPyare" title="Names of the Panj Pyare">ਪੰਜ ਪਿਆਰੇ</button></div><details id="kirtanListenPanel" class="offline-tools"><summary>🎙 ਕੀਰਤਨ ਸੁਣ ਕੇ ਸ਼ਬਦ ਖੋਜੋ · Auto Listen (Beta)</summary><div class="row"><button type="button" id="kirtanListenStart">🎙 ਸੁਣਨਾ ਸ਼ੁਰੂ ਕਰੋ</button><button type="button" id="kirtanListenStop" disabled>ਬੰਦ ਕਰੋ</button></div><label class="small"><input type="checkbox" id="kirtanAllowOnline"> Allow online speech recognition (audio may be processed by the speech provider)</label><p class="small" id="kirtanListenStatus" role="status">ਮਾਈਕ ਚਾਲੂ ਕਰਨ ਤੋਂ ਬਾਅਦ ਹੀ ਸੁਣੇਗਾ। ਸਹੀ ਸ਼ਬਦ ਚੁਣ ਕੇ ਪ੍ਰੋਜੈਕਸ਼ਨ ਕਰੋ।</p><p id="kirtanTranscript" class="small" lang="pa" aria-live="polite"></p><div id="kirtanMatches" class="list" hidden></div><p class="small">Beta: Punjabi speech recognition may mishear sung Gurbani. On-device recognition depends on the phone's installed Punjabi model; no recordings are saved by this app. Listening stops after two minutes or when the app is left.</p></details><p id="searcherMessage" class="searcher-message" role="status" hidden></p><p id="pickerStatus" class="small" role="status"></p><div id="results" class="list" hidden></div><details class="offline-tools" id="offlineToolsDetails"><summary>Offline Library · Download &amp; Storage</summary><div class="row"><strong class="grow">Offline Gurbani Library</strong><span id="offlineBadge" class="small">Checking storage…</span></div><div class="row"><button id="offlineDownload" class="primary" title="Download Sri Guru Granth Sahib Ji Angs from Open Granth for offline search">↓ SGGS 1430 Angs</button><button id="offlineSourceDownload" class="primary" title="Save the chosen GitHub source pack on this device">↓ Selected Source</button><button id="offlineStop" title="Pause offline downloading">Ⅱ</button><button id="offlineRefresh" title="Check offline downloaded pages">↻</button></div><progress id="offlineProgress" value="0" max="1430"></progress><div class="row"><label class="small grow" for="offlineImport">Import vetted source pack (JSON)</label><input id="offlineImport" type="file" accept=".json,application/json" aria-label="Import locally saved scripture source pack"></div><div id="sourceAvailability" class="small" aria-live="polite"></div><p id="offlineMessage" class="small" aria-live="polite">Public-domain Gurbani text from Open Granth (Shabad OS source). Download once online; then search and read offline. English meaning is available when included in source.</p></details></section></div>
+<section class="card" id="searchCard"><h2>Search Gurbani</h2><div class="row"><label for="corpusSource" class="small">Source</label><select id="corpusSource" class="grow"><option value="all">All Sources</option><option value="G">Sri Guru Granth Sahib Ji</option><option value="D">Sri Dasam Granth</option><option value="B">Bhai Gurdas Ji Vaaran</option><option value="N">Bhai Nand Lal Ji</option><option value="A">Amrit Keertan</option><option value="S">Bhai Gurdas Singh Ji Vaaran</option><option value="R">Rehatnamas / Panthic Sources</option></select></div><div class="row"><select id="keyboard" hidden aria-label="Keyboard language"><option value="en">English</option><option value="pa">Gurmukhi</option><option value="hi">Hindi</option></select><button id="keyboardToggle" class="icon-btn" title="Open language keyboard" aria-label="Open language keyboard" aria-expanded="false">⌨</button><select id="searchType"><option value="7">First letters (English)</option><option value="0">First letters (Gurmukhi)</option><option value="2">Full word (Gurmukhi)</option><option value="4">Romanized word</option></select></div><div class="row"><input id="query" class="grow" placeholder="Type first letters (e.g. ddss)"><button id="search" class="primary icon-btn" title="Search Gurbani" aria-label="Search Gurbani">⌕</button></div><div id="onscreenKeyboard" hidden><div id="keyboardLanguages" class="row"><button type="button" data-lang="en">EN</button><button type="button" data-lang="pa">ਗੁਰਮੁਖੀ</button><button type="button" data-lang="hi">हिन्दी</button><button id="keyboardHide" type="button" aria-label="Close keyboard">✕</button></div><div id="keyboardKeys"></div></div><div class="quick-actions" id="baniQuickActions"><button id="waheguru" class="waheguru-quick" aria-label="Project animated Waheguru">ਵਾਹਿਗੁਰੂ ✨</button><button id="nitnem" title="Nitnem morning Banis">ਨਿਤਨੇਮ</button><button id="japji" title="Japji Sahib">ਜਪੁਜੀ</button><button id="jaap" title="Jaap Sahib">ਜਾਪ</button><button id="tavPrasad" title="Tav Prasad Savaiye">ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ</button><button id="deenan" title="Savaiye Deenan Ki Pratipal">ਦੀਨਨ ਕੀ ਪ੍ਰਤਿਪਾਲ</button><button id="chaupai" title="Chaupai Sahib">ਚੌਪਈ</button><button id="anandFull" title="Full Anand Sahib">ਅਨੰਦ ਸਾਹਿਬ</button><button id="anandSix" title="Anand Sahib Six Pauris">ਅਨੰਦ 6</button><button id="rehras" title="Rehras Sahib">ਰਹਿਰਾਸ</button><button id="sohila" title="Kirtan Sohila Sahib">ਸੋਹਿਲਾ</button><button id="asaVar" title="Asa Di Vaar">ਆਸਾ ਦੀ ਵਾਰ</button><button id="ardas" title="Ardas">ਅਰਦਾਸ</button><button id="sukhmani" title="Sukhmani Sahib">ਸੁਖਮਨੀ</button><button id="aapeSangat" title="ਆਪੇ ਸੰਗਤਿ ਸਦਿ ਬਹਾਲੈ">ਆਪੇ ਸੰਗਤਿ…</button><button id="sehaj" title="Sehaj Path">ਸਹਿਜ ਪਾਠ</button><button id="moolMantar" title="Mool Mantar">ਮੂਲ ਮੰਤਰ</button><button id="salokMahalla9" title="Salok Mahalla 9">ਸਲੋਕ ਮਹਲਾ ੯</button><button id="tenPatshahian" title="Names of the ten Gurus">ਦਸ ਪਾਤਸ਼ਾਹੀਆਂ</button><button id="fourSahibzaade" title="Names of the four Sahibzade">ਚਾਰ ਸਾਹਿਬਜ਼ਾਦੇ</button><button id="panjPyare" title="Names of the Panj Pyare">ਪੰਜ ਪਿਆਰੇ</button></div><details id="kirtanListenPanel" class="offline-tools"><summary>🎙 ਕੀਰਤਨ ਸੁਣ ਕੇ ਸ਼ਬਦ ਖੋਜੋ · Auto Listen (Beta)</summary><div class="row"><button type="button" id="kirtanListenStart">🎙 ਸੁਣਨਾ ਸ਼ੁਰੂ ਕਰੋ</button><button type="button" id="kirtanListenStop" disabled>ਬੰਦ ਕਰੋ</button></div><label class="small"><input type="checkbox" id="kirtanAllowOnline"> Allow online speech recognition (audio may be processed by the speech provider)</label><p class="small" id="kirtanListenStatus" role="status">ਮਾਈਕ ਚਾਲੂ ਕਰਨ ਤੋਂ ਬਾਅਦ ਹੀ ਸੁਣੇਗਾ। ਸਹੀ ਸ਼ਬਦ ਚੁਣ ਕੇ ਪ੍ਰੋਜੈਕਸ਼ਨ ਕਰੋ।</p><p id="kirtanTranscript" class="small" lang="pa" aria-live="polite"></p><div id="kirtanMatches" class="list" hidden></div><p class="small">Beta: Punjabi speech recognition may mishear sung Gurbani. On-device recognition depends on the phone's installed Punjabi model; no recordings are saved by this app. Listening stops after two minutes or when the app is left.</p></details><details id="allOfflineBaniPanel" class="offline-tools"><summary>ਸਾਰੀਆਂ ਬਾਣੀਆਂ · Offline Bani Library</summary><p class="small" id="allOfflineBaniStatus" role="status">Checking saved Banis…</p><div class="row"><select id="allOfflineBaniPicker" class="grow" aria-label="Choose an installed Bani"></select><button id="allOfflineBaniOpen" type="button">ਬਾਣੀ ਖੋਲ੍ਹੋ</button></div><button id="allOfflineBaniInstall" type="button">↓ Download all available Banis and sources</button><p class="small">BaniDB source · initial setup requires internet for material not bundled with the app. No download required to open saved Banis.</p><div id="allOfflineSourceStatus" class="small" role="status"></div></details><p id="searcherMessage" class="searcher-message" role="status" hidden></p><p id="pickerStatus" class="small" role="status"></p><div id="results" class="list" hidden></div><details class="offline-tools" id="offlineToolsDetails"><summary>Offline Library · Download &amp; Storage</summary><div class="row"><strong class="grow">Offline Gurbani Library</strong><span id="offlineBadge" class="small">Checking storage…</span></div><div class="row"><button id="offlineDownload" class="primary" title="Download Sri Guru Granth Sahib Ji Angs from Open Granth for offline search">↓ SGGS 1430 Angs</button><button id="offlineSourceDownload" class="primary" title="Save the chosen GitHub source pack on this device">↓ Selected Source</button><button id="offlineStop" title="Pause offline downloading">Ⅱ</button><button id="offlineRefresh" title="Check offline downloaded pages">↻</button></div><progress id="offlineProgress" value="0" max="1430"></progress><div class="row"><label class="small grow" for="offlineImport">Import vetted source pack (JSON)</label><input id="offlineImport" type="file" accept=".json,application/json" aria-label="Import locally saved scripture source pack"></div><div id="sourceAvailability" class="small" aria-live="polite"></div><p id="offlineMessage" class="small" aria-live="polite">Public-domain Gurbani text from Open Granth (Shabad OS source). Download once online; then search and read offline. English meaning is available when included in source.</p></details></section></div>
 <div><section class="card" id="shabadCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Shabad · Choose a Line <span id="readingAngLabel" class="reading-ang-label" hidden></span></h2><button id="projectionSwitch" class="icon-btn projection-enabled" type="button" title="Projection ON — click to turn off" aria-label="Projection ON" aria-pressed="true">▣</button><button id="closeReading" class="icon-btn icon-danger" type="button" title="Close opened Shabad / Path" aria-label="Close opened Shabad / Path">✕</button><button id="historyToggle" class="icon-btn" type="button" aria-expanded="false" title="Recent Shabads History" aria-label="Recent Shabads History">☷</button></div><section class="card" id="historyCard" hidden><div class="row" style="justify-content:space-between"><strong>Recent Shabads</strong><button id="historyClose" type="button">✕</button></div><div id="historyList"></div></section><div class="row"><button id="mainLine" class="primary icon-btn" title="Go to Main Line" aria-label="Go to Main Line">⌂</button><span id="mainLabel" class="small">Main: —</span></div><p class="small">Tap any line to project; use ☆ to set that line as Main.</p><div id="readingNavigator" hidden><div class="small" id="readingKindLabel"></div><div id="sukhmaniNavigation" hidden class="row"><button id="prevSalok" class="icon-btn" title="Previous Salok" aria-label="Previous Salok">◀</button><input id="salokNumber" type="number" min="1" max="24" inputmode="numeric" placeholder="Salok 1–24" style="width:120px"><button id="openSalok" class="icon-btn" title="Open selected Salok" aria-label="Open selected Salok">↵</button><button id="nextSalok" class="icon-btn" title="Next Salok" aria-label="Next Salok">▶</button><span id="salokPosition" class="small"></span></div><div id="asaNavigation" class="row" style="flex-wrap:wrap" hidden><button id="prevPauri">Previous Chhakka</button><label>Chhakka <input id="pauriNumber" type="number" min="1" max="24" inputmode="numeric" value="1"></label><button id="openPauri">Open</button><button id="nextPauri">Next Chhakka</button><span id="pauriPosition"></span></div><div id="sehajNavigation" hidden><div class="row"><input id="angInput" type="number" min="1" max="1430" inputmode="numeric" placeholder="Custom Ang 1–1430" class="grow"><button id="angSearch" class="icon-btn" title="Open selected Ang" aria-label="Open selected Ang">↵</button><button id="prevAng" class="icon-btn" title="Previous Ang" aria-label="Previous Ang">◀</button><button id="nextAng" class="icon-btn" title="Next Ang" aria-label="Next Ang">▶</button></div></div></div><div id="lines" class="list"></div><div class="row"><button id="previous" class="icon-btn" type="button" title="Previous line" aria-label="Previous line">◀</button><button id="next" class="icon-btn" type="button" title="Next line" aria-label="Next line">▶</button><button id="previousShabad" class="icon-btn" type="button" title="Previous searched Shabad" aria-label="Previous searched Shabad">↶</button><button id="nextShabad" class="icon-btn" type="button" title="Next visited Shabad" aria-label="Next visited Shabad" disabled>↷</button><button id="pohNow" class="icon-btn" type="button" aria-pressed="false" title="Show Poh pamphlet now" aria-label="Show Poh pamphlet now">▤</button><button id="clear" class="icon-btn icon-danger" type="button" title="Clear projection" aria-label="Clear projection">⌫</button></div></section>
 <details class="card" id="fontCard"><summary>Defaults for new displays</summary><p class="small">For connected screens, open ⚙ Settings beside each device. These presets do not overwrite other devices.</p><label class="field">Gurbani size <span id="vsLabel">64</span> px<input type="range" id="vs" min="24" max="360" value="64"></label><label class="field">Hindi shabad size <span id="hsvLabel">64</span> px<input type="range" id="hsv" min="24" max="360" value="64"></label><label class="field">English shabad size <span id="esvLabel">64</span> px<input type="range" id="esv" min="24" max="360" value="64"></label><label class="field">English meaning size <span id="enLabel">28</span> px<input type="range" id="enSize" min="16" max="180" value="28"></label><label class="field">Punjabi meaning size <span id="paLabel">28</span> px<input type="range" id="paSize" min="16" max="180" value="28"></label><label class="field">Hindi meaning size <span id="hiLabel">28</span> px<input type="range" id="hiSize" min="16" max="180" value="28"></label><label class="field">Projection line spacing <span id="projectionSpacingLabel">135</span>%<input type="range" id="projectionSpacing" min="90" max="220" step="5" value="135"></label><h2>Projection display</h2><label><input type="checkbox" id="projectionFit" checked> Auto-fit full screen</label><label><input type="checkbox" id="projectionLari"> ਲੜੀਵਾਰ (Larrivaar)</label><label><input type="checkbox" id="projectionFlow"> Continuous shabad lines</label><label><input type="checkbox" id="projectionPause"> Colour words before punctuation</label><h2>Granth View Settings</h2><label><input type="checkbox" id="bookLari"> ਲੜੀਵਾਰ (Larrivaar)</label><label><input type="checkbox" id="bookFlow"> Continuous shabad lines</label><label><input type="checkbox" id="bookPause"> Colour words before punctuation</label><label class="field">Book font <span id="bookSizeLabel">30</span> px<input type="range" id="bookSize" min="14" max="85" value="30"></label><label class="field">Granth line spacing <span id="bookSpacingLabel">160</span>%<input type="range" id="bookSpacing" min="90" max="220" step="5" value="160"></label><p class="small">Changes apply to selected Granth View screens and are saved.</p><label><input id="clock" type="checkbox"> Show clock (top left)</label><p class="small">Font size changes live. No Apply needed.</p><p id="status" class="muted">Ready.</p><p class="small">Last projected line remains on the display when controller disconnects. Reconnection needs the Projection tab to remain open and online.</p></details></div></main><footer class="gp-credit">Developed by Rajinder Singh · <a href="mailto:harjas.info@gmail.com">harjas.info@gmail.com</a> · 2026</footer><aside id="functionsMenu" hidden><div class="row" style="justify-content:space-between"><strong>Functions</strong><button id="closeMenu">✕</button></div><div id="menuOptions"><details id="cameraMenu"><summary>📹 Live Camera</summary>
  <p class="small"><span lang="pa">ਦੂਜੇ ਫੋਨ ’ਤੇ ਕੈਮਰਾ ਐਪ ਖੋਲ੍ਹੋ, ਕੈਮਰੇ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ ਅਤੇ ਉਸ ਦਾ ਪੰਜ ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ ਇੱਥੇ ਪਾਓ।</span><br><span lang="en">On another phone open <a href="camera.html" target="_blank" rel="noopener">Camera Phone</a>, enable camera permission and enter its 5-digit code here.</span></p>
@@ -1386,7 +1386,7 @@ $('closeReading').onclick=()=>{
 /* Keep the downloaded corpus and full Shabad boundaries available in IndexedDB. */
 const OFFLINE_DB_NAME='gamesplanet-gurbani-offline-v1';
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
-const OFFLINE_DB_VERSION=3;
+const OFFLINE_DB_VERSION=4;
 let offlineDbPromise=null,offlineStopRequested=false,offlineDownloading=false,offlineCount=0,offlineIndexedCount=0;
 function offlineDb(){
  if(offlineDbPromise)return offlineDbPromise;
@@ -1398,7 +1398,8 @@ function offlineDb(){
    if(!db.objectStoreNames.contains('angs'))db.createObjectStore('angs',{keyPath:'number'});
    if(!db.objectStoreNames.contains('requests'))db.createObjectStore('requests',{keyPath:'url'});
    if(!db.objectStoreNames.contains('corpora'))db.createObjectStore('corpora',{keyPath:'key'});
-   if(!db.objectStoreNames.contains('fastIndex'))db.createObjectStore('fastIndex',{keyPath:'key'})
+   if(!db.objectStoreNames.contains('fastIndex'))db.createObjectStore('fastIndex',{keyPath:'key'});
+   if(!db.objectStoreNames.contains('banis'))db.createObjectStore('banis',{keyPath:'id'});
   };
   req.onsuccess=()=>resolve(req.result);
   req.onerror=()=>reject(req.error||Error('Offline storage failed'));
@@ -1467,6 +1468,19 @@ async function fetchBaniDbJson(url,timeout=8000){
  }finally{clearTimeout(timer)}
 }
 async function offlineLoadJson(url){
+ // Never make an online request for an already installed resource.
+ const angMatch=url.match(/\/v2\/angs\/(\d+)\/G(?:\?|$)/);
+ if(angMatch){
+  const local=await offlineGet('angs',Number(angMatch[1])).catch(()=>null);
+  if(local?.page?.length)return {page:local.page,count:local.page.length};
+ }
+ const baniMatch=url.match(/\/v2\/banis\/(\d+)$/);
+ if(baniMatch){
+  const local=await offlineGet('banis',Number(baniMatch[1])).catch(()=>null);
+  if(local?.data?.verses?.length)return local.data;
+ }
+ const localResponse=await offlineGet('requests',url).catch(()=>null);
+ if(localResponse?.data)return localResponse.data;
  if(navigator.onLine===false){
   const local=await offlineGet('requests',url).catch(()=>null);
   if(local?.data)return local.data;
@@ -1607,7 +1621,11 @@ async function offlineSearch(query,type,limit=40){
    }
   }
  }
- for(const corpus of await offlineSourceRecords()){
+ const availableCorpora=await offlineSourceRecords();
+ const completeSources=new Set();
+ for(const k of ['A','S','R','N']){const state=await offlineGet('requests','gb-source-pages-v1:'+k).catch(()=>null);if(state?.data?.complete)completeSources.add(k)}
+ for(const corpus of availableCorpora){
+  if(completeSources.has(corpus.source)&&String(corpus.key).includes(':shabados-'))continue;
   if(source!=='all'&&source!==corpus.source)continue;
   if((counts[corpus.source]||0)>=limit)continue;
   for(let i=0;i<corpus.lines.length;i++){
@@ -1643,7 +1661,7 @@ async function fetchLatestPack(path){
  const manifest=path==='manifest.json';
  const local='data/offline-packs/'+path;
  const remote=latestPackBase+path+(manifest?'?v='+Math.floor(Date.now()/60000):'');
- for(const url of manifest?[remote,local]:[local,remote]){
+ for(const url of [local,remote]){
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),10000);
   try{
@@ -1697,7 +1715,7 @@ async function readGithubPackManifest(){
 async function installGithubOfflineSource(src=corpusSource(),manifest=null){
  if(src==='all')return status('Choose a specific source first (Dasam / Bhai Gurdas / Bhai Nand Lal)');
  if(src==='G')return downloadOfflineLibrary();
- if(navigator.onLine===false)return status('Connect to internet once to save selected source');
+ // APK-bundled packs can be installed without any internet connection.
  if(offlineDownloading)return status('Another offline download is already running');
  offlineDownloading=true;offlineStopRequested=false;
  $('offlineSourceDownload').disabled=true;
@@ -1994,41 +2012,7 @@ $('search').onclick=async()=>{
  catch(e){console.warn('Local search unavailable',e)}
  if(nonce!==searchNonce)return;
  renderSearchResults(local,true);
- if(navigator.onLine===false){status(local.length+' offline matches · only installed sources available');return}
- const wanted=source==='all'?['G','D','B','N','A','S','R']:[source];
- let manifest=null;
- try{manifest=await readGithubPackManifest()}catch(_){}
- if(nonce!==searchNonce)return;
- const missing=[];
- for(const k of wanted){
-  const complete=k==='G'?offlineIndexedCount===1430:!!manifest&&await sourcePackInstalled(k,manifest).catch(()=>false);
-  if(!complete||type==='4')missing.push(k)
- }
- if(nonce!==searchNonce)return;
- if(!missing.length){status(local.length+' matches from installed sources');return}
- status(local.length+' offline matches · checking additional sources online…');
- const seen=new Set();
- function key(row,k){return k+':'+String(explicitShabadId(row)||'')+':'+String(searchVerseId(row)||'')+':'+verse(row).normalize('NFC').replace(/[\s\u200B-\u200D\uFEFF।॥|]/g,'')}
- local.forEach(item=>seen.add(key(item.row,item.source)));
- const merged=local.slice();
- const jobs=await Promise.allSettled(missing.map(async k=>{
-  const data=verses(await loadJson('https://api.banidb.com/v2/search/'+encodeURIComponent(q)+'?searchtype='+type+'&source='+encodeURIComponent(k)+'&results=40'));
-  if(!Array.isArray(data))throw Error('Invalid search response');
-  return {k,data}
- }));
- if(nonce!==searchNonce)return;
- for(const job of jobs){
-  if(job.status!=='fulfilled')continue;
-  for(const row of job.value.data){
-   const k=job.value.k,id=key(row,k);
-   if(!verse(row)||seen.has(id))continue;
-   seen.add(id);merged.push({online:true,row,source:k})
-  }
- }
- renderSearchResults(merged,false,true);
- const failed=jobs.filter(job=>job.status==='rejected').length;
- status(merged.length+' matches · '+local.length+' offline · '+(merged.length-local.length)+' additional online'+(failed?' · '+failed+' source(s) unavailable':''))
-
+ status(local.length+' offline matches · Installed Gurbani only. Complete Database Setup for missing sources.');
 };
 
 /* Kirtan live search is explicit opt-in, bounded, and does not overwrite manual reading. */
@@ -2156,12 +2140,62 @@ function scheduleDatabaseSync(delay){
  clearTimeout(automaticInstallTimer);
  automaticInstallTimer=setTimeout(autoInstallDatabase,delay);
 }
+
+async function installAdditionalSourcePages(paused){
+ const keys=['A','S','R','N'];
+ const progress=[];
+ for(const key of keys){
+  if(paused()||navigator.onLine===false)break;
+  const stateKey='gb-source-pages-v1:'+key;
+  let state=await offlineGet('requests',stateKey).catch(()=>null);
+  if(state?.data?.complete){progress.push(SOURCE_META[key].label+' ready');continue}
+  const s=state?.data||{next:1,part:1,carry:[],count:0,complete:false};
+  const saveState=()=>offlineStore('requests','readwrite',store=>store.put({url:stateKey,data:s,updatedAt:Date.now()}));
+  const flush=async rows=>{
+   if(!rows.length)return;
+   const packKey=key+':banidb-pages-'+String(s.part).padStart(5,'0');
+   await offlineStore('corpora','readwrite',store=>store.put({key:packKey,source:key,title:SOURCE_META[key].label,citation:'BaniDB API · https://api.banidb.com/v2/angs/{page}/'+key,lines:rows,updatedAt:Date.now()}));
+   s.part++;s.count+=rows.length;cachedOfflineCorpora=null;offlineIndexPromise=null;
+  };
+  try{
+   for(let requests=0;requests<20000&&!paused()&&navigator.onLine!==false&&!s.complete;requests++){
+    const n=Number(s.next);
+    if(!Number.isInteger(n)||n<1)throw Error('Invalid page cursor');
+    const data=await fetchBaniDbJson('https://api.banidb.com/v2/angs/'+n+'/'+key,25000);
+    const page=data?.page;
+    if(!Array.isArray(page)||!page.length||Number(data.count)!==page.length||page.some(row=>!verse(row)||!explicitShabadId(row)))throw Error('Incomplete or ungrouped source page '+n);
+    const src=data.source?.sourceId??data.source?.id;
+    if(src&&String(src)!==key)throw Error('Source mismatch');
+    if(!data.navigation||!Object.prototype.hasOwnProperty.call(data.navigation,'next'))throw Error('Source navigation unavailable');
+    const next=data.navigation.next==null?null:Number(data.navigation.next);
+    if(next!==null&&(!Number.isInteger(next)||next<=n))throw Error('Invalid source page order');
+    const all=[...s.carry,...page];
+    if(next===null){await flush(all);s.carry=[];s.complete=true;s.next=null;}
+    else{
+     let cut=all.length;
+     const last=String(explicitShabadId(all.at(-1)));
+     while(cut>0&&String(explicitShabadId(all[cut-1]))===last)cut--;
+     if(cut>=700){await flush(all.slice(0,cut));s.carry=all.slice(cut);}
+     else s.carry=all;
+     s.next=next;
+    }
+    await saveState();
+    $('allOfflineSourceStatus').textContent=SOURCE_META[key].label+' · '+s.count+' lines saved'+(s.complete?' · complete':' · page '+n);
+    if(!s.complete)await sleepOffline(700);
+   }
+   progress.push(SOURCE_META[key].label+(s.complete?' ready':' incomplete'));
+  }catch(e){progress.push(SOURCE_META[key].label+' unavailable/incomplete');console.warn(key,e)}
+ }
+ $('allOfflineSourceStatus').textContent=progress.join(' · ');
+ await refreshSourcesAvailability()
+}
+
 async function autoInstallDatabase(force=false){
  if(!force&&localStorage.getItem('gb-offline-autodownload-paused')==='yes')return;
- if(automaticInstallRunning||offlineDownloading||navigator.onLine===false)return;
+ if(automaticInstallRunning||offlineDownloading)return;
  automaticInstallRunning=true;
  let needsRetry=false;
- const paused=()=>localStorage.getItem('gb-offline-autodownload-paused')==='yes'||navigator.onLine===false;
+ const paused=()=>localStorage.getItem('gb-offline-autodownload-paused')==='yes';
  try{
   await refreshOfflineProgress();
   const manifest=await readGithubPackManifest().catch(()=>null);
@@ -2176,12 +2210,16 @@ async function autoInstallDatabase(force=false){
    if(!await sourcePackInstalled(key,manifest))pending.push(SOURCE_META[key].label);
   }
   if(paused())return;
-  if(offlineIndexedCount<1430)await downloadOfflineLibrary();
+  if(offlineIndexedCount<1430&&navigator.onLine!==false)await downloadOfflineLibrary();
+  if(paused())return;
+  const baniState=await installAllBanis(paused);
+  if(paused())return;
+  if(navigator.onLine!==false)await installAdditionalSourcePages(paused);
   if(paused())return;
   if(offlineIndexedCount===1430)prepareAngFirstLetterIndex().catch(()=>{});
   await refreshSourcesAvailability();
-  needsRetry=needsRetry||offlineIndexedCount<1430||pending.length>0;
-  const saved='SGGS '+offlineIndexedCount+'/1430 Angs';
+  needsRetry=needsRetry||offlineIndexedCount<1430||pending.length>0||!baniState.complete;
+  const saved='SGGS '+offlineIndexedCount+'/1430 Angs · Banis '+baniState.saved+'/'+baniState.total+(baniState.complete?' ready':' pending');
   const unpublished=['D','B','N','A','S','R'].filter(key=>!sources.includes(key));
   dbManagerStatus(pending.length?saved+' · Pending: '+pending.join(', '):
    !manifest?saved+' · Checking other sources again shortly.':
@@ -2190,7 +2228,7 @@ async function autoInstallDatabase(force=false){
  }catch(error){needsRetry=true;dbManagerStatus('Database download paused: '+error.message)}
  finally{
   automaticInstallRunning=false;
-  if(needsRetry&&!paused())scheduleDatabaseSync(30000);
+  if(needsRetry&&!paused()&&navigator.onLine!==false)scheduleDatabaseSync(30000);
  }
 }
 async function deleteOfflineDatabase(){
@@ -2205,6 +2243,7 @@ async function deleteOfflineDatabase(){
   await offlineStore('fastIndex','readwrite',store=>store.clear());offlineIndexPromise=null;
   await offlineStore('corpora','readwrite',store=>store.clear());
   await offlineStore('requests','readwrite',store=>store.clear());
+  await offlineStore('banis','readwrite',store=>store.clear());baniReadings.clear();
   cachedOfflineAngs=null;cachedOfflineCorpora=null;
   offlineCount=0;offlineIndexedCount=0;
   await refreshOfflineProgress();await refreshSourcesAvailability();
@@ -2217,7 +2256,7 @@ $('offlineDownload').onclick=()=>{localStorage.removeItem('gb-offline-autodownlo
 $('menuDatabasePanel').addEventListener('toggle',()=>{if($('menuDatabasePanel').open){refreshOfflineProgress();refreshSourcesAvailability()}});
 refreshOfflineProgress();refreshSourcesAvailability();
 // Do not freeze the Controller at startup; download only while the browser/app is running.
-if(!isSearcher){
+if(!isDisplayPicker){
  scheduleDatabaseSync(350);
  window.addEventListener('online',()=>scheduleDatabaseSync(500));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleDatabaseSync(400)});
@@ -2520,6 +2559,90 @@ $('salokMahalla9').onclick=async()=>{
  }catch(e){if(nonce===searchNonce)status('ਸਲੋਕ ਮਹਲਾ ੯ unavailable: '+e.message);}
 };
 
+
+const BANI_CATALOG_KEY='gb-all-banis-catalog-v1';
+const BANI_REQUIRED_IDS=[2,4,6,7,9,10,21,23,24,31,90];
+let allBaniCatalog=[];
+async function savedBaniRecords(){
+ const db=await offlineDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('banis','readonly'),req=tx.objectStore('banis').getAll();
+  req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)
+ });
+}
+function parseBaniCatalog(raw){
+ const list=Array.isArray(raw)?raw:Array.isArray(raw?.banis)?raw.banis:Array.isArray(raw?.rows)?raw.rows:[];
+ const found=new Map();
+ for(const row of list){
+  const id=Number(row.ID??row.id??row.baniID??row.baniId);
+  if(Number.isInteger(id)&&id>0&&id<1000)found.set(id,{id,title:row.gurmukhiUni||row.unicode||row.transliterations?.english||row.transliteration||('Bani '+id),english:row.transliterations?.english||row.transliteration||''});
+ }
+ return [...found.values()].sort((a,b)=>a.id-b.id)
+}
+async function refreshAllBaniLibrary(){
+ const catalog=await offlineGet('requests',BANI_CATALOG_KEY).catch(()=>null);
+ allBaniCatalog=catalog?.data||[];
+ const installed=await savedBaniRecords().catch(()=>[]);
+ const picker=$('allOfflineBaniPicker'),previous=picker.value;
+ picker.replaceChildren();
+ const byId=new Map(allBaniCatalog.map(row=>[row.id,row]));
+ for(const saved of installed.sort((a,b)=>a.id-b.id)){
+  const row=byId.get(saved.id);
+  picker.append(new Option(row?.title||saved.title||('Bani '+saved.id),String(saved.id)));
+ }
+ if([...picker.options].some(option=>option.value===previous))picker.value=previous;
+ $('allOfflineBaniOpen').disabled=!installed.length;
+ const readyIds=new Set(installed.map(x=>x.id));
+ const saved=allBaniCatalog.filter(x=>readyIds.has(x.id)).length;
+ const total=allBaniCatalog.length;
+ const complete=total>0&&saved===total&&BANI_REQUIRED_IDS.every(id=>readyIds.has(id));
+ $('allOfflineBaniStatus').textContent=total?('Offline Banis: '+saved+'/'+total+(complete?' · all published catalog entries installed':' · setup incomplete')):('Saved Banis: '+installed.length+' · full catalog not yet verified');
+ return {saved:total?saved:installed.length,total,complete}
+}
+async function installAllBanis(paused){
+ let catalog=await offlineGet('requests',BANI_CATALOG_KEY).catch(()=>null);
+ if(!catalog?.data?.length&&navigator.onLine!==false){
+  try{
+   const raw=await fetchBaniDbJson('https://api.banidb.com/v2/banis',25000);
+   const list=parseBaniCatalog(raw);
+   if(!list.length||!BANI_REQUIRED_IDS.every(id=>list.some(x=>x.id===id)))throw Error('Bani catalog missing required entries');
+   catalog={url:BANI_CATALOG_KEY,data:list,updatedAt:Date.now()};
+   await offlineStore('requests','readwrite',store=>store.put(catalog));
+  }catch(e){$('allOfflineBaniStatus').textContent='Catalog unavailable: '+e.message;return refreshAllBaniLibrary()}
+ }
+ if(!catalog?.data?.length||navigator.onLine===false)return refreshAllBaniLibrary();
+ const present=new Set((await savedBaniRecords()).map(x=>x.id));
+ let count=catalog.data.filter(x=>present.has(x.id)).length;
+ for(const entry of catalog.data){
+  if(paused()||navigator.onLine===false)break;
+  if(present.has(entry.id))continue;
+  try{
+   const url='https://api.banidb.com/v2/banis/'+entry.id;
+   const cached=await offlineGet('requests',url).catch(()=>null);
+   const data=cached?.data||await fetchBaniDbJson(url,25000);
+   if(!Array.isArray(data?.verses)||!data.verses.length||data.verses.some(row=>!verse(unpackBaniLine(row))))throw Error('Invalid Bani response');
+   const returned=Number(data?.baniInfo?.baniID??data?.baniInfo?.baniId??entry.id);
+   if(returned!==entry.id)throw Error('Bani ID mismatch');
+   await offlineStore('banis','readwrite',store=>store.put({id:entry.id,title:entry.title,data,updatedAt:Date.now()}));
+   count++;$('allOfflineBaniStatus').textContent='Installing '+entry.title+' · '+count+'/'+catalog.data.length;
+  }catch(e){console.warn('Bani '+entry.id+' not installed',e)}
+  await sleepOffline(700);
+ }
+ return refreshAllBaniLibrary()
+}
+$('allOfflineBaniInstall').onclick=()=>{localStorage.removeItem('gb-offline-autodownload-paused');autoInstallDatabase(true)};
+$('allOfflineBaniOpen').onclick=async()=>{
+ const id=Number($('allOfflineBaniPicker').value),nonce=++searchNonce;
+ const record=await offlineGet('banis',id).catch(()=>null);
+ if(nonce!==searchNonce)return;
+ if(!record?.data)return status('Complete Bani Database setup first.');
+ const items=normalizeBaniResult(record.data);
+ if(!items.length)return status('Saved Bani is incomplete.');
+ setReading(items,record.title,null);
+ status(record.title+' · '+items.length+' lines · offline')
+};
+refreshAllBaniLibrary().catch(()=>{});
+
 const NITNEM_SOURCES=[
  ['japji',2,'ਜਪੁਜੀ ਸਾਹਿਬ','G'],
  ['jaap',4,'ਜਾਪ ਸਾਹਿਬ','D'],
@@ -2537,11 +2660,12 @@ async function fetchNitnemReading(id,title,sourceCode){
  if(baniReadings.has(id))return baniReadings.get(id);
  const pending=(async()=>{
   let result;
-  try{result=await loadJson('https://api.banidb.com/v2/banis/'+id)}
+  const saved=await offlineGet('banis',Number(id)).catch(()=>null);
+  try{result=saved?.data||await loadJson('https://api.banidb.com/v2/banis/'+id)}
   catch(error){const old=stored('gb-bani-reading-v1-'+id,null);if(!Array.isArray(old)||id===90)throw error;result=old;}
   const source={sourceId:sourceCode,name:sourceCode==='G'?'Sri Guru Granth Sahib Ji':sourceCode==='D'?'Sri Dasam Granth':title};
   const data=normalizeBaniResult(result).map(row=>({...row,source:row.source||source}));
-  if(data.length<5)throw Error('Gurbani source returned an incomplete Bani');
+  if(!data.length)throw Error('Gurbani source returned an incomplete Bani');
   return data;
  })();
  baniReadings.set(id,pending);
@@ -2549,6 +2673,9 @@ async function fetchNitnemReading(id,title,sourceCode){
 }
 async function addBaniReference(lines,id){
  try{
+  const saved=await offlineGet('banis',Number(id)).catch(()=>null);
+  const cached=await offlineGet('requests','https://api.banidb.com/v2/banis/'+id).catch(()=>null);
+  if(!saved?.data&&!cached?.data)return lines;
   const data=await fetchNitnemReading(id,'Sri Guru Granth Sahib Ji','G');
   const byText=new Map();
   for(const row of data){
@@ -3058,11 +3185,7 @@ if(isSearcher){
    try{
     const matches=await offlineSearch(text,type).catch(()=>[]);
     if(revision!==liveSearchRevision||!keyboardOpen||type!==$('searchType').value||source!==corpusSource())return;
-    if(matches.length||navigator.onLine===false||(source==='G'&&offlineIndexedCount===1430)){
-     renderSearchResults(matches,true);return;
-    }
-    const response=await loadJson('https://api.banidb.com/v2/search/'+encodeURIComponent(text)+'?searchtype='+type+'&source='+encodeURIComponent(source)+'&results=40');
-    if(revision===liveSearchRevision&&keyboardOpen&&type===$('searchType').value&&source===corpusSource())renderSearchResults(verses(response));
+    renderSearchResults(matches,true);
    }catch(_){}
   },275);
  });
