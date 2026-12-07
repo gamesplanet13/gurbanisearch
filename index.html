@@ -1605,6 +1605,11 @@ async function fastAngSearch(query,type,limit){
  }
  return matched
 }
+let completeSourceCache=null;
+async function completedOfflineSources(){
+ if(!completeSourceCache)completeSourceCache=Promise.all(['A','S','R','N'].map(async k=>[k,await offlineGet('requests','gb-source-pages-v1:'+k).catch(()=>null)])).then(items=>new Set(items.filter(([,v])=>v?.data?.complete).map(([k])=>k)));
+ return completeSourceCache
+}
 async function offlineSearch(query,type,limit=40){
  const source=corpusSource(),results=[],counts=Object.create(null);
  const add=item=>{const k=item.source;if((counts[k]||0)>=limit)return;counts[k]=(counts[k]||0)+1;results.push(item)};
@@ -1622,8 +1627,7 @@ async function offlineSearch(query,type,limit=40){
   }
  }
  const availableCorpora=await offlineSourceRecords();
- const completeSources=new Set();
- for(const k of ['A','S','R','N']){const state=await offlineGet('requests','gb-source-pages-v1:'+k).catch(()=>null);if(state?.data?.complete)completeSources.add(k)}
+ const completeSources=await completedOfflineSources();
  for(const corpus of availableCorpora){
   if(completeSources.has(corpus.source)&&String(corpus.key).includes(':shabados-'))continue;
   if(source!=='all'&&source!==corpus.source)continue;
@@ -1661,7 +1665,7 @@ async function fetchLatestPack(path){
  const manifest=path==='manifest.json';
  const local='data/offline-packs/'+path;
  const remote=latestPackBase+path+(manifest?'?v='+Math.floor(Date.now()/60000):'');
- for(const url of [local,remote]){
+ for(const url of manifest&&navigator.onLine!==false?[remote,local]:[local,remote]){
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),10000);
   try{
@@ -2179,7 +2183,7 @@ async function installAdditionalSourcePages(paused){
      else s.carry=all;
      s.next=next;
     }
-    await saveState();
+    await saveState();if(s.complete)completeSourceCache=null;
     $('allOfflineSourceStatus').textContent=SOURCE_META[key].label+' · '+s.count+' lines saved'+(s.complete?' · complete':' · page '+n);
     if(!s.complete)await sleepOffline(700);
    }
@@ -2188,6 +2192,37 @@ async function installAdditionalSourcePages(paused){
  }
  $('allOfflineSourceStatus').textContent=progress.join(' · ');
  await refreshSourcesAvailability()
+}
+
+
+async function installBundledSGGS(manifest,paused){
+ const parts=manifest?.sources?.G?.parts||[];
+ if(!parts.length||manifest.sources.G.pages!==1430||offlineIndexedCount===1430||offlineDownloading)return false;
+ offlineDownloading=true;offlineStopRequested=false;
+ try{
+  const entries=[];
+  for(const part of parts){
+   if(paused()||offlineStopRequested)return false;
+   if(!/^G\/chunk-\d{4}\.json\.gz$/.test(part.path))throw Error('Invalid SGGS pack path');
+   const pack=await readCompressedGurbaniPack(part.path,part);
+   if(pack.format!=='gamesplanet-gurbani-angs-v2'||pack.source!=='G'||!Array.isArray(pack.pages)||pack.pages.length!==part.count)throw Error('Invalid SGGS pack');
+   if(pack.pages.reduce((n,p)=>n+(p.page?.length||0),0)!==part.lines)throw Error('SGGS line count mismatch');
+   for(const entry of pack.pages){
+    if(entry.number!==entries.length+1||!entry.page?.length||entry.page.some(r=>!verse(r)||!explicitShabadId(r)||!searchVerseId(r)||Number(r.pageNo)!==entry.number))throw Error('SGGS Ang validation failed');
+    entries.push({...entry,shabadIndexed:true,origin:'Shabad OS',updatedAt:Date.now()});
+   }
+   dbManagerStatus('Verifying SGGS packs · '+entries.length+'/1430 Angs');
+  }
+  if(entries.length!==1430)throw Error('SGGS packs incomplete');
+  if(paused()||offlineStopRequested)return false;
+  // Keep a complete existing BaniDB corpus, and do not overwrite partial translated data.
+  if(offlineCount>0&&navigator.onLine!==false)return false;
+  await offlineStore('angs','readwrite',store=>{store.clear();for(const entry of entries)store.put(entry)});
+  cachedOfflineAngs=null;offlineIndexPromise=null;
+  await offlineStore('fastIndex','readwrite',store=>store.clear());
+  await refreshOfflineProgress();return offlineIndexedCount===1430;
+ }catch(e){console.warn('Bundled SGGS pack not ready',e);return false}
+ finally{offlineDownloading=false;offlineStopRequested=false}
 }
 
 async function autoInstallDatabase(force=false){
@@ -2210,9 +2245,10 @@ async function autoInstallDatabase(force=false){
    if(!await sourcePackInstalled(key,manifest))pending.push(SOURCE_META[key].label);
   }
   if(paused())return;
-  if(offlineIndexedCount<1430&&navigator.onLine!==false)await downloadOfflineLibrary();
-  if(paused())return;
   const baniState=await installAllBanis(paused);
+  if(paused())return;
+  if(offlineIndexedCount<1430&&offlineCount===0)await installBundledSGGS(manifest,paused);
+  if(offlineIndexedCount<1430&&navigator.onLine!==false&&!paused())await downloadOfflineLibrary();
   if(paused())return;
   if(navigator.onLine!==false)await installAdditionalSourcePages(paused);
   if(paused())return;
@@ -2243,7 +2279,7 @@ async function deleteOfflineDatabase(){
   await offlineStore('fastIndex','readwrite',store=>store.clear());offlineIndexPromise=null;
   await offlineStore('corpora','readwrite',store=>store.clear());
   await offlineStore('requests','readwrite',store=>store.clear());
-  await offlineStore('banis','readwrite',store=>store.clear());baniReadings.clear();
+  await offlineStore('banis','readwrite',store=>store.clear());baniReadings.clear();completeSourceCache=null;
   cachedOfflineAngs=null;cachedOfflineCorpora=null;
   offlineCount=0;offlineIndexedCount=0;
   await refreshOfflineProgress();await refreshSourcesAvailability();
@@ -2605,7 +2641,7 @@ async function installAllBanis(paused){
   try{
    const raw=await fetchBaniDbJson('https://api.banidb.com/v2/banis',25000);
    const list=parseBaniCatalog(raw);
-   if(!list.length||!BANI_REQUIRED_IDS.every(id=>list.some(x=>x.id===id)))throw Error('Bani catalog missing required entries');
+   if(!list.length)throw Error('Bani catalog empty');
    catalog={url:BANI_CATALOG_KEY,data:list,updatedAt:Date.now()};
    await offlineStore('requests','readwrite',store=>store.put(catalog));
   }catch(e){$('allOfflineBaniStatus').textContent='Catalog unavailable: '+e.message;return refreshAllBaniLibrary()}

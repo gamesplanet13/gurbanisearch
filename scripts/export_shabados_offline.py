@@ -9,11 +9,13 @@ from __future__ import annotations
 import argparse, json, tomllib, pathlib, datetime, re, sys, gzip, hashlib
 
 SOURCE_IDS = {
+    "G": ["SGGS"],
     "D": ["SDGR"],
     "B": ["VBGJ", "KSBG"],
     "N": ["GJNL"],
 }
 SOURCES = {
+    "G": "Sri Guru Granth Sahib Ji",
     "D": "Sri Dasam Granth",
     "B": "Bhai Gurdas Ji Vaaran and Kabit Savaiye",
     "N": "Bhai Nand Lal Ji - Ganj Nama",
@@ -64,6 +66,7 @@ def main() -> int:
         batch=[]
         serial=1
         seen_ids=set()
+        all_pages={}
         def flush():
             nonlocal serial, batch
             if not batch:return
@@ -95,11 +98,32 @@ def main() -> int:
                         if isinstance(primary.get("page"),int):item["pageNo"]=primary["page"]
                         # Preserve canonical primary scripture only; editorial translations have independent rights.
                         group_lines.append(item)
-                    if len(batch)+len(group_lines)>MAX_LINES:flush()
-                    batch.extend(group_lines);count+=len(group_lines)
-        flush()
+                        if src=="G":
+                            page=item.get("pageNo")
+                            if not isinstance(page,int) or not 1<=page<=1430:
+                                raise ValueError(f"Invalid SGGS Ang for {line_id}: {page}")
+                            all_pages.setdefault(page,[]).append(item)
+                    if src!="G":
+                        if len(batch)+len(group_lines)>MAX_LINES:flush()
+                        batch.extend(group_lines)
+                    count+=len(group_lines)
+        if src=="G":
+            if set(all_pages)!=set(range(1,1431)):
+                raise ValueError("SGGS must include all 1430 Angs")
+            for first in range(1,1431,20):
+                last=min(first+19,1430)
+                filename=f"chunk-{serial:04d}.json.gz"
+                pages=[{"number":n,"page":all_pages[n]} for n in range(first,last+1)]
+                payload={"format":"gamesplanet-gurbani-angs-v2","source":"G","citation":CITATION,"pages":pages}
+                raw=gzip.compress(json.dumps(payload,ensure_ascii=False,separators=(",",":")).encode(),compresslevel=9,mtime=0)
+                (target/filename).write_bytes(raw)
+                parts.append({"path":f"G/{filename}","count":len(pages),"start":first,"end":last,"lines":sum(len(p["page"]) for p in pages),"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()})
+                serial+=1
+        else:
+            flush()
         if not count or not parts:raise ValueError(f"Exported no lines for {src}")
         manifest["sources"][src]={"label":SOURCES[src],"lines":count,"parts":parts,"origin":source_ids}
+        if src=="G":manifest["sources"][src]["pages"]=1430
     manifest["status"]="published"
     (output/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Export complete: {json.dumps({k:v['lines'] for k,v in manifest['sources'].items()})}")
