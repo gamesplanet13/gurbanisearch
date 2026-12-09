@@ -66,7 +66,7 @@
 
   window.GurbaniDisplayAutoAccept = function (read, write, displayCode, controllerPrefix) {
     const key = 'gb-display-auto-accept';
-    let enabled = read(key, false) === true;
+    let enabled = read(key, true) === true;
     function syncNearby() { window.GurbaniNearby?.setAutoAccept?.(enabled); }
     return {
       allows(connection, message) {

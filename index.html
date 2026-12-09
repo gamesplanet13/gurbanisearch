@@ -257,8 +257,8 @@ html.display-picker body{background:#101827}
  <video id="desktopPreviewVideo" aria-label="Camera preview" autoplay muted playsinline hidden></video>
  <p id="desktopPreviewStatus" class="small" role="status"></p>
 </aside>
-<script src="gurbani-layout.js?v=20261244"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
-<script src="gurbani-pairing-approval.js?v=20261244"></script><script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
+<script src="gurbani-layout.js?v=20261245"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
+<script src="gurbani-pairing-approval.js?v=20261245"></script><script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const isSearcher=document.documentElement.classList.contains('searcher');
@@ -468,6 +468,11 @@ $('sahibzaadeClose').onclick=()=>sendSahibzaadeCommand('sahibzaade-close');
 let desktopPreview=null;
 const deviceView={},displaySessions=new Map();
 const perDeviceSettings=stored('gb-per-device-settings-v1',{});
+if(!stored('gb-arth-default-off-20261245',false)){
+ for(const device of Object.values(perDeviceSettings))if(device?.languages)Object.assign(device.languages,{mp:false,mh:false,me:false});
+ put('gb-per-device-settings-v1',perDeviceSettings);
+ put('gb-arth-default-off-20261245',true);
+}
 let openDeviceSettingsKey=null;
 function deviceSettings(key){
  if(!perDeviceSettings[key])perDeviceSettings[key]={projection:{...settings()},book:{...bookValues()}};
@@ -520,7 +525,7 @@ function makeAlignment(container,key,config){
 }
 function sendOneDeviceSettings(key,includeContent=false){
  const c=connections.get(key);
- if(!c?.open){status('Settings saved for '+(known[key]?.name||key)+'; will apply when it reconnects');return}
+ if(!c?.open||!authorizedDisplays.has(c)){status('Settings saved for '+(known[key]?.name||key)+'; will apply after pairing');return}
  const v=deviceSettings(key),rev=++deliveryCounter;
  send(c,{type:'display-mode',token:myToken,mode:preferredView(key)});
  const packet={type:'project',token:myToken,rev,settings:v.projection,bookSettings:v.book,languages:deviceLanguages(key)};
@@ -624,9 +629,9 @@ function renderDevices(){
  for(const [key,info] of entries){
   const line=document.createElement('div');line.className='device';
   const cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.has(key);
-  cb.onchange=()=>{cb.checked?selected.add(key):selected.delete(key);put('gb-selected-devices',[...selected]);if(pohOverride!==null)sendPohPreference(key,connections.get(key))};
+  cb.onchange=()=>{cb.checked?selected.add(key):selected.delete(key);put('gb-selected-devices',[...selected]);if(cb.checked&&authorizedDisplays.has(connections.get(key)))sendOneDeviceSettings(key,true);if(pohOverride!==null)sendPohPreference(key,connections.get(key))};
   const label=document.createElement('label');label.textContent=(info.name||'Projection')+' · '+info.code;
-  const st=document.createElement('span');st.className='devstatus';st.textContent=connections.get(key)?.open?'Online':'Offline';
+  const st=document.createElement('span');st.className='devstatus';const live=connections.get(key);st.textContent=live?.open?(authorizedDisplays.has(live)?'Paired':'Pairing…'):'Offline';
  const pamphlet=document.createElement('label');pamphlet.className='auto-reconnect';
  const onlyLabel=document.createElement('label');onlyLabel.className='auto-reconnect';
  const layoutPicker=document.createElement('select');
@@ -659,6 +664,7 @@ function renderDevices(){
   const arlabel=document.createElement('label');arlabel.className='auto-reconnect';const ar=document.createElement('input');ar.type='checkbox';ar.checked=autoReconnect[key]!==false;ar.setAttribute('aria-label','Auto reconnect '+(info.name||'Projection'));ar.onchange=()=>{autoReconnect[key]=ar.checked;put('gb-auto-reconnect',autoReconnect);if(ar.checked&&!connections.has(key))connectProjection(key,info.code)};arlabel.append(ar,document.createTextNode(' Auto reconnect'));
   line.append(cb,label,st,settingsButton);
   if(displayCanSwitch(key))line.append(screenModePicker(key));
+  else if(['projection','book'].includes(info.kind)&&info.viewLocked){const hint=document.createElement('small');hint.textContent='Update TV app to enable Granth View / Projection selection';line.append(hint)}
   line.append(b,remove,arlabel);if(pamphlet.childElementCount)line.append(pamphlet,onlyLabel,layoutPicker);box.append(line);
   if(openDeviceSettingsKey===key)box.append(renderDeviceSettingsPanel(key))
  }
@@ -809,14 +815,15 @@ if(m.type==='accepted'){
 }
 if(m.type==='accepted'&&m.kind==='obs')send(conn,{type:'project',token:myToken,obsSettings:obsValues(),...(lastContent&&lastContent.mode!=='waheguru'?{content:lastContent}:{})});
 if(m.type==='accepted'&&m.kind!=='obs'){
- if(!m.multiController)setTimeout(()=>{if(connections.get(key)===conn)sendOneDeviceSettings(key,true)},0);
- else if(conn.nearby||m.lastWriter===myToken||(!m.hasContent&&projectionIsOn&&lastContent)){
-  setTimeout(()=>{
-   if(connections.get(key)!==conn)return;
-   const content=projectionIsOn&&lastContent?displayContent(lastContent,key):null;
-   send(conn,{type:'project',token:myToken,content,languages:deviceLanguages(key),...(lastSelection?{selection:lastSelection}:{})});
-  },0);
- }
+ setTimeout(()=>{
+  if(connections.get(key)!==conn||!conn.open||!authorizedDisplays.has(conn))return;
+  if(['book','projection'].includes(known[key]?.kind)&&!perDeviceSettings[key]?.viewMode&&['book','projection'].includes(m.activeView))deviceView[key]=m.activeView;
+  const restore=!!(projectionIsOn&&lastContent&&(!m.multiController||conn.nearby||m.lastWriter===myToken||!m.hasContent));
+  sendOneDeviceSettings(key,restore);
+  if(!projectionIsOn)status('Paired · Projection is OFF; turn it ON to share Gurbani');
+  else if(!lastContent&&preferredView(key)==='book')status('Paired · Select a Gurbani Shabad to display');
+  else if(preferredView(key)==='projection')status('Paired · Projection shows samagam pamphlets; select Granth View for Shabad');
+ },0);
 }
 if(m.type==='accepted'){if(m.deviceId){if(m.deviceId!==key){connections.delete(key);key=m.deviceId}known[key]={code:m.code||codeValue,name:m.name||'Projection',kind:m.kind||known[key]?.kind||'projection',localWaheguru:known[key]?.localWaheguru===true,viewLocked:m.viewLocked===true};put('gb-known-devices',known);selected.add(key);put('gb-selected-devices',[...selected]);connections.set(key,conn)}renderDevices();if(!m.multiController||perDeviceSettings[key]?.viewMode)sendDeviceView(key);status('Paired successfully')}
 if((m.type==='hello'||m.type==='accepted')&&m.kind==='book'&&m.bookSettings&&!perDeviceSettings[key]){const saved=deviceSettings(key);saved.book={...saved.book,...m.bookSettings};persistDeviceSettings()}
@@ -1385,7 +1392,7 @@ function publish(payload,projectionOnly=false,force=false,fromSync=false,publicB
  for(const id of (isSearcher?connections.keys():selected)){
   if(projectionOnly&&['book','obs'].includes(known[id]?.kind))continue;
   if(payload.content?.mode==='waheguru'&&known[id]?.kind==='obs')continue;
-  const c=connections.get(id);if(!c?.open)continue;
+  const c=connections.get(id);if(!c?.open||!authorizedDisplays.has(c))continue;
   const isObs=known[id]?.kind==='obs';
   const personal=isObs?null:deviceSettings(id);
   const packet={type:'project',token:myToken,rev,...payload};

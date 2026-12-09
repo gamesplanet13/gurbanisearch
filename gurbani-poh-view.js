@@ -148,7 +148,6 @@
 
   function sceneFor(event) {
     const approved = approvedArtwork.get(event.id);
-    if (approved) return approved;
     const venues = [event.gurdwaraNamePa, event.gurdwaraNameEn, event.gurdwaraNameHi,
       event.addressPa, event.addressEn, event.addressHi, event.address].filter(Boolean);
     const titles = [event.titlePa, event.titleEn, event.titleHi].filter(Boolean);
@@ -161,8 +160,9 @@
     const amrit = /ਅੰਮ੍ਰਿਤ ਵੇਲ[ਾੇ]|amrit[ -]vela|अमृत वेला/i;
     const home = titles.some(value => atHome.test(value));
     const venueNames = nameAndVenue.filter(value => !landmark.test(value));
-    const rainSabai = /ਰੈਣ\s*ਸਬਾਈ|ra(?:in|en)\s*sa(?:bai|bāī)|रैन\s*सबाई/i;
+    const rainSabai = /ਰੈਣ\s*[ਿ]?\s*ਸਬਾਈ|ਰੈਣਿ\s*ਸਬਾਈ|r(?:ai|e)ni?[-\s]*sa(?:bai|bāī)|रैनि?\s*सबाई/i;
     if (occasions.concat(titles).some(value => rainSabai.test(value))) return 'rain-sabai';
+    if (approved) return approved;
     if (!home && venueNames.some(value => kalgidhar.test(value))) return 'kalgidhar-sahib';
     if (occasions.concat(titles).some(value => amrit.test(value))) return 'amrit-vela';
     if (!home && venueNames.some(value => gurdwara.test(value))) return 'gurdwara';
