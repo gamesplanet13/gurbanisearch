@@ -60,6 +60,7 @@ final class NearbyDisplays {
     private final Map<String, AlertDialog> dialogs = new HashMap<>();
     private final Map<String, Map<Long, Incoming>> receiving = new HashMap<>();
     private boolean closed;
+    private boolean autoAccept;
     private boolean requesting;
     private boolean startingDiscovery;
     private boolean discovering;
@@ -328,6 +329,12 @@ final class NearbyDisplays {
         }
     };
 
+    @JavascriptInterface public void setAutoAccept(boolean value) {
+        activity.runOnUiThread(() -> {
+            if (!controller && !closed && activity.isNearbyPage()) autoAccept = value;
+        });
+    }
+
     @JavascriptInterface public void connect(String id) {
         if (!controller) return;
         activity.runOnUiThread(() -> {
@@ -345,6 +352,11 @@ final class NearbyDisplays {
             if (closed || !activity.isNearbyPage() || (controller && (!pending.containsKey(id) || info.isIncomingConnection()))
                     || (!controller && !info.isIncomingConnection())) {
                 client.rejectConnection(id);
+                return;
+            }
+            if (!controller && autoAccept) {
+                status("Auto-accepted · Match this code on the Controller: " + info.getAuthenticationDigits());
+                acceptNearby(id);
                 return;
             }
             AlertDialog.Builder pairing = new AlertDialog.Builder(activity)

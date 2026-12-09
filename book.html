@@ -43,7 +43,7 @@ body.alt-projection #singleProjection{padding-top:max(105px,12vh)!important;padd
 <label class="sliders">Top: <output id="marginTopVal">92</output> px<input id="marginTop" type="range" min="0" max="200" value="92"></label>
 <label class="sliders">Bottom: <output id="marginBottomVal">30</output> px<input id="marginBottom" type="range" min="0" max="200" value="30"></label>
 </fieldset><label><input type="checkbox" id="bookArth"> Show Arth / ਅਰਥ</label><fieldset id="bookLanguages"><legend>Languages and Arth / ਅਰਥ</legend></fieldset><label><input type="checkbox" id="bookNight"> Night mode</label><br><label><input type="checkbox" id="bookLari"> ਲੜੀਵਾਰ</label><br><label><input type="checkbox" id="bookFlow"> Continuous shabad lines</label><br><label><input type="checkbox" id="bookPause"> Colour words before punctuation</label><p class="small">Colour marks source punctuation, not verified ਵਿਸਰਾਮ.</p><p class="small">Pinch with two fingers on the page to resize text. Settings are saved automatically.</p><div class="row" id="changeCodeRow"><input id="newCode" class="grow" inputmode="numeric" maxlength="5" placeholder="ਨਵਾਂ ਕੋਡ / New code"><button id="changeCode"><span lang="pa">ਕੋਡ ਬਦਲੋ</span> · <span lang="en">Change code</span></button></div><button id="resetPairing" class="action"><span lang="pa">ਜੋੜ ਹਟਾਓ</span> · <span lang="en">Reset pairing</span></button> <button id="fullscreen" class="action">Fullscreen</button><p class="small">Only Gurbani shabad is displayed. Selected line is highlighted. This page pairs exactly like other projections.</p><div class="developer-menu-foot"><strong>Developed by Rajinder Singh</strong><a href="mailto:harjas.info@gmail.com">✉ harjas.info@gmail.com</a><a href="https://www.youtube.com/results?search_query=HarjasTV" target="_blank" rel="noopener noreferrer">▶ HarjasTV · YouTube</a></div><div class="app-update-menu"><hr><button type="button" id="checkAppUpdate">Check for App Update</button><p id="appUpdateStatus" role="status"></p></div></aside><div id="bookMetaTop" class="book-meta-top" hidden><div id="sourceCredit" class="source-credit" hidden></div><div id="angIndicator" class="ang-indicator" hidden></div></div><footer class="gp-credit">Developed by Rajinder Singh · <a href="mailto:harjas.info@gmail.com">harjas.info@gmail.com</a> · 2026</footer>
-<script src="gurbani-pairing-approval.js?v=1"></script><script src="gurbani-display-menu.js?v=20261217"></script><script src="gurbani-display-reading.js?v=2"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="gurbani-waheguru-wide.js?v=1"></script><script src="gurbani-screen-preview.js?v=2"></script><script src="gurbani-layout.js?v=4"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=2"></script><script src="gurbani-peer-manager.js?v=20261118"></script><script>
+<script src="gurbani-pairing-approval.js?v=20261244"></script><script src="gurbani-display-menu.js?v=20261217"></script><script src="gurbani-display-reading.js?v=2"></script><script src="gurbani-poh-view.js?v=20261244"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="gurbani-waheguru-wide.js?v=1"></script><script src="gurbani-screen-preview.js?v=2"></script><script src="gurbani-layout.js?v=20261244"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=2"></script><script src="gurbani-peer-manager.js?v=20261118"></script><script>
 'use strict';
 const $=id=>document.getElementById(id),read=(k,d)=>{try{const value=JSON.parse(localStorage.getItem(k));return value==null?d:value}catch(_){return d}},put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const code5=()=>String(10000+Math.floor(Math.random()*90000));
@@ -54,7 +54,8 @@ const hasDesktopCode=/^[0-9]{5}$/.test(desktopCode||'');
 let pendingController=null, code=(hasDesktopCode?desktopCode:null)||((v)=>/^\d{5}$/.test(v||'')?v:code5())(read('gb-book-code',null)),name=read('gb-book-name',((navigator.userAgent.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/|\))/i)||[])[1]||'Granth View').trim()),saved=read('gb-book-slide',{content:null}),peer,connections=new Set(),size=read('gb-book-font-size',30),spacing=read('gb-book-line-spacing',160);
 size=Math.max(14,Math.min(85,Number(size)||30));spacing=Math.max(90,Math.min(220,Number(spacing)||160));
 const controllers=new Set(read('gb-book-approved-controllers',[]));
-const pairingApproval=GurbaniPairingApproval(controllers,send);
+const autoAccept=GurbaniDisplayAutoAccept(read,put,()=>code,ctrlPrefix);
+const pairingApproval=GurbaniPairingApproval(controllers,send,'controller',autoAccept.allows);
 const authorization=new Map();
 function saveControllers(){
  put('gb-book-approved-controllers',[...controllers]);
@@ -93,7 +94,7 @@ let bookNotifyTimer;
 let bookLayout=read('gb-book-layout',{larrivaar:false,flow:false,pause:false});
 let showArth=read('gb-book-show-arth',false)===true;
 $('bookArth').checked=showArth;
-let bookLanguages=read('gb-book-languages',{});
+let bookLanguages={...GurbaniLayout.defaultLanguages,...(showArth?{mp:true,mh:true,me:true}:{}),...read('gb-book-languages',{})};
 function updateBookLanguages(patch,notify=false){
  bookLanguages={...bookLanguages,...GurbaniLayout.languagePatch(patch)};
  put('gb-book-languages',bookLanguages);
@@ -131,8 +132,17 @@ function setMenu(on){$('panel').hidden=!on;$('menuButton').setAttribute('aria-ex
 $('menuButton').onclick=()=>setMenu($('panel').hidden);$('closeMenu').onclick=()=>setMenu(false);
 $('book').addEventListener('pointerdown',()=>setMenu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
-const viewLocked=true;
-const displayMode='book';
+const viewLocked=false;
+let displayMode=read('gb-book-view-mode','book')==='projection'?'projection':'book';
+let syncViewMenu=()=>{};
+function setDisplayMode(mode,notify=false){
+ if(!['projection','book'].includes(mode)||mode===displayMode)return;
+ displayMode=mode;
+ put('gb-book-view-mode',mode);
+ window.scrollTo(0,0);
+ render();
+ if(notify)for(const [link,token] of authorization)send(link,{type:'display-mode-changed',token,mode});
+}
 function setDisplayContent(content){
  if(content===null)delete saved.readingContent;
  else if(GurbaniDisplayReading.isGurbani(content))saved.readingContent=content;
@@ -164,8 +174,12 @@ function updateAlternateClock(){
 setInterval(updateAlternateClock,1000);
 let projectionFitFrame=0;
 let displayedLines=[],displayedStyle='',displayedCurrent=null;
-let displayReading;
+let displayReading,pohView;
 function render(){
+ document.body.classList.toggle('pamphlet-display',displayMode==='projection');
+ $('book').hidden=displayMode==='projection';
+ syncViewMenu(displayMode);
+ pohView?.update();
  displayReading?.sync();
  const content=GurbaniLayout.languageContent((displayReading?.isHidden()?null:visibleContent())||{},bookLanguages),box=$('lines');
  syncLanguageMenu(bookLanguages,content);
@@ -245,7 +259,7 @@ function connection(c){
  if(authorized)recentTraffic.set(c,Date.now());
   if(m.type==='screen-preview'&&authorized&&window.GurbaniScreenPreview){GurbaniScreenPreview.request(c,m.enabled===true);return}
   if(m.type==='ping'){send(c,{type:'pong',id:m.id});return}
-  if(m.type==='display-mode'&&authorized){if(m.rev!==undefined)send(c,{type:'applied',rev:m.rev});return}
+  if(m.type==='display-mode'&&authorized){setDisplayMode(m.mode,true);if(m.rev!==undefined)send(c,{type:'applied',rev:m.rev});return}
   if(m.type==='remove-pairing'&&(authorized||(!authorization.has(c)&&controllers.has(m.token)))){
   controllers.delete(m.token);delete controllerCodes[m.token];put('gb-book-approved-controller-codes',controllerCodes);saveControllers();updateMainPairing();
   for(const [old,token] of authorization)if(old!==c&&token===m.token){disconnectController(old);old.close()}
@@ -334,12 +348,16 @@ window.GurbaniNearbyLink?.display($('mainPairing'),$('panel'),connection,'book')
 const displayMenu=$('panel');
 GurbaniDisplayMenu.groupDisplay(displayMenu,{bookReadingSettingsStart:'Granth View settings',bookLanguages:'Languages and Arth'});
 const connectionSettings=displayMenu.querySelector('.gb-menu-category');
+autoAccept.install(connectionSettings);
 for(const id of ['changeCodeRow','resetPairing','fullscreen'])connectionSettings.append($(id));
 const readingSettings=$('fontSize').closest('details');
 for(const id of ['bookNight','bookLari','bookFlow','bookPause'])readingSettings.append($(id).parentElement);
 displayMenu.append($('checkAppUpdate').closest('.app-update-menu'));
+syncViewMenu=GurbaniDisplayMenu.installViewSwitch(displayMenu,mode=>setDisplayMode(mode,true));
+pohView=GurbaniPohView.create(displayMenu,()=>false,undefined,
+ ()=>displayMode==='projection',undefined,undefined,{fixedOnly:true});
 displayReading=GurbaniDisplayReading.install(displayMenu,()=>setMenu(false),displayLocalReading,
- ()=>false,visibleContent,$('book'));
+ ()=>displayMode==='projection',visibleContent,$('book'));
 updateMainPairing();applyBookSettings(size,spacing,false);setBookLayout(bookLayout,false);render();advertiseWifi();start();
 </script><script src="gurbani-desktop-fullscreen.js?v=5" defer></script></body></html>
 

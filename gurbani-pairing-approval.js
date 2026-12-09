@@ -1,9 +1,7 @@
 (function () {
   'use strict';
 
-  // Display-side approval applies to each new Internet pairing. The Android
-  // Nearby transport performs its own matching-code confirmation on both devices.
-  window.GurbaniPairingApproval = function (approvedTokens, send, kind = 'controller') {
+  window.GurbaniPairingApproval = function (approvedTokens, send, kind = 'controller', autoAccept = () => false) {
     const requests = new Map();
     const panel = document.createElement('section');
     panel.className = 'gb-pairing-approval';
@@ -20,7 +18,7 @@
     }
 
     function request(connection, message, accept) {
-      if (connection.nearby || approvedTokens.has(message.token)) {
+      if (connection.nearby || approvedTokens.has(message.token) || autoAccept(connection, message)) {
         clear(connection);
         accept();
         return;
@@ -64,5 +62,32 @@
         connection.close();
       }
     }};
+  };
+
+  window.GurbaniDisplayAutoAccept = function (read, write, displayCode, controllerPrefix) {
+    const key = 'gb-display-auto-accept';
+    let enabled = read(key, false) === true;
+    function syncNearby() { window.GurbaniNearby?.setAutoAccept?.(enabled); }
+    return {
+      allows(connection, message) {
+        const claimedController = String(message.code || '');
+        return enabled && message.targetCode === displayCode() &&
+          /^\d{5}$/.test(claimedController) && connection.peer === controllerPrefix + claimedController;
+      },
+      install(container) {
+        const label = document.createElement('label');
+        const toggle = document.createElement('input');
+        toggle.type = 'checkbox';
+        toggle.checked = enabled;
+        toggle.onchange = () => {
+          enabled = toggle.checked;
+          write(key, enabled);
+          syncNearby();
+        };
+        label.append(toggle, document.createTextNode(' ਆਟੋ ਕਨੈਕਸ਼ਨ ਮਨਜ਼ੂਰੀ · Auto-accept connections'));
+        container.append(label);
+        syncNearby();
+      }
+    };
   };
 })();
