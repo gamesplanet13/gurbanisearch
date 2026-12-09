@@ -140,7 +140,7 @@ html.display-picker main{display:block;padding:0;margin:0}
 html.display-picker #searchColumn>section:not(#searchCard),html.display-picker #searchCard details{display:none!important}
 html.display-picker #searchCard{margin:0;border:0;border-radius:0}
 html.display-picker body{background:#101827}
-</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261239"><link rel="icon" type="image/svg+xml" href="assets/brand/controller.svg"><link rel="stylesheet" href="gurbani-brand.css?v=20261240"><script src="gurbani-brand.js?v=20261240" defer></script><script src="gurbani-kirtan-match.js?v=2"></script></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
+</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261239"><link rel="icon" type="image/svg+xml" href="assets/brand/controller.svg"><link rel="stylesheet" href="gurbani-brand.css?v=20261241"><script src="gurbani-brand.js?v=20261241" defer></script><script src="gurbani-kirtan-match.js?v=2"></script></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
   <div class="gb-respect-card">
     <div class="gb-respect-hands" aria-hidden="true">🙏</div>
     <h1 id="gbRespectTitle">ਸਤਿਕਾਰ ਸਹਿਤ ਬੇਨਤੀ</h1>
@@ -3364,14 +3364,14 @@ if(!isSearcher&&!isDisplayPicker){
  let order=stored(pref,null);if(!Array.isArray(order))order=defaults.slice();
  order=[...new Set(order.filter(x=>typeof x==='string'))];
  let editing=false;
- const more=document.createElement('button');more.id='gbBaniMore';more.type='button';more.textContent='ਹੋਰ ਬਾਣੀਆਂ · More';more.dataset.gbShortcutIcon='menu';
+ const more=document.createElement('button');more.id='gbBaniMore';more.type='button';more.textContent='ਹੋਰ ਬਾਣੀਆਂ · More';
  const panel=document.createElement('section');panel.id='gbBaniMorePanel';panel.hidden=true;
  const heading=document.createElement('strong');heading.textContent='ਸਾਰੀਆਂ ਬਾਣੀਆਂ · All Banis';
  const tools=document.createElement('div');tools.className='row';
- function control(text,icon,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.dataset.gbShortcutIcon=icon;b.onclick=fn;return b}
- const edit=control('Customize','settings',()=>{editing=!editing;edit.textContent=editing?'Done · Save':'Customize';draw()});edit.id='gbBaniCustomize';
- const reset=control('Reset','refresh',()=>{order=defaults.slice();save()});reset.id='gbBaniReset';
- const close=control('Close','close',()=>{panel.hidden=true;editing=false;edit.textContent='Customize'});
+ function control(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b}
+ const edit=control('Customize',()=>{editing=!editing;edit.textContent=editing?'Done · Save':'Customize';draw()});edit.id='gbBaniCustomize';
+ const reset=control('Reset',()=>{order=defaults.slice();save()});reset.id='gbBaniReset';
+ const close=control('Close',()=>{panel.hidden=true;editing=false;edit.textContent='Customize'});
  tools.append(edit,reset,close);
  const filter=document.createElement('input');filter.type='search';filter.placeholder='ਬਾਣੀ ਖੋਜੋ / Find Bani';filter.setAttribute('aria-label','Filter Banis');filter.oninput=()=>draw();
  const list=document.createElement('div');panel.append(heading,tools,filter,list);bar.after(panel);
@@ -3395,7 +3395,7 @@ if(!isSearcher&&!isDisplayPicker){
   for(const key of order){
    let b=original.get(key);
    if(!b&&byKey.has(key)){
-    b=catalogButtons.get(key);if(!b){const e=byKey.get(key);b=control(e.title,'book',()=>openCatalog(e));catalogButtons.set(key,b)}
+    b=catalogButtons.get(key);if(!b){const e=byKey.get(key);b=control(e.title,()=>openCatalog(e));catalogButtons.set(key,b)}
    }
    if(b){b.hidden=false;bar.append(b)}
   }
@@ -3409,11 +3409,11 @@ if(!isSearcher&&!isDisplayPicker){
   for(const item of ordered){
    if(q&&!(item.title+' '+(item.english||'')).toLowerCase().includes(q))continue;
    const row=document.createElement('div');row.className='gb-bani-row';
-   const open=control(item.title,item.button?.dataset.gbIcon||'book',()=>{if(item.button)item.button.click();else openCatalog(item)});open.className='gb-bani-open';row.append(open);
+   const open=control(item.title,()=>{if(item.button)item.button.click();else openCatalog(item)});open.className='gb-bani-open';row.append(open);
    if(editing){
     const pinned=order.includes(item.key);
-    row.append(control(pinned?'ਹਟਾਓ':'ਜੋੜੋ',pinned?'close':'check',()=>{order=pinned?order.filter(k=>k!==item.key):[...order,item.key];save()}));
-    if(pinned){const up=control('↑','back',()=>shift(item.key,-1)),down=control('↓','next',()=>shift(item.key,1));up.disabled=order.indexOf(item.key)===0;down.disabled=order.indexOf(item.key)===order.length-1;row.append(up,down)}
+    row.append(control(pinned?'ਹਟਾਓ':'ਜੋੜੋ',()=>{order=pinned?order.filter(k=>k!==item.key):[...order,item.key];save()}));
+    if(pinned){const up=control('↑',()=>shift(item.key,-1)),down=control('↓',()=>shift(item.key,1));up.disabled=order.indexOf(item.key)===0;down.disabled=order.indexOf(item.key)===order.length-1;row.append(up,down)}
    }
    list.append(row)
   }

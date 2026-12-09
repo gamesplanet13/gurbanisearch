@@ -1,6 +1,6 @@
 # Gurbani Controller — latest icon and APK handoff
 
-Version target: 20261240 (all six Android flavors). Android uses the original per-app brand launchers. Web pages and buttons use the original SVG icons. OBS and Monitor are web views.
+Version target: 20261241 (all six Android flavors). Web and Android use their pre-gold app icons. In-app controls use their built-in text and symbols. OBS and Monitor are web views.
 
 Quick Bani More supports opening saved catalog entries, pinning, hiding and reordering existing or catalog buttons. Existing buttons retain their handlers. User preferences are stored locally.
 
