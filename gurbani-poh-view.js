@@ -169,11 +169,11 @@
     return 'home';
   }
 
-  function create(container, isBusy, onOnlyChange = () => {}, isProjection = () => true, onLayoutChange = () => {}, canSplit = () => true) {
+  function create(container, isBusy, onOnlyChange = () => {}, isProjection = () => true, onLayoutChange = () => {}, canSplit = () => true, {fixedOnly = false} = {}) {
     let enabled = localStorage.getItem(key) === 'true';
-    let only = localStorage.getItem(onlyKey) === 'true';
+    let only = fixedOnly || localStorage.getItem(onlyKey) === 'true';
     let layout = localStorage.getItem(splitKey) || 'normal';
-    if (!layouts.includes(layout)) layout = 'normal';
+    if (fixedOnly || !layouts.includes(layout)) layout = 'normal';
     let publicEnabled = false;
     let override = null;
     let rotation = null;
@@ -248,7 +248,7 @@
     };
     layoutLabel.append(layoutSelect);
     toggle.panel.insertBefore(layoutLabel,toggle.panel.lastElementChild);
-    container.append(toggle.panel);
+    if (!fixedOnly) container.append(toggle.panel);
 
     function applySplit() {
       const active = !overlay.hidden && !only && layout !== 'normal';
@@ -331,6 +331,7 @@
     }
 
     function canShow() {
+      if (fixedOnly) return isProjection();
       if (only) return true;
       if (layout !== 'normal') return canSplit() && override !== false && (enabled || publicEnabled || override === true);
       return isProjection() && (override === true || (override !== false && (enabled || publicEnabled) && !isBusy()));
@@ -397,6 +398,7 @@
       });
     }
     function setEnabled(value, force = null, permanent = only, nextLayout = layout) {
+      if (fixedOnly) return;
       enabled = value;
       override = force;
       if (typeof permanent === 'boolean') only = permanent;
@@ -415,7 +417,7 @@
     window.addEventListener('resize', fitCopy);
     if (document.fonts) document.fonts.ready.then(fitCopy);
     update();
-    return {update, setEnabled, isOnly:()=>only, getLayout:()=>layout, setPublicEnabled(value){ publicEnabled=value;update(); }};
+    return {update, setEnabled, isOnly:()=>fixedOnly ? isProjection() : only, getLayout:()=>layout, setPublicEnabled(value){ publicEnabled=value;update(); }};
   }
 
   window.GurbaniPohView = {create};

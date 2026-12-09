@@ -358,12 +358,12 @@ final class NearbyDisplays {
                         .setPositiveButton("ਜੋੜੋ · Confirm", (d, w) -> acceptNearby(id));
             } else {
                 pairing.setMessage("ਕੰਟਰੋਲ ਐਪ ’ਤੇ ਇਹ ਕੋਡ ਮਿਲਾਓ।\n"
-                        + "Match this code in the Control app.\n\n" + digits);
+                        + "Match this code in the Control app, then confirm on both devices.\n\n" + digits)
+                        .setPositiveButton("ਜੋੜੋ · Confirm", (d, w) -> acceptNearby(id));
             }
             AlertDialog dialog = pairing.create();
             dialogs.put(id, dialog);
             dialog.show();
-            if (!controller) acceptNearby(id);
         }
 
         @Override public void onConnectionResult(String id, ConnectionResolution result) {

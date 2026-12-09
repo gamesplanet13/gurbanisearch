@@ -140,7 +140,7 @@ html.display-picker main{display:block;padding:0;margin:0}
 html.display-picker #searchColumn>section:not(#searchCard),html.display-picker #searchCard details{display:none!important}
 html.display-picker #searchCard{margin:0;border:0;border-radius:0}
 html.display-picker body{background:#101827}
-</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261227"><link rel="icon" type="image/png" href="assets/brand/approved/apps/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261238"><script src="gurbani-brand.js?v=20261238" defer></script><script src="gurbani-kirtan-match.js?v=2"></script></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
+</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261239"><link rel="icon" type="image/png" href="assets/brand/approved/apps/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261238"><script src="gurbani-brand.js?v=20261239" defer></script><script src="gurbani-kirtan-match.js?v=2"></script></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
   <div class="gb-respect-card">
     <div class="gb-respect-hands" aria-hidden="true">🙏</div>
     <h1 id="gbRespectTitle">ਸਤਿਕਾਰ ਸਹਿਤ ਬੇਨਤੀ</h1>
@@ -237,7 +237,7 @@ html.display-picker body{background:#101827}
  <p id="desktopPreviewStatus" class="small" role="status"></p>
 </aside>
 <script src="gurbani-layout.js?v=4"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
-<script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
+<script src="gurbani-pairing-approval.js?v=1"></script><script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const isSearcher=document.documentElement.classList.contains('searcher');
@@ -522,7 +522,7 @@ function makeDeviceToggle(container,key,config,label,field){
 const deviceSettingTimers=new Map();
 function queueDeviceSettings(key){clearTimeout(deviceSettingTimers.get(key));deviceSettingTimers.set(key,setTimeout(()=>{deviceSettingTimers.delete(key);sendOneDeviceSettings(key,true)},100))}
 function displayCanSwitch(key){
- return ['projection','book'].includes(known[key]?.kind)&&known[key]?.viewLocked!==true;
+ return (isWirelessKey(key)||['projection','book'].includes(known[key]?.kind))&&known[key]?.viewLocked!==true;
 }
 function screenModePicker(key){
  const mode=document.createElement('select');mode.setAttribute('aria-label','Screen display mode');
@@ -701,6 +701,7 @@ const liveMonitor=(()=>{
  }};
 })();
 function setupConn(conn,key,codeValue){
+ let awaitingPairingApproval=false;
  const open=()=>{health.set(conn,Date.now());announce(conn);$('connStatus').textContent='Online';renderDevices()};
  if(conn.open)open();else conn.on('open',open);
  // Remote Internet WebRTC/TURN negotiation can exceed ten seconds.
@@ -710,7 +711,7 @@ function setupConn(conn,key,codeValue){
   announce(conn);
  },10000);
  setTimeout(()=>{
-  if(authorizedDisplays.has(conn))return;
+  if(authorizedDisplays.has(conn)||awaitingPairingApproval)return;
   if(connections.get(key)===conn)connections.delete(key);
   conn.close();renderDevices();
  },30000);
@@ -755,6 +756,15 @@ if(m.type==='display-mode-changed'&&authorizedDisplays.has(conn)&&m.token===myTo
  deviceView[key]=m.mode;if(m.mode==='book')hideCameraRoute(key);sendPohPreference(key,conn);renderDevices();return;
 }
 if(m.type==='pong'){return}if(m.type==='applied'){const p=pendingDelivery.get(conn);if(p&&m.rev===p.rev)pendingDelivery.delete(conn);return}
+if(m.type==='pairing-pending'&&!authorizedDisplays.has(conn)){
+ awaitingPairingApproval=true;
+ status('Approve this Controller on the TV screen to finish pairing.');
+ return;
+}
+if(m.type==='pairing-rejected'&&!authorizedDisplays.has(conn)){
+ status('Pairing was declined on the display.');
+ conn.close();return;
+}
 if(m.type==='hello'){if(m.owner && m.owner!==myToken){status('Screen is paired to another controller. On that screen choose Reset pairing.');conn.close();return}if(m.code){if(m.deviceId&&m.deviceId!==key){connections.delete(key);key=m.deviceId}if(m.displaySession&&displaySessions.get(key)!==m.displaySession){displaySessions.set(key,m.displaySession);delete deviceView[key]}
  if(m.activeView==='book'||m.activeView==='projection')deviceView[key]=m.activeView;
  if(['normal','top','bottom','left','right'].includes(m.pohLayout)&&perDeviceSettings[key]?.pohLayout===undefined){deviceSettings(key).pohLayout=m.pohLayout;persistDeviceSettings()}
@@ -762,7 +772,7 @@ if(m.type==='hello'){if(m.owner && m.owner!==myToken){status('Screen is paired t
  const hadBookSettings=!!perDeviceSettings[key]?.book;
  if(m.projectionSettings&&typeof m.projectionSettings==='object')adoptProjectionSettings(key,m.projectionSettings,true);
  if(m.bookSettings&&typeof m.bookSettings==='object'&&!hadBookSettings){deviceSettings(key).book={...bookValues(),...m.bookSettings};persistDeviceSettings()}
- known[key]={code:m.code,name:m.name||'Projection',kind:m.kind||'projection',localWaheguru:m.localWaheguru===true,viewLocked:m.viewLocked===true};put('gb-known-devices',known);connections.set(key,conn);selected.add(key);put('gb-selected-devices',[...selected]);announce(conn);renderDevices();status('Projection connected')}}
+ known[key]={code:m.code,name:m.name||'Projection',kind:m.kind||'projection',localWaheguru:m.localWaheguru===true,viewLocked:m.viewLocked===true};put('gb-known-devices',known);connections.set(key,conn);selected.add(key);put('gb-selected-devices',[...selected]);announce(conn);renderDevices();if(!awaitingPairingApproval)status('Connecting to display…')}}
 if(m.type==='accepted'&&authorizedDisplays.has(conn))return;
 if(m.type==='accepted'){
  authorizedDisplays.add(conn);
@@ -1045,6 +1055,7 @@ $('cameraHide').onclick=()=>{
 $('cameraRecord').onclick=()=>{const c=cameraSelected();if(c?.open&&pairedCameraLinks.has(c))send(c,{type:'camera-record-start'});else cameraStatus('Choose a camera first')};
 $('cameraRecordStop').onclick=()=>{const c=cameraSelected();if(c?.open&&pairedCameraLinks.has(c))send(c,{type:'camera-record-stop'});else cameraStatus('Choose a camera first')};
 
+const reverseDisplayApproval=GurbaniPairingApproval(new Set(),send,'display');
 function start(){
  if(isDisplayPicker)return;
  if(typeof GurbaniPeer==='undefined'){ $('connStatus').textContent='Connection library unavailable';return }
@@ -1055,14 +1066,23 @@ function start(){
   if(searcherSync.accept(c))return;
   if(c.peer.startsWith(cameraPrefix)){handleCameraConnection(c,c.peer.slice(cameraPrefix.length));return}
   const peerCode=String(c.metadata?.code||c.peer.replace(peerPrefix,''));
+  if(!/^\d{5}$/.test(peerCode)||c.peer!==peerPrefix+peerCode){c.close();return}
   const existing=connections.get(peerCode);
   if(c.metadata?.autoReturn&&(pendingUnpairs[peerCode]||autoReconnect[peerCode]===false||!known[peerCode]||
       (existing?.open&&authorizedDisplays.has(existing)&&Date.now()-(health.get(existing)||0)<10000))){
    c.close();return;
   }
-  if(c.metadata?.autoReturn&&existing){connections.delete(peerCode);existing.close()}
-  if(!connections.has(peerCode))connections.set(peerCode,c);
-  setupConn(c,peerCode,peerCode)
+  const connect=()=>{
+   if(c.metadata?.autoReturn&&existing){connections.delete(peerCode);existing.close()}
+   if(!connections.has(peerCode))connections.set(peerCode,c);
+   setupConn(c,peerCode,peerCode);
+  };
+  if(known[peerCode]||pendingPair?.key===peerCode||existing){connect();return}
+  const request=()=>reverseDisplayApproval.request(c,{code:peerCode},connect);
+  if(c.open)request();else c.on('open',request);
+  c.on('close',()=>reverseDisplayApproval.clear(c));
+  c.on('error',()=>reverseDisplayApproval.clear(c));
+  setTimeout(()=>{if(!connections.has(peerCode)&&!authorizedDisplays.has(c))c.close()},55000);
  },
  onCollision:()=>{
   myCode=code();
@@ -1169,8 +1189,13 @@ const pohPreferenceKey='gb-poh-controller-pamphlet';
 const oldPohPreference=localStorage.getItem(pohPreferenceKey);
 let pohEnabled=stored(pohPreferenceKey,false),pohOverride=null;
 let lastReadingContent=Array.isArray(lastContent?.bookLines)?lastContent:null;
-function supportsPoh(key){return displayCanSwitch(key)}
-function pohOnly(key){return perDeviceSettings[key]?.pohOnly===true}
+function supportsPoh(key){return !isWirelessKey(key)&&displayCanSwitch(key)}
+function pohOnly(key){
+ if(isWirelessKey(key))return preferredView(key)==='projection';
+ if(known[key]?.kind==='projection'&&known[key].viewLocked)return true;
+ if(known[key]?.kind==='book'&&known[key].viewLocked)return false;
+ return perDeviceSettings[key]?.pohOnly===true;
+}
 function pohAllowed(key){return perDeviceSettings[key]?.pohEnabled??(oldPohPreference===null||oldPohPreference==='true')}
 function sendPohPreference(key,connection){
  if(!supportsPoh(key)||!authorizedDisplays.has(connection))return false;
@@ -2114,10 +2139,12 @@ if(!isSearcher&&!isDisplayPicker){
 refreshOfflineProgress();refreshSourcesAvailability();
 
 // Non-blocking database manager: move the existing Offline Library panel into the bottom hamburger section.
-const databasePanel=$('menuDatabasePanel'),offlineTools=$('offlineToolsDetails');
-$('menuDatabaseHost').append(...Array.from(offlineTools.children).filter(child=>child.tagName!=='SUMMARY'));
-offlineTools.remove();
-$('menuOptions').prepend(databasePanel);
+if(!isSearcher){
+ const databasePanel=$('menuDatabasePanel'),offlineTools=$('offlineToolsDetails');
+ $('menuDatabaseHost').append(...Array.from(offlineTools.children).filter(child=>child.tagName!=='SUMMARY'));
+ offlineTools.remove();
+ $('menuOptions').prepend(databasePanel);
+}
 $('databaseInstall').hidden=true;
 let automaticInstallRunning=false,automaticInstallTimer=null;
 const dbManagerStatus=(message)=>{if(message)$('offlineMessage').textContent=message;};
@@ -3318,7 +3345,7 @@ if(!isSearcher&&!isDisplayPicker&&window.GurbaniWireless){
   const key=keyFor(id),c=connections.get(key);if(!c?.open||!m||typeof m!=='object')return;
   health.set(c,Date.now());
   if(m.type==='accepted'){
-   authorizedDisplays.add(c);sendOneDeviceSettings(key,true);sendPohPreference(key,c);
+   authorizedDisplays.add(c);sendDeviceView(key);sendOneDeviceSettings(key,true);
    if(!projectionIsOn||!lastContent)send(c,{type:'project',token:myToken,content:null});
    note.textContent=count()+' wireless TV(s) connected · '+known[key].name;
   }else if(m.type==='screen-preview-frame'||m.type==='screen-preview-error'){liveMonitor.receive(c,m,key)}

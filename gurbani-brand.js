@@ -1,8 +1,14 @@
 (function(){
 'use strict';
 var path=location.pathname.split('/').pop()||'index.html';
-var roles={'index.html':'controller','searcher.html':'controller','projection.html':'projection','book.html':'book','camera.html':'camera','sangat.html':'sangat','monitor.html':'monitor','obs.html':'obs'};
-document.documentElement.classList.add('gb-'+(roles[path]||'controller'));
+var roles={'index.html':'controller','searcher.html':'searcher','projection.html':'projection','book.html':'book','camera.html':'camera','sangat.html':'sangat','monitor.html':'monitor','obs.html':'obs'};
+var role=new URLSearchParams(location.search).get('view')==='searcher'?'searcher':roles[path]||'controller';
+document.documentElement.classList.add('gb-'+role);
+if(role==='searcher')document.documentElement.classList.add('gb-controller');
+if(role==='searcher'){
+ var icon=document.querySelector('link[rel="icon"]');
+ if(icon)icon.href='assets/brand/approved/apps/searcher.png';
+}
 function decorate(button){
  if(button.id==='gbRespectContinue'||button.classList.contains('item')||button.classList.contains('historyItem')||(button.closest('#lines,#results,#historyList,#alternateLines,.searcher-continuous')&&!button.classList.contains('markMain')))return;
  var label=(button.getAttribute('aria-label')||button.title||button.textContent||'').trim(), id=button.id||'', name=(id+' '+label).toLowerCase();
