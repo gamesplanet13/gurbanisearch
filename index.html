@@ -128,6 +128,27 @@ main{width:100%;max-width:none;margin:3px auto;padding:0 4px;gap:4px;align-items
 #shabadCard{min-width:0}
 #closeReading{margin-left:auto}
 #baniQuickActions{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}#baniQuickActions button{font-size:10px;min-height:23px;padding:4px 5px;border-radius:5px;white-space:nowrap}#baniQuickActions .waheguru-quick{background:linear-gradient(115deg,#c27642,#6550a7,#238675);font-weight:700;color:white}
+.controller-layout main{display:flex;flex-direction:column;height:calc(100dvh - 40px);min-height:0;overflow:visible}
+.controller-layout #searchColumn{position:static;width:100%;max-height:none;overflow:visible;flex:0 0 auto}
+.controller-layout #controllerReading{width:100%;height:auto;min-height:0;flex:1;display:flex;flex-direction:column}
+.controller-layout #shabadCard{flex:1;min-height:0;display:flex;flex-direction:column}
+.controller-layout #shabadCard #lines{height:auto;min-height:70px;max-height:none;flex:1}
+.controller-layout #kirtanListenPanel{flex:0 0 auto;margin:0 0 4px;max-height:36dvh;overflow:auto}
+#searchCard .controller-filters,#searchCard .controller-query{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#searchCard .controller-query{grid-template-columns:minmax(0,1fr) auto auto}
+#searchCard .controller-filters select,#searchCard .controller-query input{width:100%;min-width:0}
+#controllerPopup{width:min(92vw,650px);max-height:82dvh;padding:0;border:0;border-radius:10px;background:#141414;color:#eef5ff;overflow:auto}
+#controllerPopup::backdrop{background:#0009}
+body.day-mode #controllerPopup{background:#fff;color:#172437}
+#controllerPopup .card{margin:0}
+#controllerPopup .row{gap:5px}
+#controllerPopup #results,#controllerPopup #historyCard{max-height:62dvh;overflow:auto}
+#controllerPopup #allOfflineBaniPanel summary,#controllerPopup #historyCard>div:first-child{display:none}
+#controllerPopup #allOfflineBaniPanel{margin:0}
+#controllerPopup #controllerNames{display:grid;gap:4px}
+#controllerPopup #controllerNames[hidden]{display:none}
+#controllerPopup #controllerNames button{text-align:start}
+#controllerPopup .popup-heading h2{flex:1;margin:0;font-size:14px}
 #projectionSwitch{border:1px solid #50bf73;font-size:15px}#projectionSwitch.projection-enabled{color:#fff;background:#147b3e;border-color:#4dca7b}#projectionSwitch.projection-disabled{background:#ba2630;color:white;border-color:#ef6870}#shabadCard>div:first-child{flex-wrap:nowrap;gap:4px}#shabadCard>div:first-child h2{flex:1;min-width:0;font-size:11px}#closeReading,#projectionSwitch,#historyToggle{flex:0 0 auto}
 #onscreenKeyboard{border:1px solid #4f667b;background:#182738;border-radius:7px;padding:5px;margin:4px 0}#onscreenKeyboard[hidden]{display:none!important}#keyboardLanguages{margin:0 0 3px!important;gap:3px}#keyboardLanguages button{min-height:24px;font-size:10px;padding:3px 6px}#keyboardLanguages button.kb-active{background:#326e9a;border-color:#71b5eb;color:white}#keyboardHide{margin-left:auto}#keyboardKeys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}#keyboardKeys button{font-family:system-ui,"Noto Sans Gurmukhi",sans-serif;font-size:clamp(11px,2.1vw,16px);min-width:0;height:30px;min-height:30px;padding:2px 0;text-align:center;color:#f9f3e2}#keyboardKeys button.kb-space{grid-column:span 5}#keyboardKeys button.kb-search{grid-column:span 2;background:#326e9a}#keyboardKeys button.kb-delete{grid-column:span 2;background:#643742}
 
@@ -242,6 +263,9 @@ html.display-picker body{background:#101827}
 const $=id=>document.getElementById(id);
 const isSearcher=document.documentElement.classList.contains('searcher');
 const isDisplayPicker=window.parent!==window && new URLSearchParams(location.search).has('displaySearch');
+const isController=!isSearcher&&!isDisplayPicker;
+let controllerPopup=null;
+let showControllerPopup=null;
 if(isDisplayPicker){
  document.documentElement.classList.add('display-picker');
  document.addEventListener('keydown',event=>{
@@ -332,12 +356,17 @@ function rememberShabad(entry){
 }
 refreshShabadNavigation();
 function toggleHistory(open){
+ if(controllerPopup){
+  if(open){renderHistory();showControllerPopup('Recent Shabads', $('historyCard'));}
+  else if(controllerPopup.open&& !$('historyCard').hidden)controllerPopup.close();
+  return;
+ }
  $('historyCard').hidden=!open;$('historyToggle').setAttribute('aria-expanded',String(open));
  if(isSearcher)document.documentElement.classList.toggle('searcher-history-open',open);
 }
 $('historyToggle').onclick=()=>toggleHistory($('historyCard').hidden);
 $('historyClose').onclick=()=>toggleHistory(false);
-document.addEventListener('pointerdown',e=>{if(!isSearcher&&!$('historyCard').hidden&&!e.target.closest('#historyCard,#historyToggle'))toggleHistory(false)});
+document.addEventListener('pointerdown',e=>{if(!isSearcher&&!controllerPopup&&!$('historyCard').hidden&&!e.target.closest('#historyCard,#historyToggle'))toggleHistory(false)});
 function favoriteButton(item){
  const button=document.createElement('button');
  button.type='button';button.className='searcher-favorite';button.dataset.shabadId=String(item.id);
@@ -1839,7 +1868,10 @@ function renderSearchResults(data,offline=false,mixed=false){
    if(mixed&&item.online&&badge.textContent==='—')badge.textContent=shortGurbaniSource(record,item,true);
   badge.title={'SGGS':'Sri Guru Granth Sahib Ji','DG':'Sri Dasam Granth','BGV':'Bhai Gurdas Ji Vaaran','BNL':'Bhai Nand Lal Ji','AK':'Amrit Keertan','BGS':'Bhai Gurdas Singh Ji Vaaran','REH':'Rehatnamas / Panthic Sources','OTH':'Other Gurbani sources','—':'Source not specified'}[badge.textContent]||'Source not specified';
   b.append(verseName,badge);
-  b.onclick=local?()=>openOfflineSearchResult(item):()=>openShabad(record);
+  b.onclick=()=>{
+   controllerPopup?.close();
+   return local?openOfflineSearchResult(item):openShabad(record);
+  };
   if(isSearcher&&!local&&sid(record)){
    const row=document.createElement('div');row.className='searcher-result-row';
    row.append(b,favoriteButton({id:sid(record),title:verse(record),matchId:searchVerseId(record),sourceCode:badge.textContent}));
@@ -2032,6 +2064,12 @@ $('search').onclick=async()=>{
  if(isSearcher){toggleVirtualKeyboard(false);$('query').blur()}
  else if(lineVisits.size){lineVisits.clear();renderLines()}
  status('Searching Gurbani…');$('results').hidden=false;$('results').replaceChildren();
+ if(isController){
+  toggleVirtualKeyboard(false);
+  $('query').blur();
+  $('results').textContent='Searching Gurbani…';
+  showControllerPopup('ਸ਼ਬਦ ਖੋਜ · Search results',$('results'));
+ }
  const type=$('searchType').value;
  if(isSearcher&&type==='ang')return loadAng(q.replace(/[੦-੯]/g,d=>String('੦੧੨੩੪੫੬੭੮੯'.indexOf(d))));
  ++searchNonce;
@@ -2581,15 +2619,26 @@ $('aapeSangat').onclick=async()=>{status('Loading ਸ਼ਬਦ…');try{const d=awa
 
 const QUICK_NAMES={
  tenPatshahian:{title:'ਦਸ ਪਾਤਸ਼ਾਹੀਆਂ ਦੇ ਨਾਮ',names:['ਸ੍ਰੀ ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਅਮਰ ਦਾਸ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਰਾਮ ਦਾਸ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਹਰਿ ਰਾਇ ਸਾਹਿਬ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਹਰਿ ਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਸਾਹਿਬ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ']},
- fourSahibzaade:{title:'ਚਾਰ ਸਾਹਿਬਜ਼ਾਦਿਆਂ ਦੇ ਨਾਮ',names:['ਸਾਹਿਬਜ਼ਾਦਾ ਬਾਬਾ ਅਜੀਤ ਸਿੰਘ ਜੀ','ਸਾਹਿਬਜ਼ਾਦਾ ਬਾਬਾ ਜੁਝਾਰ ਸਿੰਘ ਜੀ','ਸਾਹਿਬਜ਼ਾਦਾ ਬਾਬਾ ਜ਼ੋਰਾਵਰ ਸਿੰਘ ਜੀ','ਸਾਹਿਬਜ਼ਾਦਾ ਬਾਬਾ ਫ਼ਤਹਿ ਸਿੰਘ ਜੀ']},
+ fourSahibzaade:{title:'ਚਾਰ ਸਾਹਿਬਜ਼ਾਦਿਆਂ ਦੇ ਨਾਮ',names:['ਬਾਬਾ ਅਜੀਤ ਸਿੰਘ ਜੀ','ਬਾਬਾ ਜੁਝਾਰ ਸਿੰਘ ਜੀ','ਬਾਬਾ ਜ਼ੋਰਾਵਰ ਸਿੰਘ ਜੀ','ਬਾਬਾ ਫ਼ਤਹਿ ਸਿੰਘ ਜੀ']},
  panjPyare:{title:'ਪੰਜ ਪਿਆਰਿਆਂ ਦੇ ਨਾਮ',names:['ਭਾਈ ਦਇਆ ਸਿੰਘ ਜੀ','ਭਾਈ ਧਰਮ ਸਿੰਘ ਜੀ','ਭਾਈ ਹਿੰਮਤ ਸਿੰਘ ਜੀ','ਭਾਈ ਮੋਹਕਮ ਸਿੰਘ ਜੀ','ਭਾਈ ਸਾਹਿਬ ਸਿੰਘ ਜੀ']}
 };
 for(const [id,cfg] of Object.entries(QUICK_NAMES)){
  $(id).onclick=()=>{
-  ++searchNonce;
-  // Historical names are not scripture: do not assign Ang numbers or Gurbani source metadata.
-  setReading(cfg.names.map(name=>({verse:{unicode:name}})),cfg.title,null);
-  status(cfg.title+' · '+cfg.names.length+' ਨਾਮ');
+  const names=cfg.names.map(name=>'ਧੰਨ ਧੰਨ '+name);
+  const openName=index=>{
+   ++searchNonce;
+   setReading(names.map(name=>({verse:{unicode:name}})),cfg.title,null,[],{firstLine:index});
+   status(cfg.title+' · '+names.length+' ਨਾਮ');
+  };
+  if(!showControllerPopup){openName(0);return;}
+  const choices=$('controllerNames');
+  choices.replaceChildren(...names.map((name,index)=>{
+   const button=document.createElement('button');
+   button.type='button';button.textContent=name;
+   button.onclick=()=>{controllerPopup.close();openName(index);};
+   return button;
+  }));
+  showControllerPopup(cfg.title,choices);
  };
 }
 $('moolMantar').onclick=()=>{
@@ -2836,7 +2885,7 @@ function scrollOpenedReading(toLine){
    if(top>available)box.style.paddingBottom=Math.ceil(top-available)+'px';
    box.scrollTop=top;
   }
-  card.scrollIntoView({behavior:'smooth',block:'start'});
+  if(!isController)card.scrollIntoView({behavior:'smooth',block:'start'});
  });
 }
 function setMain(i){if(!currentShabad||!lines[i])return;currentShabad.mainIndex=i;saveHistory();renderHistory();renderLines();status('Main Line set to '+(i+1))}
@@ -3357,15 +3406,83 @@ if(!isSearcher&&!isDisplayPicker&&window.GurbaniWireless){
  };
 }
 
-// Keep original buttons and handlers; pin, hide and reorder them without deleting any Bani.
-if(!isSearcher&&!isDisplayPicker){
- const bar=$('baniQuickActions'),defaults=[...bar.querySelectorAll('button[id]')].map(b=>b.id),original=new Map([...bar.querySelectorAll('button[id]')].map(b=>[b.id,b]));
+if(isController){
+ document.documentElement.classList.add('controller-layout');
+ const filters=$('corpusSource').parentElement;
+ const modeRow=$('searchType').parentElement;
+ const queryRow=$('query').parentElement;
+ const roleSelect=$('searchType');
+ filters.querySelector('label').remove();
+ $('corpusSource').setAttribute('aria-label','Gurbani source');
+ roleSelect.setAttribute('aria-label','Search by first letters or whole words');
+ filters.append(roleSelect);
+ filters.classList.add('controller-filters');
+ queryRow.classList.add('controller-query');
+ $('keyboardToggle').textContent='⌨ ਕੀਬੋਰਡ · Keyboard';
+ $('menuOptions').prepend($('keyboardToggle'));
+ $('keyboardToggle').addEventListener('click',()=>{menu(false);if(keyboardOpen)$('query').focus();});
+ $('onscreenKeyboard').prepend($('keyboard'));
+ modeRow.remove();
+ const reader=$('shabadCard').parentElement;
+ reader.id='controllerReading';
+ $('shabadCard').after($('kirtanListenPanel'));
+ controllerPopup=document.createElement('dialog');
+ controllerPopup.id='controllerPopup';
+ controllerPopup.setAttribute('aria-labelledby','controllerPopupTitle');
+ controllerPopup.innerHTML='<section class="card"><div class="row popup-heading"><h2 id="controllerPopupTitle"></h2><button type="button" aria-label="Close popup" autofocus>✕</button></div><div id="controllerPopupBody"></div></section>';
+ document.body.append(controllerPopup);
+ const popupBody=$('controllerPopupBody');
+ const popupClose=controllerPopup.querySelector('button');
+ const names=document.createElement('div');names.id='controllerNames';
+ const baniChoices=document.createElement('div');baniChoices.id='controllerBaniChoices';
+ const results=$('results'), historyPanel=$('historyCard'), library=$('allOfflineBaniPanel'), bar=$('baniQuickActions');
+ baniChoices.append(bar);
+ library.open=true;
+ const views=[results,historyPanel,library,baniChoices,names];
+ for(const view of views){view.hidden=true;popupBody.append(view);}
+ showControllerPopup=(title,view)=>{
+  $('controllerPopupTitle').textContent=title;
+  for(const item of views)item.hidden=item!==view;
+  $('historyToggle').setAttribute('aria-expanded',String(view===historyPanel));
+  if(!controllerPopup.open)controllerPopup.showModal();
+  popupClose.focus();
+ };
+ popupClose.onclick=()=>controllerPopup.close();
+ controllerPopup.addEventListener('click',event=>{if(event.target===controllerPopup)controllerPopup.close();});
+ controllerPopup.addEventListener('close',()=>{
+  if(controllerPopup.open)return;
+  historyPanel.hidden=true;
+  $('historyToggle').setAttribute('aria-expanded','false');
+ });
+ const libraryButton=document.createElement('button');
+ libraryButton.id='controllerOfflineLibrary';libraryButton.type='button';
+ libraryButton.textContent='ਸਾਰੀਆਂ ਬਾਣੀਆਂ · Offline Bani Library';
+ libraryButton.onclick=()=>{menu(false);showControllerPopup(libraryButton.textContent,library);};
+ $('menuOptions').prepend(libraryButton);
+ const openBani=document.createElement('button');
+ openBani.id='controllerOpenBani';openBani.type='button';openBani.textContent='ਬਾਣੀਆਂ';
+ openBani.setAttribute('aria-label','ਵਾਹਿਗੁਰੂ ਅਤੇ ਬਾਣੀਆਂ · Open Bani shortcuts');
+ openBani.setAttribute('aria-haspopup','dialog');
+ openBani.onclick=()=>showControllerPopup('ਵਾਹਿਗੁਰੂ ਅਤੇ ਬਾਣੀਆਂ',baniChoices);
+ queryRow.append(openBani);
+ $('allOfflineBaniOpen').addEventListener('click',()=>controllerPopup.close());
+
+ // Keep the saved shortcut order and the existing handlers inside the Bani popup.
+ const defaults=[...bar.querySelectorAll('button[id]')].map(b=>b.id),original=new Map([...bar.querySelectorAll('button[id]')].map(b=>[b.id,b]));
+ for(const [id,button] of original){
+  const open=button.onclick;
+  button.onclick=event=>{
+   if(!QUICK_NAMES[id])controllerPopup.close();
+   return open?.call(button,event);
+  };
+ }
  const pref='gb-bani-quick-order-v2';
  let order=stored(pref,null);if(!Array.isArray(order))order=defaults.slice();
  order=[...new Set(order.filter(x=>typeof x==='string'))];
  let editing=false;
  const more=document.createElement('button');more.id='gbBaniMore';more.type='button';more.textContent='ਹੋਰ ਬਾਣੀਆਂ · More';
  const panel=document.createElement('section');panel.id='gbBaniMorePanel';panel.hidden=true;
+
  const heading=document.createElement('strong');heading.textContent='ਸਾਰੀਆਂ ਬਾਣੀਆਂ · All Banis';
  const tools=document.createElement('div');tools.className='row';
  function control(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b}
@@ -3382,6 +3499,7 @@ if(!isSearcher&&!isDisplayPicker){
   return rows.filter(r=>!duplicateIds.has(Number(r.id))).map(r=>({key:'bani:'+r.id,title:r.title||r.english||('Bani '+r.id),english:r.english||'',id:Number(r.id)}));
  }
  async function openCatalog(item){
+  controllerPopup.close();
   const saved=await offlineGet('banis',item.id).catch(()=>null);
   if(!saved?.data){status('ਬਾਣੀ ਹਾਲੇ download ਨਹੀਂ ਹੋਈ। Complete Database Setup first.');return}
   const items=normalizeBaniResult(saved.data);
