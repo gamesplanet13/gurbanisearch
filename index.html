@@ -257,8 +257,8 @@ html.display-picker body{background:#101827}
  <video id="desktopPreviewVideo" aria-label="Camera preview" autoplay muted playsinline hidden></video>
  <p id="desktopPreviewStatus" class="small" role="status"></p>
 </aside>
-<script src="gurbani-layout.js?v=20261245"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
-<script src="gurbani-pairing-approval.js?v=20261245"></script><script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
+<script src="gurbani-layout.js?v=20261246"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
+<script src="gurbani-pairing-approval.js?v=20261246"></script><script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const isSearcher=document.documentElement.classList.contains('searcher');
@@ -468,10 +468,10 @@ $('sahibzaadeClose').onclick=()=>sendSahibzaadeCommand('sahibzaade-close');
 let desktopPreview=null;
 const deviceView={},displaySessions=new Map();
 const perDeviceSettings=stored('gb-per-device-settings-v1',{});
-if(!stored('gb-arth-default-off-20261245',false)){
+if(!stored('gb-arth-default-off-20261246-controller',false)){
  for(const device of Object.values(perDeviceSettings))if(device?.languages)Object.assign(device.languages,{mp:false,mh:false,me:false});
  put('gb-per-device-settings-v1',perDeviceSettings);
- put('gb-arth-default-off-20261245',true);
+ put('gb-arth-default-off-20261246-controller',true);
 }
 let openDeviceSettingsKey=null;
 function deviceSettings(key){

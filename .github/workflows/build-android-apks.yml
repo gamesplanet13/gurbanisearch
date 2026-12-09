@@ -32,6 +32,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Check display regressions
+        run: node scripts/test-display-regression.mjs
       - name: Check Kirtan matching
         run: node scripts/test-kirtan-match.cjs
       - uses: actions/setup-java@v4

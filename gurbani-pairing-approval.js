@@ -65,7 +65,7 @@
   };
 
   window.GurbaniDisplayAutoAccept = function (read, write, displayCode, controllerPrefix) {
-    const key = 'gb-display-auto-accept';
+    const key = 'gb-display-auto-accept-v2';
     let enabled = read(key, true) === true;
     function syncNearby() { window.GurbaniNearby?.setAutoAccept?.(enabled); }
     return {
