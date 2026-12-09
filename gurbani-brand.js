@@ -65,8 +65,42 @@ function showRespectWelcome(){
  dialog.addEventListener('keydown',function(event){if(event.key==='Tab'){event.preventDefault();proceed.focus();}});
  proceed.focus();
 }
+var splashTitles={
+ controller:['ਗੁਰਬਾਣੀ ਕੰਟਰੋਲਰ','Gurbani Controller','ਗੁਰਬਾਣੀ ਅਤੇ ਡਿਸਪਲੇ ਦਾ ਮੁੱਖ ਕੰਟਰੋਲ','Control Gurbani and connected displays'],
+ searcher:['ਗੁਰਬਾਣੀ ਖੋਜ','Gurbani Searcher','ਗੁਰਬਾਣੀ ਵਿੱਚੋਂ ਸ਼ਬਦ ਲੱਭੋ ਅਤੇ ਪੜ੍ਹੋ','Search and read Gurbani'],
+ book:['ਗ੍ਰੰਥ ਦਰਸ਼ਨ','Granth View','ਗੁਰਬਾਣੀ ਦੀਆਂ ਪੰਕਤੀਆਂ ਦਾ ਗ੍ਰੰਥ ਦਰਸ਼ਨ','Read and follow the selected Shabad'],
+ projection:['ਗੁਰਬਾਣੀ ਪ੍ਰੋਜੈਕਸ਼ਨ','Gurbani Projection','ਸੰਗਤ ਲਈ ਗੁਰਬਾਣੀ ਅਤੇ ਸਮਾਗਮਾਂ ਦਾ ਪ੍ਰੋਜੈਕਸ਼ਨ','Display Gurbani and samagam information'],
+ camera:['ਗੁਰਬਾਣੀ ਖੋਜ ਕੈਮਰਾ','Gurbani Searching Camera','ਕੀਰਤਨ ਦਾ ਲਾਈਵ ਕੈਮਰਾ ਦ੍ਰਿਸ਼ ਸਾਂਝਾ ਕਰੋ','Share a live camera feed'],
+ sangat:['ਸੰਗਤ ਦਰਸ਼ਨ','Sangat View','ਆਪਣੇ ਫ਼ੋਨ ਉੱਤੇ ਚੱਲ ਰਿਹਾ ਸ਼ਬਦ ਪੜ੍ਹੋ','Follow the live Shabad on your phone']
+};
+function showAppSplash(){
+ var params=new URLSearchParams(location.search);
+ var splashRole=params.get('view')==='searcher'||path==='searcher.html'?'searcher':roles[path]||(path==='index.html'?'controller':'');
+ var labels=splashTitles[splashRole];
+ if(splashRole==='searcher'){
+  var favicon=document.querySelector('link[rel="icon"]');
+  if(favicon)favicon.href='assets/brand/app-icons/searcher.png';
+ }
+ if(!labels||window.parent!==window||params.has('displaySearch')||params.has('localControl')||params.has('wireless')||params.get('display')==='tv'&&params.has('wirelessId')||path==='searcher.html'){
+  showRespectWelcome();return;
+ }
+ var key='gb-splash-20261249-'+splashRole;
+ try{if(sessionStorage.getItem(key)){showRespectWelcome();return;}sessionStorage.setItem(key,'shown');}catch(_){}
+ var splash=document.createElement('div');splash.className='gb-app-splash';splash.setAttribute('role','status');
+ var frame=document.createElement('div');frame.className='gb-splash-frame';
+ var welcome=document.createElement('div');welcome.className='gb-splash-welcome';
+ function txt(tag,klass,lang,value){var n=document.createElement(tag);n.className=klass;n.lang=lang;n.textContent=value;return n;}
+ welcome.append(txt('p','gb-splash-welcome-pa','pa','ਜੀ ਆਇਆਂ ਨੂੰ ਜੀ'),txt('p','gb-splash-welcome-en','en','WELCOME'));
+ var art=document.createElement('img');art.className='gb-splash-art';art.src='assets/brand/app-icons/'+splashRole+'.png';art.alt='';
+ var details=document.createElement('div');details.className='gb-splash-details';
+ var title=document.createElement('div');title.className='gb-splash-name';
+ title.append(txt('h1','gb-splash-pa','pa',labels[0]),txt('p','gb-splash-en','en',labels[1]));
+ details.append(title,txt('p','gb-splash-purpose-pa','pa',labels[2]),txt('p','gb-splash-purpose-en','en',labels[3]));
+ frame.append(welcome,art,details);splash.append(frame);document.body.append(splash);
+ window.setTimeout(function(){splash.remove();showRespectWelcome();},2100);
+}
 scan(document);
-showRespectWelcome();
+showAppSplash();
 var observer=new MutationObserver(function(records){records.forEach(function(r){if(r.type==='characterData'){var b=r.target.parentElement&&r.target.parentElement.closest('button');if(b)decorate(b);}else{if(r.target.matches&&r.target.matches('button'))decorate(r.target);Array.prototype.forEach.call(r.addedNodes,scan);}});});
 observer.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
