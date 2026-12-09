@@ -71,8 +71,12 @@
     return {
       allows(connection, message) {
         const claimedController = String(message.code || '');
-        return enabled && message.targetCode === displayCode() &&
-          /^\d{5}$/.test(claimedController) && connection.peer === controllerPrefix + claimedController;
+        if (!enabled || !/^\d{5}$/.test(claimedController) ||
+            connection.peer !== controllerPrefix + claimedController) return false;
+        // Current controllers identify the display. A legacy direct dial carries
+        // the matching controller code in PeerJS metadata instead.
+        if (message.targetCode != null) return String(message.targetCode) === String(displayCode());
+        return String(connection.metadata?.controller || '') === claimedController;
       },
       install(container) {
         const label = document.createElement('label');

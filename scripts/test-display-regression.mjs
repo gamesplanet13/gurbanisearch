@@ -25,3 +25,18 @@ for(const page of ['book.html','projection.html']){
 assert.match(read('gurbani-pairing-approval.js'),/read\(key, true\)/);
 assert.match(read('index.html'),/sendOneDeviceSettings\(key,restore\)/);
 console.log('Display regression checks passed');
+
+const pairing={window:{}};
+vm.runInNewContext(read('gurbani-pairing-approval.js'),pairing);
+const factory=pairing.window.GurbaniDisplayAutoAccept;
+const auto=factory((key,defaultValue)=>defaultValue,()=>{},()=>'12345','gurbani-control-v1-');
+const direct={peer:'gurbani-control-v1-67890',metadata:{controller:'67890'}};
+assert.equal(auto.allows(direct,{code:'67890',targetCode:'12345'}),true);
+assert.equal(auto.allows(direct,{code:'67890',targetCode:'11111'}),false);
+assert.equal(auto.allows(direct,{code:'67890'}),true);
+assert.equal(auto.allows({peer:'gurbani-control-v1-11111'},{code:'67890',targetCode:'12345'}),false);
+assert.equal(factory(()=>false,()=>{},()=>'12345','gurbani-control-v1-').allows(direct,{code:'67890',targetCode:'12345'}),false);
+const native=read('android/app/src/main/java/in/gurbanisearch/app/NearbyDisplays.java');
+assert.match(native,/private boolean autoAccept = true;/);
+assert.match(native,/if \(!controller && autoAccept\) acceptNearby\(id\);/);
+console.log('Automatic TV acceptance regression checks passed');
