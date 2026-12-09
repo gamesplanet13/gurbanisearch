@@ -84,71 +84,7 @@ button[data-gb-icon="wifi"]{--gb-symbol:url("assets/brand/functions/wifi.svg")}
 button[data-gb-icon="font"]{--gb-symbol:url("assets/brand/functions/font.svg")}
 button[data-gb-icon="trash"]{--gb-symbol:url("assets/brand/functions/trash.svg")}
 
-/* Original approved full-color PNG artwork. Keep accessible live text alongside icons. */
-button[data-gb-icon]::before{width:2.5em;height:2.5em;vertical-align:middle;flex-shrink:0;filter:none!important}
-button[data-gb-icon-only="true"]::before{width:34px;height:34px}
-#baniQuickActions button[data-gb-icon]{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;min-width:64px;white-space:normal;text-align:center;font-size:12px;padding:4px 5px;line-height:1.25}
-#baniQuickActions button[data-gb-icon]::before{width:38px;height:38px;margin:0}
 #baniQuickActions button[hidden],#gbBaniMorePanel[hidden]{display:none!important}
 #gbBaniMorePanel{padding:10px;border:1px solid #d8a649;border-radius:10px;margin:8px 0}
 #gbBaniMorePanel .gb-bani-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:5px 0;padding:5px;border-bottom:1px solid #8885}
 #gbBaniMorePanel .gb-bani-row .gb-bani-open{flex:1;text-align:left;min-width:120px}
-#gbBaniMorePanel button[data-gb-icon]::before{width:26px;height:26px;margin-right:4px}
-button[data-gb-icon="add"]{--gb-symbol:url("assets/brand/approved/functions/add.png")}
-button[data-gb-icon="ardas"]{--gb-symbol:url("assets/brand/approved/functions/ardas.png")}
-button[data-gb-icon="audio"]{--gb-symbol:url("assets/brand/approved/functions/audio.png")}
-button[data-gb-icon="back"]{--gb-symbol:url("assets/brand/approved/functions/back.png")}
-button[data-gb-icon="book"]{--gb-symbol:url("assets/brand/approved/functions/book.png")}
-button[data-gb-icon="calendar"]{--gb-symbol:url("assets/brand/approved/functions/calendar.png")}
-button[data-gb-icon="camera"]{--gb-symbol:url("assets/brand/approved/functions/camera.png")}
-button[data-gb-icon="connect"]{--gb-symbol:url("assets/brand/approved/functions/connect.png")}
-button[data-gb-icon="customize"]{--gb-symbol:url("assets/brand/approved/functions/customize.png")}
-button[data-gb-icon="dasam"]{--gb-symbol:url("assets/brand/approved/functions/dasam.png")}
-button[data-gb-icon="database"]{--gb-symbol:url("assets/brand/approved/functions/database.png")}
-button[data-gb-icon="download"]{--gb-symbol:url("assets/brand/approved/functions/download.png")}
-button[data-gb-icon="edit"]{--gb-symbol:url("assets/brand/approved/functions/edit.png")}
-button[data-gb-icon="exit"]{--gb-symbol:url("assets/brand/approved/functions/exit.png")}
-button[data-gb-icon="font"]{--gb-symbol:url("assets/brand/approved/functions/font.png")}
-button[data-gb-icon="foursahibzaade"]{--gb-symbol:url("assets/brand/approved/functions/foursahibzaade.png")}
-button[data-gb-icon="fullscreen"]{--gb-symbol:url("assets/brand/approved/functions/fullscreen.png")}
-button[data-gb-icon="granth"]{--gb-symbol:url("assets/brand/approved/functions/granth.png")}
-button[data-gb-icon="history"]{--gb-symbol:url("assets/brand/approved/functions/history.png")}
-button[data-gb-icon="home"]{--gb-symbol:url("assets/brand/approved/functions/home.png")}
-button[data-gb-icon="info"]{--gb-symbol:url("assets/brand/approved/functions/info.png")}
-button[data-gb-icon="keyboard"]{--gb-symbol:url("assets/brand/approved/functions/keyboard.png")}
-button[data-gb-icon="layout"]{--gb-symbol:url("assets/brand/approved/functions/layout.png")}
-button[data-gb-icon="moolmantar"]{--gb-symbol:url("assets/brand/approved/functions/moolmantar.png")}
-button[data-gb-icon="more"]{--gb-symbol:url("assets/brand/approved/functions/more.png")}
-button[data-gb-icon="move"]{--gb-symbol:url("assets/brand/approved/functions/move.png")}
-button[data-gb-icon="next"]{--gb-symbol:url("assets/brand/approved/functions/next.png")}
-button[data-gb-icon="nitnem"]{--gb-symbol:url("assets/brand/approved/functions/nitnem.png")}
-button[data-gb-icon="obs"]{--gb-symbol:url("assets/brand/approved/functions/obs.png")}
-button[data-gb-icon="panjpyare"]{--gb-symbol:url("assets/brand/approved/functions/panjpyare.png")}
-button[data-gb-icon="play"]{--gb-symbol:url("assets/brand/approved/functions/play.png")}
-button[data-gb-icon="projection"]{--gb-symbol:url("assets/brand/approved/functions/projection.png")}
-button[data-gb-icon="record"]{--gb-symbol:url("assets/brand/approved/functions/record.png")}
-button[data-gb-icon="refresh"]{--gb-symbol:url("assets/brand/approved/functions/refresh.png")}
-button[data-gb-icon="remove"]{--gb-symbol:url("assets/brand/approved/functions/remove.png")}
-button[data-gb-icon="salokmahalla9"]{--gb-symbol:url("assets/brand/approved/functions/salokmahalla9.png")}
-button[data-gb-icon="save"]{--gb-symbol:url("assets/brand/approved/functions/save.png")}
-button[data-gb-icon="screen"]{--gb-symbol:url("assets/brand/approved/functions/screen.png")}
-button[data-gb-icon="search"]{--gb-symbol:url("assets/brand/approved/functions/search.png")}
-button[data-gb-icon="settings"]{--gb-symbol:url("assets/brand/approved/functions/settings.png")}
-button[data-gb-icon="star"]{--gb-symbol:url("assets/brand/approved/functions/star.png")}
-button[data-gb-icon="stop"]{--gb-symbol:url("assets/brand/approved/functions/stop.png")}
-button[data-gb-icon="sync"]{--gb-symbol:url("assets/brand/approved/functions/sync.png")}
-button[data-gb-icon="tenpatshahian"]{--gb-symbol:url("assets/brand/approved/functions/tenpatshahian.png")}
-button[data-gb-icon="update"]{--gb-symbol:url("assets/brand/approved/functions/update.png")}
-button[data-gb-icon="users"]{--gb-symbol:url("assets/brand/approved/functions/users.png")}
-button[data-gb-icon="visibility"]{--gb-symbol:url("assets/brand/approved/functions/visibility.png")}
-button[data-gb-icon="wifi"]{--gb-symbol:url("assets/brand/approved/functions/wifi.png")}
-button[data-gb-icon="menu"]{--gb-symbol:url("assets/brand/approved/functions/more.png")}
-button[data-gb-icon="close"]{--gb-symbol:url("assets/brand/approved/functions/remove.png")}
-button[data-gb-icon="power"]{--gb-symbol:url("assets/brand/approved/functions/stop.png")}
-button[data-gb-icon="copy"]{--gb-symbol:url("assets/brand/approved/functions/save.png")}
-button[data-gb-icon="swap"]{--gb-symbol:url("assets/brand/approved/functions/move.png")}
-button[data-gb-icon="default"]{--gb-symbol:url("assets/brand/approved/functions/settings.png")}
-button[data-gb-icon="image"]{--gb-symbol:url("assets/brand/approved/functions/screen.png")}
-button[data-gb-icon="check"]{--gb-symbol:url("assets/brand/approved/functions/visibility.png")}
-button[data-gb-icon="link"]{--gb-symbol:url("assets/brand/approved/functions/connect.png")}
-button[data-gb-icon="trash"]{--gb-symbol:url("assets/brand/approved/functions/remove.png")}
