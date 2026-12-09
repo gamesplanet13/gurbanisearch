@@ -148,6 +148,7 @@
 
   function sceneFor(event) {
     const approved = approvedArtwork.get(event.id);
+    if (approved) return approved;
     const venues = [event.gurdwaraNamePa, event.gurdwaraNameEn, event.gurdwaraNameHi,
       event.addressPa, event.addressEn, event.addressHi, event.address].filter(Boolean);
     const titles = [event.titlePa, event.titleEn, event.titleHi].filter(Boolean);
@@ -160,20 +161,19 @@
     const amrit = /ਅੰਮ੍ਰਿਤ ਵੇਲ[ਾੇ]|amrit[ -]vela|अमृत वेला/i;
     const home = titles.some(value => atHome.test(value));
     const venueNames = nameAndVenue.filter(value => !landmark.test(value));
-    const rainSabai = /ਰੈਣ\s*[ਿ]?\s*ਸਬਾਈ|ਰੈਣਿ\s*ਸਬਾਈ|r(?:ai|e)ni?[-\s]*sa(?:bai|bāī)|रैनि?\s*सबाई/i;
+    const rainSabai = /ਰੈਣ\s*ਸਬਾਈ|ra(?:in|en)\s*sa(?:bai|bāī)|रैन\s*सबाई/i;
     if (occasions.concat(titles).some(value => rainSabai.test(value))) return 'rain-sabai';
-    if (approved) return approved;
     if (!home && venueNames.some(value => kalgidhar.test(value))) return 'kalgidhar-sahib';
     if (occasions.concat(titles).some(value => amrit.test(value))) return 'amrit-vela';
     if (!home && venueNames.some(value => gurdwara.test(value))) return 'gurdwara';
     return 'home';
   }
 
-  function create(container, isBusy, onOnlyChange = () => {}, isProjection = () => true, onLayoutChange = () => {}, canSplit = () => true, {fixedOnly = false} = {}) {
+  function create(container, isBusy, onOnlyChange = () => {}, isProjection = () => true, onLayoutChange = () => {}, canSplit = () => true) {
     let enabled = localStorage.getItem(key) === 'true';
-    let only = fixedOnly || localStorage.getItem(onlyKey) === 'true';
+    let only = localStorage.getItem(onlyKey) === 'true';
     let layout = localStorage.getItem(splitKey) || 'normal';
-    if (fixedOnly || !layouts.includes(layout)) layout = 'normal';
+    if (!layouts.includes(layout)) layout = 'normal';
     let publicEnabled = false;
     let override = null;
     let rotation = null;
@@ -189,33 +189,6 @@
     const image = document.createElement('img');
     image.className = 'gb-poh-art';
     image.alt = '';
-    const lettering = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    lettering.setAttribute('aria-label','ਅਕਾਲ ਜੀ ਸਹਾਇ');
-    lettering.setAttribute('preserveAspectRatio','xMidYMid meet');
-    lettering.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block';
-    const nameplates = {
-      'rain-sabai': [1672,941,664,652,138,32,-3,'#650d07'],
-      'amrit-vela': [1536,864,629,626,116,31,-4,'#47200e'],
-      'gurdwara': [1536,864,628,480,111,28,-5,'#76170c'],
-      'home': [1536,864,609,518,125,31,-5,'#7c120a'],
-      'kalgidhar-sahib': [1536,864,602,675,132,30,-4,'#511e0c']
-    };
-    function correctHarmonium(scene) {
-      const spec = nameplates[scene];
-      lettering.replaceChildren();
-      if(!spec)return;
-      const [w,h,x,y,plateWidth,plateHeight,angle,color]=spec;
-      lettering.setAttribute('viewBox','0 0 '+w+' '+h);
-      const ns='http://www.w3.org/2000/svg';
-      const group=document.createElementNS(ns,'g');
-      group.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
-      const plate=document.createElementNS(ns,'rect');
-      for(const [key,value] of Object.entries({x:0,y:0,width:plateWidth,height:plateHeight,rx:1,fill:color}))plate.setAttribute(key,String(value));
-      const words=document.createElementNS(ns,'text');
-      for(const [key,value] of Object.entries({x:plateWidth/2,y:plateHeight*.78,fill:'#ffdc62','font-family':'Noto Sans Gurmukhi, Raavi, sans-serif','font-weight':700,'font-size':plateHeight*.66,'text-anchor':'middle','textLength':plateWidth-4,'lengthAdjust':'spacingAndGlyphs'}))words.setAttribute(key,String(value));
-      words.textContent='ਅਕਾਲ ਜੀ ਸਹਾਇ';
-      group.append(plate,words);lettering.append(group);
-    }
     const copy = document.createElement('div');
     copy.className = 'gb-poh-copy';
     const series = document.createElement('p');
@@ -240,7 +213,7 @@
     copy.append(header, details);
     const ink = document.createElement('div');
     ink.className = 'gb-poh-ink';
-    artwork.append(image, lettering, ink, copy);
+    artwork.append(image, ink, copy);
     const empty = document.createElement('p');
     empty.className = 'gb-poh-empty';
     empty.textContent = 'ਆਉਣ ਵਾਲੇ ਪੋਹ ਸਮਾਗਮ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ · Upcoming Poh programs are currently unavailable';
@@ -275,7 +248,7 @@
     };
     layoutLabel.append(layoutSelect);
     toggle.panel.insertBefore(layoutLabel,toggle.panel.lastElementChild);
-    if (!fixedOnly) container.append(toggle.panel);
+    container.append(toggle.panel);
 
     function applySplit() {
       const active = !overlay.hidden && !only && layout !== 'normal';
@@ -333,7 +306,6 @@
       if (image.src !== src) {
         image.src = src;
         artwork.dataset.scene = scene;
-        correctHarmonium(scene);
         const [x, y, width, height] = textArea[scene];
         for (const layer of [copy, ink]) {
           Object.assign(layer.style, {left:x+'%', top:y+'%', width:width+'%', height:height+'%'});
@@ -359,7 +331,6 @@
     }
 
     function canShow() {
-      if (fixedOnly) return isProjection();
       if (only) return true;
       if (layout !== 'normal') return canSplit() && override !== false && (enabled || publicEnabled || override === true);
       return isProjection() && (override === true || (override !== false && (enabled || publicEnabled) && !isBusy()));
@@ -426,7 +397,6 @@
       });
     }
     function setEnabled(value, force = null, permanent = only, nextLayout = layout) {
-      if (fixedOnly) return;
       enabled = value;
       override = force;
       if (typeof permanent === 'boolean') only = permanent;
@@ -445,7 +415,7 @@
     window.addEventListener('resize', fitCopy);
     if (document.fonts) document.fonts.ready.then(fitCopy);
     update();
-    return {update, setEnabled, isOnly:()=>fixedOnly ? isProjection() : only, getLayout:()=>layout, setPublicEnabled(value){ publicEnabled=value;update(); }};
+    return {update, setEnabled, isOnly:()=>only, getLayout:()=>layout, setPublicEnabled(value){ publicEnabled=value;update(); }};
   }
 
   window.GurbaniPohView = {create};

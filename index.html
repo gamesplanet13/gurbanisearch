@@ -128,27 +128,6 @@ main{width:100%;max-width:none;margin:3px auto;padding:0 4px;gap:4px;align-items
 #shabadCard{min-width:0}
 #closeReading{margin-left:auto}
 #baniQuickActions{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}#baniQuickActions button{font-size:10px;min-height:23px;padding:4px 5px;border-radius:5px;white-space:nowrap}#baniQuickActions .waheguru-quick{background:linear-gradient(115deg,#c27642,#6550a7,#238675);font-weight:700;color:white}
-.controller-layout main{display:flex;flex-direction:column;height:calc(100dvh - 40px);min-height:0;overflow:visible}
-.controller-layout #searchColumn{position:static;width:100%;max-height:none;overflow:visible;flex:0 0 auto}
-.controller-layout #controllerReading{width:100%;height:auto;min-height:0;flex:1;display:flex;flex-direction:column}
-.controller-layout #shabadCard{flex:1;min-height:0;display:flex;flex-direction:column}
-.controller-layout #shabadCard #lines{height:auto;min-height:70px;max-height:none;flex:1}
-.controller-layout #kirtanListenPanel{flex:0 0 auto;margin:0 0 4px;max-height:36dvh;overflow:auto}
-#searchCard .controller-filters,#searchCard .controller-query{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-#searchCard .controller-query{grid-template-columns:minmax(0,1fr) auto auto}
-#searchCard .controller-filters select,#searchCard .controller-query input{width:100%;min-width:0}
-#controllerPopup{width:min(92vw,650px);max-height:82dvh;padding:0;border:0;border-radius:10px;background:#141414;color:#eef5ff;overflow:auto}
-#controllerPopup::backdrop{background:#0009}
-body.day-mode #controllerPopup{background:#fff;color:#172437}
-#controllerPopup .card{margin:0}
-#controllerPopup .row{gap:5px}
-#controllerPopup #results,#controllerPopup #historyCard{max-height:62dvh;overflow:auto}
-#controllerPopup #allOfflineBaniPanel summary,#controllerPopup #historyCard>div:first-child{display:none}
-#controllerPopup #allOfflineBaniPanel{margin:0}
-#controllerPopup #controllerNames{display:grid;gap:4px}
-#controllerPopup #controllerNames[hidden]{display:none}
-#controllerPopup #controllerNames button{text-align:start}
-#controllerPopup .popup-heading h2{flex:1;margin:0;font-size:14px}
 #projectionSwitch{border:1px solid #50bf73;font-size:15px}#projectionSwitch.projection-enabled{color:#fff;background:#147b3e;border-color:#4dca7b}#projectionSwitch.projection-disabled{background:#ba2630;color:white;border-color:#ef6870}#shabadCard>div:first-child{flex-wrap:nowrap;gap:4px}#shabadCard>div:first-child h2{flex:1;min-width:0;font-size:11px}#closeReading,#projectionSwitch,#historyToggle{flex:0 0 auto}
 #onscreenKeyboard{border:1px solid #4f667b;background:#182738;border-radius:7px;padding:5px;margin:4px 0}#onscreenKeyboard[hidden]{display:none!important}#keyboardLanguages{margin:0 0 3px!important;gap:3px}#keyboardLanguages button{min-height:24px;font-size:10px;padding:3px 6px}#keyboardLanguages button.kb-active{background:#326e9a;border-color:#71b5eb;color:white}#keyboardHide{margin-left:auto}#keyboardKeys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}#keyboardKeys button{font-family:system-ui,"Noto Sans Gurmukhi",sans-serif;font-size:clamp(11px,2.1vw,16px);min-width:0;height:30px;min-height:30px;padding:2px 0;text-align:center;color:#f9f3e2}#keyboardKeys button.kb-space{grid-column:span 5}#keyboardKeys button.kb-search{grid-column:span 2;background:#326e9a}#keyboardKeys button.kb-delete{grid-column:span 2;background:#643742}
 
@@ -161,7 +140,7 @@ html.display-picker main{display:block;padding:0;margin:0}
 html.display-picker #searchColumn>section:not(#searchCard),html.display-picker #searchCard details{display:none!important}
 html.display-picker #searchCard{margin:0;border:0;border-radius:0}
 html.display-picker body{background:#101827}
-</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261239"><link rel="icon" type="image/png" href="assets/brand/app-icons/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261243"><script src="gurbani-brand.js?v=20261243" defer></script><script src="gurbani-kirtan-match.js?v=2"></script></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
+</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261227"><link rel="icon" type="image/svg+xml" href="assets/brand/controller.svg"><link rel="stylesheet" href="gurbani-brand.css?v=20261231"><script src="gurbani-brand.js?v=20261231" defer></script></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
   <div class="gb-respect-card">
     <div class="gb-respect-hands" aria-hidden="true">🙏</div>
     <h1 id="gbRespectTitle">ਸਤਿਕਾਰ ਸਹਿਤ ਬੇਨਤੀ</h1>
@@ -229,7 +208,7 @@ html.display-picker body{background:#101827}
  <p id="searcherLinkStatus" role="status"></p>
 </section>
 <section class="card" id="connectCard"><h2><span lang="pa">ਜੁੜੀਆਂ ਸਕ੍ਰੀਨਾਂ</span> · <span lang="en">Connected Displays</span></h2><div class="row"><div class="grow"><span class="muted"><span lang="pa">ਤੁਹਾਡਾ ਕੰਟਰੋਲ ਕੋਡ</span> · <span lang="en">Your Controller code</span></span><div id="code" class="code">•••••</div></div><span id="connStatus" class="muted">Connecting…</span></div><div class="row"><input id="newControllerCode" class="grow" inputmode="numeric" maxlength="5" placeholder="ਨਵਾਂ ਕੰਟਰੋਲ ਕੋਡ / New Controller code"><button id="changeControllerCode"><span lang="pa">ਕੋਡ ਬਦਲੋ</span> · <span lang="en">Change code</span></button></div><div class="row"><button id="searchWifi" class="primary"><span lang="pa">ਵਾਈ-ਫਾਈ ’ਤੇ ਸਕ੍ਰੀਨਾਂ ਲੱਭੋ</span> · <span lang="en">Search Wi-Fi Displays</span></button></div><p id="wifiStatus" class="small" aria-live="polite"><span lang="pa">ਇੱਕੋ ਵਾਈ-ਫਾਈ ’ਤੇ ਪ੍ਰੋਜੈਕਸ਼ਨ ਜਾਂ ਗ੍ਰੰਥ ਵਿਊ ਲੱਭੋ।</span><br><span lang="en">Find Projection or Granth View on the same Wi-Fi.</span></p><div id="wifiResults"></div><div class="row"><input id="pairCode" placeholder="ਸਕ੍ਰੀਨ ਦਾ ਕੋਡ / Display code" aria-label="ਸਕ੍ਰੀਨ ਦਾ 5 ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ / 5-digit display code" inputmode="numeric" maxlength="5" class="grow"><button id="pair" class="primary"><span lang="pa">ਜੋੜੋ</span> · <span lang="en">Connect</span></button></div><p class="small"><span lang="pa">ਸਕ੍ਰੀਨ ਦਾ ਪੰਜ ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ ਇੱਥੇ ਪਾਓ ਜਾਂ ਕੰਟਰੋਲ ਕੋਡ ਸਕ੍ਰੀਨ ਵਿੱਚ ਪਾਓ।</span><br><span lang="en">Enter the five-digit display code here, or enter the Controller code on the display.</span></p><p id="pairStatus" class="small" aria-live="polite">Connecting…</p><div id="devices"></div></section>
-<section class="card" id="searchCard"><h2>Search Gurbani</h2><div class="row"><label for="corpusSource" class="small">Source</label><select id="corpusSource" class="grow"><option value="all">All Sources</option><option value="G">Sri Guru Granth Sahib Ji</option><option value="D">Sri Dasam Granth</option><option value="B">Bhai Gurdas Ji Vaaran</option><option value="N">Bhai Nand Lal Ji</option><option value="A">Amrit Keertan</option><option value="S">Bhai Gurdas Singh Ji Vaaran</option><option value="R">Rehatnamas / Panthic Sources</option></select></div><div class="row"><select id="keyboard" hidden aria-label="Keyboard language"><option value="en">English</option><option value="pa">Gurmukhi</option><option value="hi">Hindi</option></select><button id="keyboardToggle" class="icon-btn" title="Open language keyboard" aria-label="Open language keyboard" aria-expanded="false">⌨</button><select id="searchType"><option value="7">First letters (English)</option><option value="0">First letters (Gurmukhi)</option><option value="2">Full word (Gurmukhi)</option><option value="4">Romanized word</option></select></div><div class="row"><input id="query" class="grow" placeholder="Type first letters (e.g. ddss)"><button id="search" class="primary icon-btn" title="Search Gurbani" aria-label="Search Gurbani">⌕</button></div><div id="onscreenKeyboard" hidden><div id="keyboardLanguages" class="row"><button type="button" data-lang="en">EN</button><button type="button" data-lang="pa">ਗੁਰਮੁਖੀ</button><button type="button" data-lang="hi">हिन्दी</button><button id="keyboardHide" type="button" aria-label="Close keyboard">✕</button></div><div id="keyboardKeys"></div></div><div class="quick-actions" id="baniQuickActions"><button id="waheguru" class="waheguru-quick" aria-label="Project animated Waheguru">ਵਾਹਿਗੁਰੂ ✨</button><button id="nitnem" title="Nitnem morning Banis">ਨਿਤਨੇਮ</button><button id="japji" title="Japji Sahib">ਜਪੁਜੀ</button><button id="jaap" title="Jaap Sahib">ਜਾਪ</button><button id="tavPrasad" title="Tav Prasad Savaiye">ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ</button><button id="deenan" title="Savaiye Deenan Ki Pratipal">ਦੀਨਨ ਕੀ ਪ੍ਰਤਿਪਾਲ</button><button id="chaupai" title="Chaupai Sahib">ਚੌਪਈ</button><button id="anandFull" title="Full Anand Sahib">ਅਨੰਦ ਸਾਹਿਬ</button><button id="anandSix" title="Anand Sahib Six Pauris">ਅਨੰਦ 6</button><button id="rehras" title="Rehras Sahib">ਰਹਿਰਾਸ</button><button id="sohila" title="Kirtan Sohila Sahib">ਸੋਹਿਲਾ</button><button id="asaVar" title="Asa Di Vaar">ਆਸਾ ਦੀ ਵਾਰ</button><button id="ardas" title="Ardas">ਅਰਦਾਸ</button><button id="sukhmani" title="Sukhmani Sahib">ਸੁਖਮਨੀ</button><button id="aapeSangat" title="ਆਪੇ ਸੰਗਤਿ ਸਦਿ ਬਹਾਲੈ">ਆਪੇ ਸੰਗਤਿ…</button><button id="sehaj" title="Sehaj Path">ਸਹਿਜ ਪਾਠ</button><button id="moolMantar" title="Mool Mantar">ਮੂਲ ਮੰਤਰ</button><button id="salokMahalla9" title="Salok Mahalla 9">ਸਲੋਕ ਮਹਲਾ ੯</button><button id="tenPatshahian" title="Names of the ten Gurus">ਦਸ ਪਾਤਸ਼ਾਹੀਆਂ</button><button id="fourSahibzaade" title="Names of the four Sahibzade">ਚਾਰ ਸਾਹਿਬਜ਼ਾਦੇ</button><button id="panjPyare" title="Names of the Panj Pyare">ਪੰਜ ਪਿਆਰੇ</button></div><details id="kirtanListenPanel" class="offline-tools"><summary>🎙 ਕੀਰਤਨ ਸੁਣ ਕੇ ਸ਼ਬਦ ਖੋਜੋ · Auto Listen (Beta)</summary><div class="row"><button type="button" id="kirtanListenStart">🎙 ਸੁਣਨਾ ਸ਼ੁਰੂ ਕਰੋ</button><button type="button" id="kirtanListenStop" disabled>ਬੰਦ ਕਰੋ</button></div><label class="small"><input type="checkbox" id="kirtanAllowOnline"> Allow online speech recognition (audio may be processed by the speech provider)</label><p class="small" id="kirtanListenStatus" role="status">ਮਾਈਕ ਚਾਲੂ ਕਰਨ ਤੋਂ ਬਾਅਦ ਹੀ ਸੁਣੇਗਾ। ਸਹੀ ਸ਼ਬਦ ਚੁਣ ਕੇ ਪ੍ਰੋਜੈਕਸ਼ਨ ਕਰੋ।</p><p id="kirtanTranscript" class="small" lang="pa" aria-live="polite"></p><div id="kirtanMatches" class="list" hidden></div><p class="small">Beta: Punjabi speech recognition may mishear sung Gurbani. On-device recognition depends on the phone's installed Punjabi model; no recordings are saved by this app. Listening stops after two minutes or when the app is left.</p></details><details id="allOfflineBaniPanel" class="offline-tools"><summary>ਸਾਰੀਆਂ ਬਾਣੀਆਂ · Offline Bani Library</summary><p class="small" id="allOfflineBaniStatus" role="status">Checking saved Banis…</p><div class="row"><select id="allOfflineBaniPicker" class="grow" aria-label="Choose an installed Bani"></select><button id="allOfflineBaniOpen" type="button">ਬਾਣੀ ਖੋਲ੍ਹੋ</button></div><button id="allOfflineBaniInstall" type="button">↓ Download all available Banis and sources</button><p class="small">BaniDB source · initial setup requires internet for material not bundled with the app. No download required to open saved Banis.</p><div id="allOfflineSourceStatus" class="small" role="status"></div></details><p id="searcherMessage" class="searcher-message" role="status" hidden></p><p id="pickerStatus" class="small" role="status"></p><div id="results" class="list" hidden></div><details class="offline-tools" id="offlineToolsDetails"><summary>Offline Library · Download &amp; Storage</summary><div class="row"><strong class="grow">Offline Gurbani Library</strong><span id="offlineBadge" class="small">Checking storage…</span></div><div class="row"><button id="offlineDownload" class="primary" title="Download Sri Guru Granth Sahib Ji Angs from Open Granth for offline search">↓ SGGS 1430 Angs</button><button id="offlineSourceDownload" class="primary" title="Save the chosen GitHub source pack on this device">↓ Selected Source</button><button id="offlineStop" title="Pause offline downloading">Ⅱ</button><button id="offlineRefresh" title="Check offline downloaded pages">↻</button></div><progress id="offlineProgress" value="0" max="1430"></progress><div class="row"><label class="small grow" for="offlineImport">Import vetted source pack (JSON)</label><input id="offlineImport" type="file" accept=".json,application/json" aria-label="Import locally saved scripture source pack"></div><div id="sourceAvailability" class="small" aria-live="polite"></div><p id="offlineMessage" class="small" aria-live="polite">Public-domain Gurbani text from Open Granth (Shabad OS source). Download once online; then search and read offline. English meaning is available when included in source.</p></details></section></div>
+<section class="card" id="searchCard"><h2>Search Gurbani</h2><div class="row"><label for="corpusSource" class="small">Source</label><select id="corpusSource" class="grow"><option value="all">All Sources</option><option value="G">Sri Guru Granth Sahib Ji</option><option value="D">Sri Dasam Granth</option><option value="B">Bhai Gurdas Ji Vaaran</option><option value="N">Bhai Nand Lal Ji</option><option value="A">Amrit Keertan</option><option value="S">Bhai Gurdas Singh Ji Vaaran</option><option value="R">Rehatnamas / Panthic Sources</option></select></div><div class="row"><select id="keyboard" hidden aria-label="Keyboard language"><option value="en">English</option><option value="pa">Gurmukhi</option><option value="hi">Hindi</option></select><button id="keyboardToggle" class="icon-btn" title="Open language keyboard" aria-label="Open language keyboard" aria-expanded="false">⌨</button><select id="searchType"><option value="7">First letters (English)</option><option value="0">First letters (Gurmukhi)</option><option value="2">Full word (Gurmukhi)</option><option value="4">Romanized word</option></select></div><div class="row"><input id="query" class="grow" placeholder="Type first letters (e.g. ddss)"><button id="search" class="primary icon-btn" title="Search Gurbani" aria-label="Search Gurbani">⌕</button></div><div id="onscreenKeyboard" hidden><div id="keyboardLanguages" class="row"><button type="button" data-lang="en">EN</button><button type="button" data-lang="pa">ਗੁਰਮੁਖੀ</button><button type="button" data-lang="hi">हिन्दी</button><button id="keyboardHide" type="button" aria-label="Close keyboard">✕</button></div><div id="keyboardKeys"></div></div><div class="quick-actions" id="baniQuickActions"><button id="waheguru" class="waheguru-quick" aria-label="Project animated Waheguru">ਵਾਹਿਗੁਰੂ ✨</button><button id="nitnem" title="Nitnem morning Banis">ਨਿਤਨੇਮ</button><button id="japji" title="Japji Sahib">ਜਪੁਜੀ</button><button id="jaap" title="Jaap Sahib">ਜਾਪ</button><button id="tavPrasad" title="Tav Prasad Savaiye">ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ</button><button id="deenan" title="Savaiye Deenan Ki Pratipal">ਦੀਨਨ ਕੀ ਪ੍ਰਤਿਪਾਲ</button><button id="chaupai" title="Chaupai Sahib">ਚੌਪਈ</button><button id="anandFull" title="Full Anand Sahib">ਅਨੰਦ ਸਾਹਿਬ</button><button id="anandSix" title="Anand Sahib Six Pauris">ਅਨੰਦ 6</button><button id="rehras" title="Rehras Sahib">ਰਹਿਰਾਸ</button><button id="sohila" title="Kirtan Sohila Sahib">ਸੋਹਿਲਾ</button><button id="asaVar" title="Asa Di Vaar">ਆਸਾ ਦੀ ਵਾਰ</button><button id="ardas" title="Ardas">ਅਰਦਾਸ</button><button id="sukhmani" title="Sukhmani Sahib">ਸੁਖਮਨੀ</button><button id="aapeSangat" title="ਆਪੇ ਸੰਗਤਿ ਸਦਿ ਬਹਾਲੈ">ਆਪੇ ਸੰਗਤਿ…</button><button id="sehaj" title="Sehaj Path">ਸਹਿਜ ਪਾਠ</button></div><p id="searcherMessage" class="searcher-message" role="status" hidden></p><p id="pickerStatus" class="small" role="status"></p><div id="results" class="list" hidden></div><details class="offline-tools" id="offlineToolsDetails"><summary>Offline Library · Download &amp; Storage</summary><div class="row"><strong class="grow">Offline Gurbani Library</strong><span id="offlineBadge" class="small">Checking storage…</span></div><div class="row"><button id="offlineDownload" class="primary" title="Download Sri Guru Granth Sahib Ji Angs from Open Granth for offline search">↓ SGGS 1430 Angs</button><button id="offlineSourceDownload" class="primary" title="Save the chosen GitHub source pack on this device">↓ Selected Source</button><button id="offlineStop" title="Pause offline downloading">Ⅱ</button><button id="offlineRefresh" title="Check offline downloaded pages">↻</button></div><progress id="offlineProgress" value="0" max="1430"></progress><div class="row"><label class="small grow" for="offlineImport">Import vetted source pack (JSON)</label><input id="offlineImport" type="file" accept=".json,application/json" aria-label="Import locally saved scripture source pack"></div><div id="sourceAvailability" class="small" aria-live="polite"></div><p id="offlineMessage" class="small" aria-live="polite">Public-domain Gurbani text from Open Granth (Shabad OS source). Download once online; then search and read offline. English meaning is available when included in source.</p></details></section></div>
 <div><section class="card" id="shabadCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Shabad · Choose a Line <span id="readingAngLabel" class="reading-ang-label" hidden></span></h2><button id="projectionSwitch" class="icon-btn projection-enabled" type="button" title="Projection ON — click to turn off" aria-label="Projection ON" aria-pressed="true">▣</button><button id="closeReading" class="icon-btn icon-danger" type="button" title="Close opened Shabad / Path" aria-label="Close opened Shabad / Path">✕</button><button id="historyToggle" class="icon-btn" type="button" aria-expanded="false" title="Recent Shabads History" aria-label="Recent Shabads History">☷</button></div><section class="card" id="historyCard" hidden><div class="row" style="justify-content:space-between"><strong>Recent Shabads</strong><button id="historyClose" type="button">✕</button></div><div id="historyList"></div></section><div class="row"><button id="mainLine" class="primary icon-btn" title="Go to Main Line" aria-label="Go to Main Line">⌂</button><span id="mainLabel" class="small">Main: —</span></div><p class="small">Tap any line to project; use ☆ to set that line as Main.</p><div id="readingNavigator" hidden><div class="small" id="readingKindLabel"></div><div id="sukhmaniNavigation" hidden class="row"><button id="prevSalok" class="icon-btn" title="Previous Salok" aria-label="Previous Salok">◀</button><input id="salokNumber" type="number" min="1" max="24" inputmode="numeric" placeholder="Salok 1–24" style="width:120px"><button id="openSalok" class="icon-btn" title="Open selected Salok" aria-label="Open selected Salok">↵</button><button id="nextSalok" class="icon-btn" title="Next Salok" aria-label="Next Salok">▶</button><span id="salokPosition" class="small"></span></div><div id="asaNavigation" class="row" style="flex-wrap:wrap" hidden><button id="prevPauri">Previous Chhakka</button><label>Chhakka <input id="pauriNumber" type="number" min="1" max="24" inputmode="numeric" value="1"></label><button id="openPauri">Open</button><button id="nextPauri">Next Chhakka</button><span id="pauriPosition"></span></div><div id="sehajNavigation" hidden><div class="row"><input id="angInput" type="number" min="1" max="1430" inputmode="numeric" placeholder="Custom Ang 1–1430" class="grow"><button id="angSearch" class="icon-btn" title="Open selected Ang" aria-label="Open selected Ang">↵</button><button id="prevAng" class="icon-btn" title="Previous Ang" aria-label="Previous Ang">◀</button><button id="nextAng" class="icon-btn" title="Next Ang" aria-label="Next Ang">▶</button></div></div></div><div id="lines" class="list"></div><div class="row"><button id="previous" class="icon-btn" type="button" title="Previous line" aria-label="Previous line">◀</button><button id="next" class="icon-btn" type="button" title="Next line" aria-label="Next line">▶</button><button id="previousShabad" class="icon-btn" type="button" title="Previous searched Shabad" aria-label="Previous searched Shabad">↶</button><button id="nextShabad" class="icon-btn" type="button" title="Next visited Shabad" aria-label="Next visited Shabad" disabled>↷</button><button id="pohNow" class="icon-btn" type="button" aria-pressed="false" title="Show Poh pamphlet now" aria-label="Show Poh pamphlet now">▤</button><button id="clear" class="icon-btn icon-danger" type="button" title="Clear projection" aria-label="Clear projection">⌫</button></div></section>
 <details class="card" id="fontCard"><summary>Defaults for new displays</summary><p class="small">For connected screens, open ⚙ Settings beside each device. These presets do not overwrite other devices.</p><label class="field">Gurbani size <span id="vsLabel">64</span> px<input type="range" id="vs" min="24" max="360" value="64"></label><label class="field">Hindi shabad size <span id="hsvLabel">64</span> px<input type="range" id="hsv" min="24" max="360" value="64"></label><label class="field">English shabad size <span id="esvLabel">64</span> px<input type="range" id="esv" min="24" max="360" value="64"></label><label class="field">English meaning size <span id="enLabel">28</span> px<input type="range" id="enSize" min="16" max="180" value="28"></label><label class="field">Punjabi meaning size <span id="paLabel">28</span> px<input type="range" id="paSize" min="16" max="180" value="28"></label><label class="field">Hindi meaning size <span id="hiLabel">28</span> px<input type="range" id="hiSize" min="16" max="180" value="28"></label><label class="field">Projection line spacing <span id="projectionSpacingLabel">135</span>%<input type="range" id="projectionSpacing" min="90" max="220" step="5" value="135"></label><h2>Projection display</h2><label><input type="checkbox" id="projectionFit" checked> Auto-fit full screen</label><label><input type="checkbox" id="projectionLari"> ਲੜੀਵਾਰ (Larrivaar)</label><label><input type="checkbox" id="projectionFlow"> Continuous shabad lines</label><label><input type="checkbox" id="projectionPause"> Colour words before punctuation</label><h2>Granth View Settings</h2><label><input type="checkbox" id="bookLari"> ਲੜੀਵਾਰ (Larrivaar)</label><label><input type="checkbox" id="bookFlow"> Continuous shabad lines</label><label><input type="checkbox" id="bookPause"> Colour words before punctuation</label><label class="field">Book font <span id="bookSizeLabel">30</span> px<input type="range" id="bookSize" min="14" max="85" value="30"></label><label class="field">Granth line spacing <span id="bookSpacingLabel">160</span>%<input type="range" id="bookSpacing" min="90" max="220" step="5" value="160"></label><p class="small">Changes apply to selected Granth View screens and are saved.</p><label><input id="clock" type="checkbox"> Show clock (top left)</label><p class="small">Font size changes live. No Apply needed.</p><p id="status" class="muted">Ready.</p><p class="small">Last projected line remains on the display when controller disconnects. Reconnection needs the Projection tab to remain open and online.</p></details></div></main><footer class="gp-credit">Developed by Rajinder Singh · <a href="mailto:harjas.info@gmail.com">harjas.info@gmail.com</a> · 2026</footer><aside id="functionsMenu" hidden><div class="row" style="justify-content:space-between"><strong>Functions</strong><button id="closeMenu">✕</button></div><div id="menuOptions"><details id="cameraMenu"><summary>📹 Live Camera</summary>
  <p class="small"><span lang="pa">ਦੂਜੇ ਫੋਨ ’ਤੇ ਕੈਮਰਾ ਐਪ ਖੋਲ੍ਹੋ, ਕੈਮਰੇ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ ਅਤੇ ਉਸ ਦਾ ਪੰਜ ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ ਇੱਥੇ ਪਾਓ।</span><br><span lang="en">On another phone open <a href="camera.html" target="_blank" rel="noopener">Camera Phone</a>, enable camera permission and enter its 5-digit code here.</span></p>
@@ -250,22 +229,19 @@ html.display-picker body{background:#101827}
  <div class="row"><button id="cameraProject" class="primary">▶ Show on selected displays</button><button id="cameraHide">■ Hide Camera</button></div>
  <div class="row"><button id="cameraRecord">● Record on Camera Phone</button><button id="cameraRecordStop">■ Stop &amp; Save</button></div>
  <p class="small">Remote recordings save on the Camera Phone. Select screens in Connected Projections above.</p>
- </details><hr><h2>Pictures · Controller</h2><p class="small">Send photos to selected Projection screens; order and fade controlled here.</p><input id="picFiles" type="file" accept="image/*" multiple><div id="picList"></div><label><input id="picFade" type="checkbox" checked> Fade</label><label>Duration <span id="picSeconds">5</span>s<input id="picInterval" type="range" min="2" max="30" value="5"></label><div class="row"><button id="picSend">Send Slideshow</button><button id="picStop">Close Pictures</button></div><div class="row"><button id="sahibzaadeSend" class="primary">Show Sahibzaade Picture · Full Screen</button><button id="sahibzaadeClose">Close Sahibzaade Picture</button></div><p class="small">Sends the built-in picture to the selected online Projection devices, without uploading it again.</p><hr><h2>Day / Night</h2><label><input id="controlDay" type="checkbox"> Control · Day mode</label><label><input id="projectionDay" type="checkbox"> Projection · Day mode</label><label><input id="bookNight" type="checkbox"> Granth View · Night mode</label><details><summary>Default languages and Arth</summary><p class="small">Gurbani Shabad</p><label><input type="checkbox" id="gurmukhiCheck" checked> Gurmukhi</label><label><input type="checkbox" id="hindiShabadCheck"> Hindi</label><label><input type="checkbox" id="englishShabadCheck"> English</label><p class="small">Gurbani Arth</p><label><input type="checkbox" id="paCheck"> Punjabi</label><label><input type="checkbox" id="hiCheck"> Hindi</label><label><input type="checkbox" id="enCheck"> English</label></details><hr><a href="projection.html" target="_blank">Open Projection Browser</a><p><a href="book.html" target="_blank">Open Granth View</a></p><hr><details><summary>OBS Live Text</summary><h2>OBS Live Text</h2><p class="small">Open this link as an OBS Browser Source, then press Connect OBS.</p><input id="obsUrl" readonly aria-label="OBS link"><div class="row"><button id="copyObs">Copy OBS link</button><button id="connectObs">Connect OBS</button></div><p class="small">Choose Top or Bottom for each line. Use ↑ / ↓ to change the order within that position.</p><div id="obsOptions"></div></details><hr><details id="customTools"><summary>Custom Text & Scroll</summary><p class="small">Type or paste text. Online translation is optional and may contain errors; review before projecting.</p><textarea id="customText" rows="4" style="width:100%;font:inherit" placeholder="Gurmukhi, Hindi or English text"></textarea><label>Translate online to <select id="customTarget"><option value="pa">Punjabi (Gurmukhi)</option><option value="hi">Hindi</option><option value="en">English</option></select></label><button id="convertCustom">Translate text online</button><textarea id="customConverted" rows="3" style="width:100%;font:inherit" placeholder="Editable translated text"></textarea><button id="useConverted">Use translated text</button><label><input type="checkbox" id="customScroll"> Scroll text on Projection</label><div class="row"><button id="sendCustom">Project custom text</button></div><p class="small" id="customStatus" aria-live="polite">Online translation is sent to a third-party service; avoid private text.</p></details><hr><details id="menuDatabasePanel" class="menu-db-panel"><summary>▸ Database · Download / Storage / Version</summary><div id="menuDatabaseHost"></div><div class="row"><button id="dbDelete" class="icon-danger" title="Delete offline scripture database from this device">🗑 Delete Database</button><button id="dbReload" title="Refresh storage status">↻ Status</button></div><div class="row"><label class="small">App Version</label><strong id="appVersionNumber">2026.11.12.6 · Database v2</strong></div><p class="small">Download runs while this app remains open. If Android stops the app, it automatically resumes the next time you open it. Missing text still uses online search when internet is available.</p></details><div class="developer-menu-foot"><strong>Developed by Rajinder Singh</strong><a href="mailto:harjas.info@gmail.com">✉ harjas.info@gmail.com</a><a href="https://www.youtube.com/results?search_query=HarjasTV" target="_blank" rel="noopener noreferrer">▶ HarjasTV · YouTube</a></div><div class="app-update-menu"><hr><button type="button" id="checkAppUpdate">Check for App Update</button><p id="appUpdateStatus" role="status"></p></div></div></aside>
+ </details><hr><h2>Pictures · Controller</h2><p class="small">Send photos to selected Projection screens; order and fade controlled here.</p><input id="picFiles" type="file" accept="image/*" multiple><div id="picList"></div><label><input id="picFade" type="checkbox" checked> Fade</label><label>Duration <span id="picSeconds">5</span>s<input id="picInterval" type="range" min="2" max="30" value="5"></label><div class="row"><button id="picSend">Send Slideshow</button><button id="picStop">Close Pictures</button></div><div class="row"><button id="sahibzaadeSend" class="primary">Show Sahibzaade Picture · Full Screen</button><button id="sahibzaadeClose">Close Sahibzaade Picture</button></div><p class="small">Sends the built-in picture to the selected online Projection devices, without uploading it again.</p><hr><h2>Day / Night</h2><label><input id="controlDay" type="checkbox"> Control · Day mode</label><label><input id="projectionDay" type="checkbox"> Projection · Day mode</label><label><input id="bookNight" type="checkbox"> Granth View · Night mode</label><details><summary>Default languages and Arth</summary><p class="small">Gurbani Shabad</p><label><input type="checkbox" id="gurmukhiCheck" checked> Gurmukhi</label><label><input type="checkbox" id="hindiShabadCheck"> Hindi</label><label><input type="checkbox" id="englishShabadCheck"> English</label><p class="small">Gurbani Arth</p><label><input type="checkbox" id="paCheck" checked> Punjabi</label><label><input type="checkbox" id="hiCheck"> Hindi</label><label><input type="checkbox" id="enCheck"> English</label></details><hr><a href="projection.html" target="_blank">Open Projection Browser</a><p><a href="book.html" target="_blank">Open Granth View</a></p><hr><details><summary>OBS Live Text</summary><h2>OBS Live Text</h2><p class="small">Open this link as an OBS Browser Source, then press Connect OBS.</p><input id="obsUrl" readonly aria-label="OBS link"><div class="row"><button id="copyObs">Copy OBS link</button><button id="connectObs">Connect OBS</button></div><p class="small">Choose Top or Bottom for each line. Use ↑ / ↓ to change the order within that position.</p><div id="obsOptions"></div></details><hr><details id="customTools"><summary>Custom Text & Scroll</summary><p class="small">Type or paste text. Online translation is optional and may contain errors; review before projecting.</p><textarea id="customText" rows="4" style="width:100%;font:inherit" placeholder="Gurmukhi, Hindi or English text"></textarea><label>Translate online to <select id="customTarget"><option value="pa">Punjabi (Gurmukhi)</option><option value="hi">Hindi</option><option value="en">English</option></select></label><button id="convertCustom">Translate text online</button><textarea id="customConverted" rows="3" style="width:100%;font:inherit" placeholder="Editable translated text"></textarea><button id="useConverted">Use translated text</button><label><input type="checkbox" id="customScroll"> Scroll text on Projection</label><div class="row"><button id="sendCustom">Project custom text</button></div><p class="small" id="customStatus" aria-live="polite">Online translation is sent to a third-party service; avoid private text.</p></details><hr><details id="menuDatabasePanel" class="menu-db-panel"><summary>▸ Database · Download / Storage / Version</summary><div id="menuDatabaseHost"></div><div class="row"><button id="dbDelete" class="icon-danger" title="Delete offline scripture database from this device">🗑 Delete Database</button><button id="dbReload" title="Refresh storage status">↻ Status</button></div><div class="row"><label class="small">App Version</label><strong id="appVersionNumber">2026.11.12.6 · Database v2</strong></div><p class="small">Download runs while this app remains open. If Android stops the app, it automatically resumes the next time you open it. Missing text still uses online search when internet is available.</p></details><div class="developer-menu-foot"><strong>Developed by Rajinder Singh</strong><a href="mailto:harjas.info@gmail.com">✉ harjas.info@gmail.com</a><a href="https://www.youtube.com/results?search_query=HarjasTV" target="_blank" rel="noopener noreferrer">▶ HarjasTV · YouTube</a></div><div class="app-update-menu"><hr><button type="button" id="checkAppUpdate">Check for App Update</button><p id="appUpdateStatus" role="status"></p></div></div></aside>
 <aside id="desktopPreview" aria-label="Live Preview" hidden>
  <select id="desktopPreviewSource" aria-label="Preview source"></select>
  <img id="desktopPreviewImage" alt="Paired display preview" hidden>
  <video id="desktopPreviewVideo" aria-label="Camera preview" autoplay muted playsinline hidden></video>
  <p id="desktopPreviewStatus" class="small" role="status"></p>
 </aside>
-<script src="gurbani-layout.js?v=20261246"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
-<script src="gurbani-pairing-approval.js?v=20261247"></script><script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
+<script src="gurbani-layout.js?v=4"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
+<script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261119"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const isSearcher=document.documentElement.classList.contains('searcher');
 const isDisplayPicker=window.parent!==window && new URLSearchParams(location.search).has('displaySearch');
-const isController=!isSearcher&&!isDisplayPicker;
-let controllerPopup=null;
-let showControllerPopup=null;
 if(isDisplayPicker){
  document.documentElement.classList.add('display-picker');
  document.addEventListener('keydown',event=>{
@@ -356,17 +332,12 @@ function rememberShabad(entry){
 }
 refreshShabadNavigation();
 function toggleHistory(open){
- if(controllerPopup){
-  if(open){renderHistory();showControllerPopup('Recent Shabads', $('historyCard'));}
-  else if(controllerPopup.open&& !$('historyCard').hidden)controllerPopup.close();
-  return;
- }
  $('historyCard').hidden=!open;$('historyToggle').setAttribute('aria-expanded',String(open));
  if(isSearcher)document.documentElement.classList.toggle('searcher-history-open',open);
 }
 $('historyToggle').onclick=()=>toggleHistory($('historyCard').hidden);
 $('historyClose').onclick=()=>toggleHistory(false);
-document.addEventListener('pointerdown',e=>{if(!isSearcher&&!controllerPopup&&!$('historyCard').hidden&&!e.target.closest('#historyCard,#historyToggle'))toggleHistory(false)});
+document.addEventListener('pointerdown',e=>{if(!isSearcher&&!$('historyCard').hidden&&!e.target.closest('#historyCard,#historyToggle'))toggleHistory(false)});
 function favoriteButton(item){
  const button=document.createElement('button');
  button.type='button';button.className='searcher-favorite';button.dataset.shabadId=String(item.id);
@@ -468,11 +439,6 @@ $('sahibzaadeClose').onclick=()=>sendSahibzaadeCommand('sahibzaade-close');
 let desktopPreview=null;
 const deviceView={},displaySessions=new Map();
 const perDeviceSettings=stored('gb-per-device-settings-v1',{});
-if(!stored('gb-arth-default-off-20261246-controller',false)){
- for(const device of Object.values(perDeviceSettings))if(device?.languages)Object.assign(device.languages,{mp:false,mh:false,me:false});
- put('gb-per-device-settings-v1',perDeviceSettings);
- put('gb-arth-default-off-20261246-controller',true);
-}
 let openDeviceSettingsKey=null;
 function deviceSettings(key){
  if(!perDeviceSettings[key])perDeviceSettings[key]={projection:{...settings()},book:{...bookValues()}};
@@ -525,7 +491,7 @@ function makeAlignment(container,key,config){
 }
 function sendOneDeviceSettings(key,includeContent=false){
  const c=connections.get(key);
- if(!c?.open||!authorizedDisplays.has(c)){status('Settings saved for '+(known[key]?.name||key)+'; will apply after pairing');return}
+ if(!c?.open){status('Settings saved for '+(known[key]?.name||key)+'; will apply when it reconnects');return}
  const v=deviceSettings(key),rev=++deliveryCounter;
  send(c,{type:'display-mode',token:myToken,mode:preferredView(key)});
  const packet={type:'project',token:myToken,rev,settings:v.projection,bookSettings:v.book,languages:deviceLanguages(key)};
@@ -556,7 +522,7 @@ function makeDeviceToggle(container,key,config,label,field){
 const deviceSettingTimers=new Map();
 function queueDeviceSettings(key){clearTimeout(deviceSettingTimers.get(key));deviceSettingTimers.set(key,setTimeout(()=>{deviceSettingTimers.delete(key);sendOneDeviceSettings(key,true)},100))}
 function displayCanSwitch(key){
- return (isWirelessKey(key)||['projection','book'].includes(known[key]?.kind))&&known[key]?.viewLocked!==true;
+ return ['projection','book'].includes(known[key]?.kind)&&known[key]?.viewLocked!==true;
 }
 function screenModePicker(key){
  const mode=document.createElement('select');mode.setAttribute('aria-label','Screen display mode');
@@ -565,7 +531,7 @@ function screenModePicker(key){
  }
  mode.value=preferredView(key);
  mode.onchange=()=>{
-  deviceView[key]=mode.value;deviceSettings(key).viewMode=mode.value;persistDeviceSettings();
+  deviceView[key]=mode.value;
   if(mode.value==='book')hideCameraRoute(key);
   sendOneDeviceSettings(key,true);sendPohPreference(key,connections.get(key));renderDevices();
  };
@@ -619,7 +585,7 @@ function renderDeviceSettingsPanel(key){
  const sendBtn=document.createElement('button');sendBtn.textContent='Apply only to this device';sendBtn.onclick=()=>sendOneDeviceSettings(key,true);card.append(sendBtn);
  return card
 }
-function preferredView(key){return (!known[key]?.viewLocked&&(perDeviceSettings[key]?.viewMode||deviceView[key]))||(known[key]?.kind==='book'?'book':'projection')}
+function preferredView(key){return (!known[key]?.viewLocked&&deviceView[key])||(known[key]?.kind==='book'?'book':'projection')}
 function sendDeviceView(key){const c=connections.get(key);if(c?.open)send(c,{type:'display-mode',token:myToken,mode:preferredView(key)})}
 function compactIconButton(btn,icon,label){btn.textContent=icon;btn.title=label;btn.setAttribute('aria-label',label);btn.classList.add('icon-btn');return btn}
 function renderDevices(){
@@ -629,9 +595,9 @@ function renderDevices(){
  for(const [key,info] of entries){
   const line=document.createElement('div');line.className='device';
   const cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.has(key);
-  cb.onchange=()=>{cb.checked?selected.add(key):selected.delete(key);put('gb-selected-devices',[...selected]);if(cb.checked&&authorizedDisplays.has(connections.get(key)))sendOneDeviceSettings(key,true);if(pohOverride!==null)sendPohPreference(key,connections.get(key))};
+  cb.onchange=()=>{cb.checked?selected.add(key):selected.delete(key);put('gb-selected-devices',[...selected]);if(pohOverride!==null)sendPohPreference(key,connections.get(key))};
   const label=document.createElement('label');label.textContent=(info.name||'Projection')+' · '+info.code;
-  const st=document.createElement('span');st.className='devstatus';const live=connections.get(key);st.textContent=live?.open?(authorizedDisplays.has(live)?'Paired':'Pairing…'):'Offline';
+  const st=document.createElement('span');st.className='devstatus';st.textContent=connections.get(key)?.open?'Online':'Offline';
  const pamphlet=document.createElement('label');pamphlet.className='auto-reconnect';
  const onlyLabel=document.createElement('label');onlyLabel.className='auto-reconnect';
  const layoutPicker=document.createElement('select');
@@ -664,7 +630,6 @@ function renderDevices(){
   const arlabel=document.createElement('label');arlabel.className='auto-reconnect';const ar=document.createElement('input');ar.type='checkbox';ar.checked=autoReconnect[key]!==false;ar.setAttribute('aria-label','Auto reconnect '+(info.name||'Projection'));ar.onchange=()=>{autoReconnect[key]=ar.checked;put('gb-auto-reconnect',autoReconnect);if(ar.checked&&!connections.has(key))connectProjection(key,info.code)};arlabel.append(ar,document.createTextNode(' Auto reconnect'));
   line.append(cb,label,st,settingsButton);
   if(displayCanSwitch(key))line.append(screenModePicker(key));
-  else if(['projection','book'].includes(info.kind)&&info.viewLocked){const hint=document.createElement('small');hint.textContent='Update TV app to enable Granth View / Projection selection';line.append(hint)}
   line.append(b,remove,arlabel);if(pamphlet.childElementCount)line.append(pamphlet,onlyLabel,layoutPicker);box.append(line);
   if(openDeviceSettingsKey===key)box.append(renderDeviceSettingsPanel(key))
  }
@@ -700,7 +665,7 @@ function removeDevice(key){
  renderDevices();retryUnpairs();status('Display removed. The screen will confirm when it is reachable.');
 }
 function send(conn,payload){if(conn?.open){try{conn.send(payload);return true}catch{}}return false}
-function announce(conn,targetCode){send(conn,{type:'auth',token:myToken,code:myCode,targetCode})}
+function announce(conn){send(conn,{type:'auth',token:myToken,code:myCode})}
 const health=new WeakMap(),pendingDelivery=new WeakMap(),authorizedDisplays=new WeakSet();let deliveryCounter=0;
 // Same-origin multi-view monitor. Existing authenticated display preview frames
 // are forwarded to an embedded monitor page; never publicly expose the frames.
@@ -736,17 +701,16 @@ const liveMonitor=(()=>{
  }};
 })();
 function setupConn(conn,key,codeValue){
- let awaitingPairingApproval=false;
- const open=()=>{health.set(conn,Date.now());announce(conn,codeValue);$('connStatus').textContent='Online';renderDevices()};
+ const open=()=>{health.set(conn,Date.now());announce(conn);$('connStatus').textContent='Online';renderDevices()};
  if(conn.open)open();else conn.on('open',open);
  // Remote Internet WebRTC/TURN negotiation can exceed ten seconds.
  // Retry authentication on an open channel before declaring pairing failed.
  setTimeout(()=>{
   if(authorizedDisplays.has(conn)||!conn.open)return;
-  announce(conn,codeValue);
+  announce(conn);
  },10000);
  setTimeout(()=>{
-  if(authorizedDisplays.has(conn)||awaitingPairingApproval)return;
+  if(authorizedDisplays.has(conn))return;
   if(connections.get(key)===conn)connections.delete(key);
   conn.close();renderDevices();
  },30000);
@@ -788,18 +752,9 @@ if(m.type==='poh-only-changed'&&authorizedDisplays.has(conn)&&m.token===myToken&
  renderDevices();return;
 }
 if(m.type==='display-mode-changed'&&authorizedDisplays.has(conn)&&m.token===myToken&&['book','projection'].includes(m.mode)){
- deviceView[key]=m.mode;deviceSettings(key).viewMode=m.mode;persistDeviceSettings();if(m.mode==='book')hideCameraRoute(key);sendPohPreference(key,conn);renderDevices();return;
+ deviceView[key]=m.mode;if(m.mode==='book')hideCameraRoute(key);sendPohPreference(key,conn);renderDevices();return;
 }
 if(m.type==='pong'){return}if(m.type==='applied'){const p=pendingDelivery.get(conn);if(p&&m.rev===p.rev)pendingDelivery.delete(conn);return}
-if(m.type==='pairing-pending'&&!authorizedDisplays.has(conn)){
- awaitingPairingApproval=true;
- status('Approve this Controller on the TV screen to finish pairing.');
- return;
-}
-if(m.type==='pairing-rejected'&&!authorizedDisplays.has(conn)){
- status('Pairing was declined on the display.');
- conn.close();return;
-}
 if(m.type==='hello'){if(m.owner && m.owner!==myToken){status('Screen is paired to another controller. On that screen choose Reset pairing.');conn.close();return}if(m.code){if(m.deviceId&&m.deviceId!==key){connections.delete(key);key=m.deviceId}if(m.displaySession&&displaySessions.get(key)!==m.displaySession){displaySessions.set(key,m.displaySession);delete deviceView[key]}
  if(m.activeView==='book'||m.activeView==='projection')deviceView[key]=m.activeView;
  if(['normal','top','bottom','left','right'].includes(m.pohLayout)&&perDeviceSettings[key]?.pohLayout===undefined){deviceSettings(key).pohLayout=m.pohLayout;persistDeviceSettings()}
@@ -807,7 +762,7 @@ if(m.type==='hello'){if(m.owner && m.owner!==myToken){status('Screen is paired t
  const hadBookSettings=!!perDeviceSettings[key]?.book;
  if(m.projectionSettings&&typeof m.projectionSettings==='object')adoptProjectionSettings(key,m.projectionSettings,true);
  if(m.bookSettings&&typeof m.bookSettings==='object'&&!hadBookSettings){deviceSettings(key).book={...bookValues(),...m.bookSettings};persistDeviceSettings()}
- known[key]={code:m.code,name:m.name||'Projection',kind:m.kind||'projection',localWaheguru:m.localWaheguru===true,viewLocked:m.viewLocked===true};put('gb-known-devices',known);connections.set(key,conn);selected.add(key);put('gb-selected-devices',[...selected]);announce(conn,m.code);renderDevices();if(!awaitingPairingApproval)status('Connecting to display…')}}
+ known[key]={code:m.code,name:m.name||'Projection',kind:m.kind||'projection',localWaheguru:m.localWaheguru===true,viewLocked:m.viewLocked===true};put('gb-known-devices',known);connections.set(key,conn);selected.add(key);put('gb-selected-devices',[...selected]);announce(conn);renderDevices();status('Projection connected')}}
 if(m.type==='accepted'&&authorizedDisplays.has(conn))return;
 if(m.type==='accepted'){
  authorizedDisplays.add(conn);
@@ -815,17 +770,16 @@ if(m.type==='accepted'){
 }
 if(m.type==='accepted'&&m.kind==='obs')send(conn,{type:'project',token:myToken,obsSettings:obsValues(),...(lastContent&&lastContent.mode!=='waheguru'?{content:lastContent}:{})});
 if(m.type==='accepted'&&m.kind!=='obs'){
- setTimeout(()=>{
-  if(connections.get(key)!==conn||!conn.open||!authorizedDisplays.has(conn))return;
-  if(['book','projection'].includes(known[key]?.kind)&&!perDeviceSettings[key]?.viewMode&&['book','projection'].includes(m.activeView))deviceView[key]=m.activeView;
-  const restore=!!(projectionIsOn&&lastContent&&(!m.multiController||conn.nearby||m.lastWriter===myToken||!m.hasContent));
-  sendOneDeviceSettings(key,restore);
-  if(!projectionIsOn)status('Paired · Projection is OFF; turn it ON to share Gurbani');
-  else if(!lastContent&&preferredView(key)==='book')status('Paired · Select a Gurbani Shabad to display');
-  else if(preferredView(key)==='projection')status('Paired · Projection shows samagam pamphlets; select Granth View for Shabad');
- },0);
+ if(!m.multiController)setTimeout(()=>{if(connections.get(key)===conn)sendOneDeviceSettings(key,true)},0);
+ else if(conn.nearby||m.lastWriter===myToken||(!m.hasContent&&projectionIsOn&&lastContent)){
+  setTimeout(()=>{
+   if(connections.get(key)!==conn)return;
+   const content=projectionIsOn&&lastContent?displayContent(lastContent,key):null;
+   send(conn,{type:'project',token:myToken,content,languages:deviceLanguages(key),...(lastSelection?{selection:lastSelection}:{})});
+  },0);
+ }
 }
-if(m.type==='accepted'){if(m.deviceId){if(m.deviceId!==key){connections.delete(key);key=m.deviceId}known[key]={code:m.code||codeValue,name:m.name||'Projection',kind:m.kind||known[key]?.kind||'projection',localWaheguru:known[key]?.localWaheguru===true,viewLocked:m.viewLocked===true};put('gb-known-devices',known);selected.add(key);put('gb-selected-devices',[...selected]);connections.set(key,conn)}renderDevices();if(!m.multiController||perDeviceSettings[key]?.viewMode)sendDeviceView(key);status('Paired successfully')}
+if(m.type==='accepted'){if(m.deviceId){if(m.deviceId!==key){connections.delete(key);key=m.deviceId}known[key]={code:m.code||codeValue,name:m.name||'Projection',kind:m.kind||known[key]?.kind||'projection',localWaheguru:known[key]?.localWaheguru===true,viewLocked:m.viewLocked===true};put('gb-known-devices',known);selected.add(key);put('gb-selected-devices',[...selected]);connections.set(key,conn)}renderDevices();if(!m.multiController)sendDeviceView(key);status('Paired successfully')}
 if((m.type==='hello'||m.type==='accepted')&&m.kind==='book'&&m.bookSettings&&!perDeviceSettings[key]){const saved=deviceSettings(key);saved.book={...saved.book,...m.bookSettings};persistDeviceSettings()}
 if(m.type==='control-selection'){
  if(authorizedDisplays.has(conn)&&connections.get(key)===conn&&m.token===myToken)
@@ -1091,7 +1045,6 @@ $('cameraHide').onclick=()=>{
 $('cameraRecord').onclick=()=>{const c=cameraSelected();if(c?.open&&pairedCameraLinks.has(c))send(c,{type:'camera-record-start'});else cameraStatus('Choose a camera first')};
 $('cameraRecordStop').onclick=()=>{const c=cameraSelected();if(c?.open&&pairedCameraLinks.has(c))send(c,{type:'camera-record-stop'});else cameraStatus('Choose a camera first')};
 
-const reverseDisplayApproval=GurbaniPairingApproval(new Set(),send,'display');
 function start(){
  if(isDisplayPicker)return;
  if(typeof GurbaniPeer==='undefined'){ $('connStatus').textContent='Connection library unavailable';return }
@@ -1102,23 +1055,14 @@ function start(){
   if(searcherSync.accept(c))return;
   if(c.peer.startsWith(cameraPrefix)){handleCameraConnection(c,c.peer.slice(cameraPrefix.length));return}
   const peerCode=String(c.metadata?.code||c.peer.replace(peerPrefix,''));
-  if(!/^\d{5}$/.test(peerCode)||c.peer!==peerPrefix+peerCode){c.close();return}
   const existing=connections.get(peerCode);
   if(c.metadata?.autoReturn&&(pendingUnpairs[peerCode]||autoReconnect[peerCode]===false||!known[peerCode]||
       (existing?.open&&authorizedDisplays.has(existing)&&Date.now()-(health.get(existing)||0)<10000))){
    c.close();return;
   }
-  const connect=()=>{
-   if(c.metadata?.autoReturn&&existing){connections.delete(peerCode);existing.close()}
-   if(!connections.has(peerCode))connections.set(peerCode,c);
-   setupConn(c,peerCode,peerCode);
-  };
-  if(known[peerCode]||pendingPair?.key===peerCode||existing){connect();return}
-  const request=()=>reverseDisplayApproval.request(c,{code:peerCode},connect);
-  if(c.open)request();else c.on('open',request);
-  c.on('close',()=>reverseDisplayApproval.clear(c));
-  c.on('error',()=>reverseDisplayApproval.clear(c));
-  setTimeout(()=>{if(!connections.has(peerCode)&&!authorizedDisplays.has(c))c.close()},55000);
+  if(c.metadata?.autoReturn&&existing){connections.delete(peerCode);existing.close()}
+  if(!connections.has(peerCode))connections.set(peerCode,c);
+  setupConn(c,peerCode,peerCode)
  },
  onCollision:()=>{
   myCode=code();
@@ -1225,11 +1169,8 @@ const pohPreferenceKey='gb-poh-controller-pamphlet';
 const oldPohPreference=localStorage.getItem(pohPreferenceKey);
 let pohEnabled=stored(pohPreferenceKey,false),pohOverride=null;
 let lastReadingContent=Array.isArray(lastContent?.bookLines)?lastContent:null;
-function supportsPoh(key){return !isWirelessKey(key)&&displayCanSwitch(key)}
-function pohOnly(key){
- if(isWirelessKey(key)||['projection','book'].includes(known[key]?.kind))return preferredView(key)==='projection';
- return perDeviceSettings[key]?.pohOnly===true;
-}
+function supportsPoh(key){return displayCanSwitch(key)}
+function pohOnly(key){return perDeviceSettings[key]?.pohOnly===true}
 function pohAllowed(key){return perDeviceSettings[key]?.pohEnabled??(oldPohPreference===null||oldPohPreference==='true')}
 function sendPohPreference(key,connection){
  if(!supportsPoh(key)||!authorizedDisplays.has(connection))return false;
@@ -1392,7 +1333,7 @@ function publish(payload,projectionOnly=false,force=false,fromSync=false,publicB
  for(const id of (isSearcher?connections.keys():selected)){
   if(projectionOnly&&['book','obs'].includes(known[id]?.kind))continue;
   if(payload.content?.mode==='waheguru'&&known[id]?.kind==='obs')continue;
-  const c=connections.get(id);if(!c?.open||!authorizedDisplays.has(c))continue;
+  const c=connections.get(id);if(!c?.open)continue;
   const isObs=known[id]?.kind==='obs';
   const personal=isObs?null:deviceSettings(id);
   const packet={type:'project',token:myToken,rev,...payload};
@@ -1445,7 +1386,7 @@ $('closeReading').onclick=()=>{
 /* Keep the downloaded corpus and full Shabad boundaries available in IndexedDB. */
 const OFFLINE_DB_NAME='gamesplanet-gurbani-offline-v1';
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
-const OFFLINE_DB_VERSION=4;
+const OFFLINE_DB_VERSION=3;
 let offlineDbPromise=null,offlineStopRequested=false,offlineDownloading=false,offlineCount=0,offlineIndexedCount=0;
 function offlineDb(){
  if(offlineDbPromise)return offlineDbPromise;
@@ -1457,8 +1398,7 @@ function offlineDb(){
    if(!db.objectStoreNames.contains('angs'))db.createObjectStore('angs',{keyPath:'number'});
    if(!db.objectStoreNames.contains('requests'))db.createObjectStore('requests',{keyPath:'url'});
    if(!db.objectStoreNames.contains('corpora'))db.createObjectStore('corpora',{keyPath:'key'});
-   if(!db.objectStoreNames.contains('fastIndex'))db.createObjectStore('fastIndex',{keyPath:'key'});
-   if(!db.objectStoreNames.contains('banis'))db.createObjectStore('banis',{keyPath:'id'});
+   if(!db.objectStoreNames.contains('fastIndex'))db.createObjectStore('fastIndex',{keyPath:'key'})
   };
   req.onsuccess=()=>resolve(req.result);
   req.onerror=()=>reject(req.error||Error('Offline storage failed'));
@@ -1527,19 +1467,6 @@ async function fetchBaniDbJson(url,timeout=8000){
  }finally{clearTimeout(timer)}
 }
 async function offlineLoadJson(url){
- // Never make an online request for an already installed resource.
- const angMatch=url.match(/\/v2\/angs\/(\d+)\/G(?:\?|$)/);
- if(angMatch){
-  const local=await offlineGet('angs',Number(angMatch[1])).catch(()=>null);
-  if(local?.page?.length)return {page:local.page,count:local.page.length};
- }
- const baniMatch=url.match(/\/v2\/banis\/(\d+)$/);
- if(baniMatch){
-  const local=await offlineGet('banis',Number(baniMatch[1])).catch(()=>null);
-  if(local?.data?.verses?.length)return local.data;
- }
- const localResponse=await offlineGet('requests',url).catch(()=>null);
- if(localResponse?.data)return localResponse.data;
  if(navigator.onLine===false){
   const local=await offlineGet('requests',url).catch(()=>null);
   if(local?.data)return local.data;
@@ -1664,11 +1591,6 @@ async function fastAngSearch(query,type,limit){
  }
  return matched
 }
-let completeSourceCache=null;
-async function completedOfflineSources(){
- if(!completeSourceCache)completeSourceCache=Promise.all(['A','S','R','N'].map(async k=>[k,await offlineGet('requests','gb-source-pages-v1:'+k).catch(()=>null)])).then(items=>new Set(items.filter(([,v])=>v?.data?.complete).map(([k])=>k)));
- return completeSourceCache
-}
 async function offlineSearch(query,type,limit=40){
  const source=corpusSource(),results=[],counts=Object.create(null);
  const add=item=>{const k=item.source;if((counts[k]||0)>=limit)return;counts[k]=(counts[k]||0)+1;results.push(item)};
@@ -1685,10 +1607,7 @@ async function offlineSearch(query,type,limit=40){
    }
   }
  }
- const availableCorpora=await offlineSourceRecords();
- const completeSources=await completedOfflineSources();
- for(const corpus of availableCorpora){
-  if(completeSources.has(corpus.source)&&String(corpus.key).includes(':shabados-'))continue;
+ for(const corpus of await offlineSourceRecords()){
   if(source!=='all'&&source!==corpus.source)continue;
   if((counts[corpus.source]||0)>=limit)continue;
   for(let i=0;i<corpus.lines.length;i++){
@@ -1724,7 +1643,7 @@ async function fetchLatestPack(path){
  const manifest=path==='manifest.json';
  const local='data/offline-packs/'+path;
  const remote=latestPackBase+path+(manifest?'?v='+Math.floor(Date.now()/60000):'');
- for(const url of manifest&&navigator.onLine!==false?[remote,local]:[local,remote]){
+ for(const url of manifest?[remote,local]:[local,remote]){
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),10000);
   try{
@@ -1778,7 +1697,7 @@ async function readGithubPackManifest(){
 async function installGithubOfflineSource(src=corpusSource(),manifest=null){
  if(src==='all')return status('Choose a specific source first (Dasam / Bhai Gurdas / Bhai Nand Lal)');
  if(src==='G')return downloadOfflineLibrary();
- // APK-bundled packs can be installed without any internet connection.
+ if(navigator.onLine===false)return status('Connect to internet once to save selected source');
  if(offlineDownloading)return status('Another offline download is already running');
  offlineDownloading=true;offlineStopRequested=false;
  $('offlineSourceDownload').disabled=true;
@@ -1873,10 +1792,7 @@ function renderSearchResults(data,offline=false,mixed=false){
    if(mixed&&item.online&&badge.textContent==='—')badge.textContent=shortGurbaniSource(record,item,true);
   badge.title={'SGGS':'Sri Guru Granth Sahib Ji','DG':'Sri Dasam Granth','BGV':'Bhai Gurdas Ji Vaaran','BNL':'Bhai Nand Lal Ji','AK':'Amrit Keertan','BGS':'Bhai Gurdas Singh Ji Vaaran','REH':'Rehatnamas / Panthic Sources','OTH':'Other Gurbani sources','—':'Source not specified'}[badge.textContent]||'Source not specified';
   b.append(verseName,badge);
-  b.onclick=()=>{
-   controllerPopup?.close();
-   return local?openOfflineSearchResult(item):openShabad(record);
-  };
+  b.onclick=local?()=>openOfflineSearchResult(item):()=>openShabad(record);
   if(isSearcher&&!local&&sid(record)){
    const row=document.createElement('div');row.className='searcher-result-row';
    row.append(b,favoriteButton({id:sid(record),title:verse(record),matchId:searchVerseId(record),sourceCode:badge.textContent}));
@@ -2069,12 +1985,6 @@ $('search').onclick=async()=>{
  if(isSearcher){toggleVirtualKeyboard(false);$('query').blur()}
  else if(lineVisits.size){lineVisits.clear();renderLines()}
  status('Searching Gurbani…');$('results').hidden=false;$('results').replaceChildren();
- if(isController){
-  toggleVirtualKeyboard(false);
-  $('query').blur();
-  $('results').textContent='Searching Gurbani…';
-  showControllerPopup('ਸ਼ਬਦ ਖੋਜ · Search results',$('results'));
- }
  const type=$('searchType').value;
  if(isSearcher&&type==='ang')return loadAng(q.replace(/[੦-੯]/g,d=>String('੦੧੨੩੪੫੬੭੮੯'.indexOf(d))));
  ++searchNonce;
@@ -2084,110 +1994,49 @@ $('search').onclick=async()=>{
  catch(e){console.warn('Local search unavailable',e)}
  if(nonce!==searchNonce)return;
  renderSearchResults(local,true);
- status(local.length+' offline matches · Installed Gurbani only. Complete Database Setup for missing sources.');
-};
-
-/* Kirtan live search is explicit opt-in, bounded, and does not overwrite manual reading. */
-if(!isSearcher&&!isDisplayPicker){
- const panel=$('kirtanListenPanel'), startButton=$('kirtanListenStart'),stopButton=$('kirtanListenStop'),note=$('kirtanListenStatus'),transcript=$('kirtanTranscript'),box=$('kirtanMatches');
- let listening=false,session=0,timeout=0,restart=0,browser=null,busy=false,queued=null,last='',online=false;
- const say=text=>{note.textContent=text};
- const matchApi=window.GurbaniKirtanMatch;
- function stopListening(message='ਸੁਣਨਾ ਬੰਦ ਹੋ ਗਿਆ।'){
-  listening=false;++session;clearTimeout(timeout);clearTimeout(restart);queued=null;last='';
-  if(browser){try{browser.abort()}catch(_){}browser=null;}
-  try{window.GurbaniKirtan?.stop()}catch(_){}
-  startButton.disabled=false;stopButton.disabled=true;$('kirtanAllowOnline').disabled=false;say(message);
+ if(navigator.onLine===false){status(local.length+' offline matches · only installed sources available');return}
+ const wanted=source==='all'?['G','D','B','N','A','S','R']:[source];
+ let manifest=null;
+ try{manifest=await readGithubPackManifest()}catch(_){}
+ if(nonce!==searchNonce)return;
+ const missing=[];
+ for(const k of wanted){
+  const complete=k==='G'?offlineIndexedCount===1430:!!manifest&&await sourcePackInstalled(k,manifest).catch(()=>false);
+  if(!complete||type==='4')missing.push(k)
  }
- function openMatch(item){
-  stopListening('ਸਹੀ ਸ਼ਬਦ ਚੁਣਿਆ ਗਿਆ।');
-  if(item.online)openShabad(item.row);else openOfflineSearchResult(item);
- }
- function showMatches(items){
-  box.hidden=false;box.replaceChildren();
-  for(const item of items){
-   const b=document.createElement('button');b.type='button';b.className='item source-result';b.textContent=verse(item.row);
-   const badge=document.createElement('span');badge.className='source-result-code';badge.textContent=shortGurbaniSource(item.row,item,!item.online);b.append(badge);
-   b.onclick=()=>openMatch(item);box.append(b);
+ if(nonce!==searchNonce)return;
+ if(!missing.length){status(local.length+' matches from installed sources');return}
+ status(local.length+' offline matches · checking additional sources online…');
+ const seen=new Set();
+ function key(row,k){return k+':'+String(explicitShabadId(row)||'')+':'+String(searchVerseId(row)||'')+':'+verse(row).normalize('NFC').replace(/[\s\u200B-\u200D\uFEFF।॥|]/g,'')}
+ local.forEach(item=>seen.add(key(item.row,item.source)));
+ const merged=local.slice();
+ const jobs=await Promise.allSettled(missing.map(async k=>{
+  const data=verses(await loadJson('https://api.banidb.com/v2/search/'+encodeURIComponent(q)+'?searchtype='+type+'&source='+encodeURIComponent(k)+'&results=40'));
+  if(!Array.isArray(data))throw Error('Invalid search response');
+  return {k,data}
+ }));
+ if(nonce!==searchNonce)return;
+ for(const job of jobs){
+  if(job.status!=='fulfilled')continue;
+  for(const row of job.value.data){
+   const k=job.value.k,id=key(row,k);
+   if(!verse(row)||seen.has(id))continue;
+   seen.add(id);merged.push({online:true,row,source:k})
   }
-  if(!items.length)box.textContent='ਹਾਲੇ ਸਹੀ ਪੰਕਤੀ ਨਹੀਂ ਮਿਲੀ। ਕੀਰਤਨ ਸੁਣਨਾ ਜਾਰੀ ਹੈ।';
  }
- async function findMatch(raw){
-  if(!listening||!matchApi)return;
-  const value=matchApi.normalize(raw);transcript.textContent=value;
-  if(value===last||matchApi.phrases(value).length===0)return;
-  if(busy){queued=value;return}
-  busy=true;last=value;
-  const token=session,source=corpusSource(),hits=new Map();
-  const valid=()=>listening&&session===token;
-  const add=item=>{
-   const score=matchApi.rank(value,verse(item.row));if(!score)return;
-   const key=item.source+':'+(searchVerseId(item.row)||verse(item.row));
-   if(!hits.has(key)||hits.get(key).score<score)hits.set(key,{...item,score});
-  };
-  try{
-   say('ਗੁਰਬਾਣੀ ਡਾਟਾਬੇਸ ਵਿੱਚ ਪੰਕਤੀ ਖੋਜ ਰਹੇ ਹਾਂ…');
-   const queries=matchApi.phrases(value);
-   // Try longest recognized phrase first; bound the number of scans.
-   for(const q of queries.slice(0,4)){
-    if(!valid()||source!==corpusSource())return;
-    try{(await offlineSearch(q,'2',15)).forEach(add)}catch(_){}
-    if(hits.size)break;
-   }
-   if(!valid())return;
-   // Optional online lookup is separate from speech provider consent; only send recognized words.
-   if(!hits.size&&online&&navigator.onLine!==false){
-    const sources=source==='all'?['G','D','B','N','A','S','R']:[source];
-    const q=queries.find(p=>p.split(' ').length===4)||queries[0];
-    const results=await Promise.allSettled(sources.map(async k=>({k,data:verses(await loadJson('https://api.banidb.com/v2/search/'+encodeURIComponent(q)+'?searchtype=2&source='+encodeURIComponent(k)+'&results=15'))})));
-    if(!valid())return;
-    for(const result of results)if(result.status==='fulfilled'&&Array.isArray(result.value.data))for(const row of result.value.data)add({row,source:result.value.k,online:true});
-   }
-   if(!valid())return;
-   const ranked=[...hits.values()].sort((a,b)=>b.score-a.score).slice(0,8);
-   showMatches(ranked);say(ranked.length?'ਮਿਲਦੇ ਸ਼ਬਦ: '+ranked.length+' · ਸਹੀ ਪੰਕਤੀ ਚੁਣੋ ਜੀ।':'ਸਹੀ ਪੰਕਤੀ ਨਹੀਂ ਮਿਲੀ। ਸੁਣਨਾ ਜਾਰੀ ਹੈ…');
-  }catch(e){if(valid())say('Search unavailable: '+e.message)}
-  finally{busy=false;const next=queued;queued=null;if(listening&&next)findMatch(next)}
- }
- window.gbKirtanEvent=(state,detail)=>{
-  if(!listening)return;
-  if(state==='text'){findMatch(detail);return}
-  if(state==='listening')say('ਕੀਰਤਨ ਸੁਣ ਰਹੇ ਹਾਂ…');
-  else if(state==='error'||state==='stopped')stopListening(detail||'Listening stopped.');
-  else say(detail);
- };
- function browserSession(){
-  if(!listening)return;
-  const Recognizer=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Recognizer){stopListening('ਇਸ browser ਵਿੱਚ Punjabi speech recognition ਉਪਲਬਧ ਨਹੀਂ। Android Controller ਵਰਤੋ।');return}
-  if(!online){stopListening('Browser offline speech recognition is not verified. Use Android on-device mode or allow online recognition.');return}
-  const b=new Recognizer();browser=b;b.lang='pa-IN';b.continuous=false;b.interimResults=false;b.maxAlternatives=3;
-  b.onresult=e=>{if(browser===b&&listening)findMatch(e.results[e.results.length-1][0].transcript)};
-  b.onerror=e=>{if(browser!==b||!listening)return;if(!['no-speech','aborted'].includes(e.error))stopListening('Speech recognition: '+e.error)};
-  b.onend=()=>{if(browser!==b||!listening)return;browser=null;restart=setTimeout(browserSession,1500)};
-  try{b.start();say('ਕੀਰਤਨ ਸੁਣ ਰਹੇ ਹਾਂ…')}catch(e){stopListening(e.message)}
- }
- startButton.onclick=()=>{
-  if(listening)return;
-  online=$('kirtanAllowOnline').checked;listening=true;++session;last='';queued=null;box.hidden=true;box.replaceChildren();transcript.textContent='';
-  startButton.disabled=true;stopButton.disabled=false;$('kirtanAllowOnline').disabled=true;
-  say('Microphone permission…');timeout=setTimeout(()=>stopListening('ਦੋ ਮਿੰਟ ਪੂਰੇ ਹੋਏ। ਦੁਬਾਰਾ ਸੁਣਨ ਲਈ Start ਦਬਾਓ।'),120000);
-  if(window.GurbaniKirtan){try{window.GurbaniKirtan.start(online)}catch(e){stopListening(e.message)}}else browserSession();
- };
- stopButton.onclick=()=>stopListening();
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&listening)stopListening('App hidden · microphone stopped.')});
- window.addEventListener('pagehide',()=>{if(listening)stopListening()});
-}else $('kirtanListenPanel').hidden=true;
+ renderSearchResults(merged,false,true);
+ const failed=jobs.filter(job=>job.status==='rejected').length;
+ status(merged.length+' matches · '+local.length+' offline · '+(merged.length-local.length)+' additional online'+(failed?' · '+failed+' source(s) unavailable':''))
 
+};
 refreshOfflineProgress();refreshSourcesAvailability();
 
 // Non-blocking database manager: move the existing Offline Library panel into the bottom hamburger section.
-if(!isSearcher){
- const databasePanel=$('menuDatabasePanel'),offlineTools=$('offlineToolsDetails');
- $('menuDatabaseHost').append(...Array.from(offlineTools.children).filter(child=>child.tagName!=='SUMMARY'));
- offlineTools.remove();
- $('menuOptions').prepend(databasePanel);
-}
+const databasePanel=$('menuDatabasePanel'),offlineTools=$('offlineToolsDetails');
+$('menuDatabaseHost').append(...Array.from(offlineTools.children).filter(child=>child.tagName!=='SUMMARY'));
+offlineTools.remove();
+$('menuOptions').prepend(databasePanel);
 $('databaseInstall').hidden=true;
 let automaticInstallRunning=false,automaticInstallTimer=null;
 const dbManagerStatus=(message)=>{if(message)$('offlineMessage').textContent=message;};
@@ -2214,93 +2063,12 @@ function scheduleDatabaseSync(delay){
  clearTimeout(automaticInstallTimer);
  automaticInstallTimer=setTimeout(autoInstallDatabase,delay);
 }
-
-async function installAdditionalSourcePages(paused){
- const keys=['A','S','R','N'];
- const progress=[];
- for(const key of keys){
-  if(paused()||navigator.onLine===false)break;
-  const stateKey='gb-source-pages-v1:'+key;
-  let state=await offlineGet('requests',stateKey).catch(()=>null);
-  if(state?.data?.complete){progress.push(SOURCE_META[key].label+' ready');continue}
-  const s=state?.data||{next:1,part:1,carry:[],count:0,complete:false};
-  const saveState=()=>offlineStore('requests','readwrite',store=>store.put({url:stateKey,data:s,updatedAt:Date.now()}));
-  const flush=async rows=>{
-   if(!rows.length)return;
-   const packKey=key+':banidb-pages-'+String(s.part).padStart(5,'0');
-   await offlineStore('corpora','readwrite',store=>store.put({key:packKey,source:key,title:SOURCE_META[key].label,citation:'BaniDB API · https://api.banidb.com/v2/angs/{page}/'+key,lines:rows,updatedAt:Date.now()}));
-   s.part++;s.count+=rows.length;cachedOfflineCorpora=null;offlineIndexPromise=null;
-  };
-  try{
-   for(let requests=0;requests<20000&&!paused()&&navigator.onLine!==false&&!s.complete;requests++){
-    const n=Number(s.next);
-    if(!Number.isInteger(n)||n<1)throw Error('Invalid page cursor');
-    const data=await fetchBaniDbJson('https://api.banidb.com/v2/angs/'+n+'/'+key,25000);
-    const page=data?.page;
-    if(!Array.isArray(page)||!page.length||Number(data.count)!==page.length||page.some(row=>!verse(row)||!explicitShabadId(row)))throw Error('Incomplete or ungrouped source page '+n);
-    const src=data.source?.sourceId??data.source?.id;
-    if(src&&String(src)!==key)throw Error('Source mismatch');
-    if(!data.navigation||!Object.prototype.hasOwnProperty.call(data.navigation,'next'))throw Error('Source navigation unavailable');
-    const next=data.navigation.next==null?null:Number(data.navigation.next);
-    if(next!==null&&(!Number.isInteger(next)||next<=n))throw Error('Invalid source page order');
-    const all=[...s.carry,...page];
-    if(next===null){await flush(all);s.carry=[];s.complete=true;s.next=null;}
-    else{
-     let cut=all.length;
-     const last=String(explicitShabadId(all.at(-1)));
-     while(cut>0&&String(explicitShabadId(all[cut-1]))===last)cut--;
-     if(cut>=700){await flush(all.slice(0,cut));s.carry=all.slice(cut);}
-     else s.carry=all;
-     s.next=next;
-    }
-    await saveState();if(s.complete)completeSourceCache=null;
-    $('allOfflineSourceStatus').textContent=SOURCE_META[key].label+' · '+s.count+' lines saved'+(s.complete?' · complete':' · page '+n);
-    if(!s.complete)await sleepOffline(700);
-   }
-   progress.push(SOURCE_META[key].label+(s.complete?' ready':' incomplete'));
-  }catch(e){progress.push(SOURCE_META[key].label+' unavailable/incomplete');console.warn(key,e)}
- }
- $('allOfflineSourceStatus').textContent=progress.join(' · ');
- await refreshSourcesAvailability()
-}
-
-
-async function installBundledSGGS(manifest,paused){
- const parts=manifest?.sources?.G?.parts||[];
- if(!parts.length||manifest.sources.G.pages!==1430||offlineIndexedCount===1430||offlineDownloading)return false;
- offlineDownloading=true;offlineStopRequested=false;
- try{
-  const entries=[];
-  for(const part of parts){
-   if(paused()||offlineStopRequested)return false;
-   if(!/^G\/chunk-\d{4}\.json\.gz$/.test(part.path))throw Error('Invalid SGGS pack path');
-   const pack=await readCompressedGurbaniPack(part.path,part);
-   if(pack.format!=='gamesplanet-gurbani-angs-v2'||pack.source!=='G'||!Array.isArray(pack.pages)||pack.pages.length!==part.count)throw Error('Invalid SGGS pack');
-   if(pack.pages.reduce((n,p)=>n+(p.page?.length||0),0)!==part.lines)throw Error('SGGS line count mismatch');
-   for(const entry of pack.pages){
-    if(entry.number!==entries.length+1||!entry.page?.length||entry.page.some(r=>!verse(r)||!explicitShabadId(r)||!searchVerseId(r)||Number(r.pageNo)!==entry.number))throw Error('SGGS Ang validation failed');
-    entries.push({...entry,shabadIndexed:true,origin:'Shabad OS',updatedAt:Date.now()});
-   }
-   dbManagerStatus('Verifying SGGS packs · '+entries.length+'/1430 Angs');
-  }
-  if(entries.length!==1430)throw Error('SGGS packs incomplete');
-  if(paused()||offlineStopRequested)return false;
-  // Keep a complete existing BaniDB corpus, and do not overwrite partial translated data.
-  if(offlineCount>0&&navigator.onLine!==false)return false;
-  await offlineStore('angs','readwrite',store=>{store.clear();for(const entry of entries)store.put(entry)});
-  cachedOfflineAngs=null;offlineIndexPromise=null;
-  await offlineStore('fastIndex','readwrite',store=>store.clear());
-  await refreshOfflineProgress();return offlineIndexedCount===1430;
- }catch(e){console.warn('Bundled SGGS pack not ready',e);return false}
- finally{offlineDownloading=false;offlineStopRequested=false}
-}
-
 async function autoInstallDatabase(force=false){
  if(!force&&localStorage.getItem('gb-offline-autodownload-paused')==='yes')return;
- if(automaticInstallRunning||offlineDownloading)return;
+ if(automaticInstallRunning||offlineDownloading||navigator.onLine===false)return;
  automaticInstallRunning=true;
  let needsRetry=false;
- const paused=()=>localStorage.getItem('gb-offline-autodownload-paused')==='yes';
+ const paused=()=>localStorage.getItem('gb-offline-autodownload-paused')==='yes'||navigator.onLine===false;
  try{
   await refreshOfflineProgress();
   const manifest=await readGithubPackManifest().catch(()=>null);
@@ -2315,17 +2083,12 @@ async function autoInstallDatabase(force=false){
    if(!await sourcePackInstalled(key,manifest))pending.push(SOURCE_META[key].label);
   }
   if(paused())return;
-  const baniState=await installAllBanis(paused);
-  if(paused())return;
-  if(offlineIndexedCount<1430&&offlineCount===0)await installBundledSGGS(manifest,paused);
-  if(offlineIndexedCount<1430&&navigator.onLine!==false&&!paused())await downloadOfflineLibrary();
-  if(paused())return;
-  if(navigator.onLine!==false)await installAdditionalSourcePages(paused);
+  if(offlineIndexedCount<1430)await downloadOfflineLibrary();
   if(paused())return;
   if(offlineIndexedCount===1430)prepareAngFirstLetterIndex().catch(()=>{});
   await refreshSourcesAvailability();
-  needsRetry=needsRetry||offlineIndexedCount<1430||pending.length>0||!baniState.complete;
-  const saved='SGGS '+offlineIndexedCount+'/1430 Angs · Banis '+baniState.saved+'/'+baniState.total+(baniState.complete?' ready':' pending');
+  needsRetry=needsRetry||offlineIndexedCount<1430||pending.length>0;
+  const saved='SGGS '+offlineIndexedCount+'/1430 Angs';
   const unpublished=['D','B','N','A','S','R'].filter(key=>!sources.includes(key));
   dbManagerStatus(pending.length?saved+' · Pending: '+pending.join(', '):
    !manifest?saved+' · Checking other sources again shortly.':
@@ -2334,7 +2097,7 @@ async function autoInstallDatabase(force=false){
  }catch(error){needsRetry=true;dbManagerStatus('Database download paused: '+error.message)}
  finally{
   automaticInstallRunning=false;
-  if(needsRetry&&!paused()&&navigator.onLine!==false)scheduleDatabaseSync(30000);
+  if(needsRetry&&!paused())scheduleDatabaseSync(30000);
  }
 }
 async function deleteOfflineDatabase(){
@@ -2349,7 +2112,6 @@ async function deleteOfflineDatabase(){
   await offlineStore('fastIndex','readwrite',store=>store.clear());offlineIndexPromise=null;
   await offlineStore('corpora','readwrite',store=>store.clear());
   await offlineStore('requests','readwrite',store=>store.clear());
-  await offlineStore('banis','readwrite',store=>store.clear());baniReadings.clear();completeSourceCache=null;
   cachedOfflineAngs=null;cachedOfflineCorpora=null;
   offlineCount=0;offlineIndexedCount=0;
   await refreshOfflineProgress();await refreshSourcesAvailability();
@@ -2362,7 +2124,7 @@ $('offlineDownload').onclick=()=>{localStorage.removeItem('gb-offline-autodownlo
 $('menuDatabasePanel').addEventListener('toggle',()=>{if($('menuDatabasePanel').open){refreshOfflineProgress();refreshSourcesAvailability()}});
 refreshOfflineProgress();refreshSourcesAvailability();
 // Do not freeze the Controller at startup; download only while the browser/app is running.
-if(!isDisplayPicker){
+if(!isSearcher){
  scheduleDatabaseSync(350);
  window.addEventListener('online',()=>scheduleDatabaseSync(500));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleDatabaseSync(400)});
@@ -2621,146 +2383,6 @@ async function loadCanonicalBani(k){
 }
 $('aapeSangat').onclick=async()=>{status('Loading ਸ਼ਬਦ…');try{const d=await loadJson('https://api.banidb.com/v2/angs/551/G');const line=(d.page||[]).find(x=>verse(x).includes('ਆਪੇ ਸੰਗਤਿ ਸਦਿ ਬਹਾਲ'));if(!line||!sid(line))throw Error('Shabad not found on Ang 551');await openShabad(line)}catch(e){status('Could not load ਸ਼ਬਦ: '+e.message)}};
 
-
-const QUICK_NAMES={
- tenPatshahian:{title:'ਦਸ ਪਾਤਸ਼ਾਹੀਆਂ ਦੇ ਨਾਮ',names:['ਸ੍ਰੀ ਗੁਰੂ ਨਾਨਕ ਦੇਵ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਅੰਗਦ ਦੇਵ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਅਮਰ ਦਾਸ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਰਾਮ ਦਾਸ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਅਰਜਨ ਦੇਵ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਗੋਬਿੰਦ ਸਾਹਿਬ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਹਰਿ ਰਾਇ ਸਾਹਿਬ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਹਰਿ ਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਤੇਗ ਬਹਾਦਰ ਸਾਹਿਬ ਜੀ','ਸ੍ਰੀ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ਜੀ']},
- fourSahibzaade:{title:'ਚਾਰ ਸਾਹਿਬਜ਼ਾਦਿਆਂ ਦੇ ਨਾਮ',names:['ਬਾਬਾ ਅਜੀਤ ਸਿੰਘ ਜੀ','ਬਾਬਾ ਜੁਝਾਰ ਸਿੰਘ ਜੀ','ਬਾਬਾ ਜ਼ੋਰਾਵਰ ਸਿੰਘ ਜੀ','ਬਾਬਾ ਫ਼ਤਹਿ ਸਿੰਘ ਜੀ']},
- panjPyare:{title:'ਪੰਜ ਪਿਆਰਿਆਂ ਦੇ ਨਾਮ',names:['ਭਾਈ ਦਇਆ ਸਿੰਘ ਜੀ','ਭਾਈ ਧਰਮ ਸਿੰਘ ਜੀ','ਭਾਈ ਹਿੰਮਤ ਸਿੰਘ ਜੀ','ਭਾਈ ਮੋਹਕਮ ਸਿੰਘ ਜੀ','ਭਾਈ ਸਾਹਿਬ ਸਿੰਘ ਜੀ']}
-};
-for(const [id,cfg] of Object.entries(QUICK_NAMES)){
- $(id).onclick=()=>{
-  const names=cfg.names.map(name=>'ਧੰਨ ਧੰਨ '+name);
-  const openName=index=>{
-   ++searchNonce;
-   setReading(names.map(name=>({verse:{unicode:name}})),cfg.title,null,[],{firstLine:index});
-   status(cfg.title+' · '+names.length+' ਨਾਮ');
-  };
-  if(!showControllerPopup){openName(0);return;}
-  const choices=$('controllerNames');
-  choices.replaceChildren(...names.map((name,index)=>{
-   const button=document.createElement('button');
-   button.type='button';button.textContent=name;
-   button.onclick=()=>{controllerPopup.close();openName(index);};
-   return button;
-  }));
-  showControllerPopup(cfg.title,choices);
- };
-}
-$('moolMantar').onclick=()=>{
- ++searchNonce;
- const text='ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ ਨਿਰਭਉ ਨਿਰਵੈਰੁ ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ ਗੁਰ ਪ੍ਰਸਾਦਿ ॥';
- setReading([{verse:{unicode:text},pageNo:1,source:{name:'Sri Guru Granth Sahib Ji'}}],'ਮੂਲ ਮੰਤਰ',null);
- status('ਮੂਲ ਮੰਤਰ · ਅੰਗ ੧');
-};
-$('salokMahalla9').onclick=async()=>{
- const nonce=++searchNonce;
- status('ਸਲੋਕ ਮਹਲਾ ੯ · Loading…');
- try{
-  const rows=[];
-  for(let ang=1426;ang<=1429;ang++){
-   const cached=await offlineGet('angs',ang).catch(()=>null);
-   const data=cached?.page?.length?cached:await loadJson('https://api.banidb.com/v2/angs/'+ang+'/G');
-   if(nonce!==searchNonce)return;
-   rows.push(...normalizeBaniResult(data).map(row=>({...row,pageNo:row.pageNo||ang,source:row.source||{name:'Sri Guru Granth Sahib Ji'}})));
-  }
-  const first=rows.findIndex(row=>/^\s*ਸਲੋਕ\s+ਮਹਲਾ\s+੯\s*[॥|]*\s*$/.test(verse(row)));
-  if(first<0)throw Error('Salok Mahalla 9 heading not found');
-  const end=rows.findIndex((row,i)=>i>first&&endsPauri(verse(row),57));
-  if(end<first)throw Error('Salok 57 boundary not found');
-  const reading=rows.slice(first,end+1);
-  // Reject incomplete pages instead of showing a partial or adjacent composition.
-  for(let n=1;n<=57;n++){if(!reading.some(row=>endsPauri(verse(row),n)))throw Error('Missing Salok '+n);}
-  if(nonce!==searchNonce)return;
-  setReading(reading,'ਸਲੋਕ ਮਹਲਾ ੯',null);
-  status('ਸਲੋਕ ਮਹਲਾ ੯ · ੫੭ ਸਲੋਕ · ਅੰਗ ੧੪੨੬–੧੪੨੯');
- }catch(e){if(nonce===searchNonce)status('ਸਲੋਕ ਮਹਲਾ ੯ unavailable: '+e.message);}
-};
-
-
-const BANI_CATALOG_KEY='gb-all-banis-catalog-v1';
-const BANI_REQUIRED_IDS=[2,4,6,7,9,10,21,23,24,31,90];
-let allBaniCatalog=[];
-async function savedBaniRecords(){
- const db=await offlineDb();
- return new Promise((resolve,reject)=>{
-  const tx=db.transaction('banis','readonly'),req=tx.objectStore('banis').getAll();
-  req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)
- });
-}
-function parseBaniCatalog(raw){
- const list=Array.isArray(raw)?raw:Array.isArray(raw?.banis)?raw.banis:Array.isArray(raw?.rows)?raw.rows:[];
- const found=new Map();
- for(const row of list){
-  const id=Number(row.ID??row.id??row.baniID??row.baniId);
-  if(Number.isInteger(id)&&id>0&&id<1000)found.set(id,{id,title:row.gurmukhiUni||row.unicode||row.transliterations?.english||row.transliteration||('Bani '+id),english:row.transliterations?.english||row.transliteration||''});
- }
- return [...found.values()].sort((a,b)=>a.id-b.id)
-}
-async function refreshAllBaniLibrary(){
- const catalog=await offlineGet('requests',BANI_CATALOG_KEY).catch(()=>null);
- allBaniCatalog=catalog?.data||[];
- const installed=await savedBaniRecords().catch(()=>[]);
- const picker=$('allOfflineBaniPicker'),previous=picker.value;
- picker.replaceChildren();
- const byId=new Map(allBaniCatalog.map(row=>[row.id,row]));
- for(const saved of installed.sort((a,b)=>a.id-b.id)){
-  const row=byId.get(saved.id);
-  picker.append(new Option(row?.title||saved.title||('Bani '+saved.id),String(saved.id)));
- }
- if([...picker.options].some(option=>option.value===previous))picker.value=previous;
- $('allOfflineBaniOpen').disabled=!installed.length;
- const readyIds=new Set(installed.map(x=>x.id));
- const saved=allBaniCatalog.filter(x=>readyIds.has(x.id)).length;
- const total=allBaniCatalog.length;
- const complete=total>0&&saved===total&&BANI_REQUIRED_IDS.every(id=>readyIds.has(id));
- $('allOfflineBaniStatus').textContent=total?('Offline Banis: '+saved+'/'+total+(complete?' · all published catalog entries installed':' · setup incomplete')):('Saved Banis: '+installed.length+' · full catalog not yet verified');
- if(window.gbRefreshQuickBani)window.gbRefreshQuickBani();
- return {saved:total?saved:installed.length,total,complete}
-}
-async function installAllBanis(paused){
- let catalog=await offlineGet('requests',BANI_CATALOG_KEY).catch(()=>null);
- if(!catalog?.data?.length&&navigator.onLine!==false){
-  try{
-   const raw=await fetchBaniDbJson('https://api.banidb.com/v2/banis',25000);
-   const list=parseBaniCatalog(raw);
-   if(!list.length)throw Error('Bani catalog empty');
-   catalog={url:BANI_CATALOG_KEY,data:list,updatedAt:Date.now()};
-   await offlineStore('requests','readwrite',store=>store.put(catalog));
-  }catch(e){$('allOfflineBaniStatus').textContent='Catalog unavailable: '+e.message;return refreshAllBaniLibrary()}
- }
- if(!catalog?.data?.length||navigator.onLine===false)return refreshAllBaniLibrary();
- const present=new Set((await savedBaniRecords()).map(x=>x.id));
- let count=catalog.data.filter(x=>present.has(x.id)).length;
- for(const entry of catalog.data){
-  if(paused()||navigator.onLine===false)break;
-  if(present.has(entry.id))continue;
-  try{
-   const url='https://api.banidb.com/v2/banis/'+entry.id;
-   const cached=await offlineGet('requests',url).catch(()=>null);
-   const data=cached?.data||await fetchBaniDbJson(url,25000);
-   if(!Array.isArray(data?.verses)||!data.verses.length||data.verses.some(row=>!verse(unpackBaniLine(row))))throw Error('Invalid Bani response');
-   const returned=Number(data?.baniInfo?.baniID??data?.baniInfo?.baniId??entry.id);
-   if(returned!==entry.id)throw Error('Bani ID mismatch');
-   await offlineStore('banis','readwrite',store=>store.put({id:entry.id,title:entry.title,data,updatedAt:Date.now()}));
-   count++;$('allOfflineBaniStatus').textContent='Installing '+entry.title+' · '+count+'/'+catalog.data.length;
-  }catch(e){console.warn('Bani '+entry.id+' not installed',e)}
-  await sleepOffline(700);
- }
- return refreshAllBaniLibrary()
-}
-$('allOfflineBaniInstall').onclick=()=>{localStorage.removeItem('gb-offline-autodownload-paused');autoInstallDatabase(true)};
-$('allOfflineBaniOpen').onclick=async()=>{
- const id=Number($('allOfflineBaniPicker').value),nonce=++searchNonce;
- const record=await offlineGet('banis',id).catch(()=>null);
- if(nonce!==searchNonce)return;
- if(!record?.data)return status('Complete Bani Database setup first.');
- const items=normalizeBaniResult(record.data);
- if(!items.length)return status('Saved Bani is incomplete.');
- setReading(items,record.title,null);
- status(record.title+' · '+items.length+' lines · offline')
-};
-refreshAllBaniLibrary().catch(()=>{});
-
 const NITNEM_SOURCES=[
  ['japji',2,'ਜਪੁਜੀ ਸਾਹਿਬ','G'],
  ['jaap',4,'ਜਾਪ ਸਾਹਿਬ','D'],
@@ -2778,12 +2400,11 @@ async function fetchNitnemReading(id,title,sourceCode){
  if(baniReadings.has(id))return baniReadings.get(id);
  const pending=(async()=>{
   let result;
-  const saved=await offlineGet('banis',Number(id)).catch(()=>null);
-  try{result=saved?.data||await loadJson('https://api.banidb.com/v2/banis/'+id)}
+  try{result=await loadJson('https://api.banidb.com/v2/banis/'+id)}
   catch(error){const old=stored('gb-bani-reading-v1-'+id,null);if(!Array.isArray(old)||id===90)throw error;result=old;}
   const source={sourceId:sourceCode,name:sourceCode==='G'?'Sri Guru Granth Sahib Ji':sourceCode==='D'?'Sri Dasam Granth':title};
   const data=normalizeBaniResult(result).map(row=>({...row,source:row.source||source}));
-  if(!data.length)throw Error('Gurbani source returned an incomplete Bani');
+  if(data.length<5)throw Error('Gurbani source returned an incomplete Bani');
   return data;
  })();
  baniReadings.set(id,pending);
@@ -2791,9 +2412,6 @@ async function fetchNitnemReading(id,title,sourceCode){
 }
 async function addBaniReference(lines,id){
  try{
-  const saved=await offlineGet('banis',Number(id)).catch(()=>null);
-  const cached=await offlineGet('requests','https://api.banidb.com/v2/banis/'+id).catch(()=>null);
-  if(!saved?.data&&!cached?.data)return lines;
   const data=await fetchNitnemReading(id,'Sri Guru Granth Sahib Ji','G');
   const byText=new Map();
   for(const row of data){
@@ -2890,7 +2508,7 @@ function scrollOpenedReading(toLine){
    if(top>available)box.style.paddingBottom=Math.ceil(top-available)+'px';
    box.scrollTop=top;
   }
-  if(!isController)card.scrollIntoView({behavior:'smooth',block:'start'});
+  card.scrollIntoView({behavior:'smooth',block:'start'});
  });
 }
 function setMain(i){if(!currentShabad||!lines[i])return;currentShabad.mainIndex=i;saveHistory();renderHistory();renderLines();status('Main Line set to '+(i+1))}
@@ -3303,7 +2921,11 @@ if(isSearcher){
    try{
     const matches=await offlineSearch(text,type).catch(()=>[]);
     if(revision!==liveSearchRevision||!keyboardOpen||type!==$('searchType').value||source!==corpusSource())return;
-    renderSearchResults(matches,true);
+    if(matches.length||navigator.onLine===false||(source==='G'&&offlineIndexedCount===1430)){
+     renderSearchResults(matches,true);return;
+    }
+    const response=await loadJson('https://api.banidb.com/v2/search/'+encodeURIComponent(text)+'?searchtype='+type+'&source='+encodeURIComponent(source)+'&results=40');
+    if(revision===liveSearchRevision&&keyboardOpen&&type===$('searchType').value&&source===corpusSource())renderSearchResults(verses(response));
    }catch(_){}
   },275);
  });
@@ -3399,7 +3021,7 @@ if(!isSearcher&&!isDisplayPicker&&window.GurbaniWireless){
   const key=keyFor(id),c=connections.get(key);if(!c?.open||!m||typeof m!=='object')return;
   health.set(c,Date.now());
   if(m.type==='accepted'){
-   authorizedDisplays.add(c);sendDeviceView(key);sendOneDeviceSettings(key,true);
+   authorizedDisplays.add(c);sendOneDeviceSettings(key,true);sendPohPreference(key,c);
    if(!projectionIsOn||!lastContent)send(c,{type:'project',token:myToken,content:null});
    note.textContent=count()+' wireless TV(s) connected · '+known[key].name;
   }else if(m.type==='screen-preview-frame'||m.type==='screen-preview-error'){liveMonitor.receive(c,m,key)}
@@ -3410,143 +3032,6 @@ if(!isSearcher&&!isDisplayPicker&&window.GurbaniWireless){
   else if(m.type==='poh-only-changed'&&m.token===myToken&&typeof m.only==='boolean'){deviceSettings(key).pohOnly=m.only;persistDeviceSettings();renderDevices()}
  };
 }
-
-if(isController){
- document.documentElement.classList.add('controller-layout');
- const filters=$('corpusSource').parentElement;
- const modeRow=$('searchType').parentElement;
- const queryRow=$('query').parentElement;
- const roleSelect=$('searchType');
- filters.querySelector('label').remove();
- $('corpusSource').setAttribute('aria-label','Gurbani source');
- roleSelect.setAttribute('aria-label','Search by first letters or whole words');
- filters.append(roleSelect);
- filters.classList.add('controller-filters');
- queryRow.classList.add('controller-query');
- $('keyboardToggle').textContent='⌨ ਕੀਬੋਰਡ · Keyboard';
- $('menuOptions').prepend($('keyboardToggle'));
- $('keyboardToggle').addEventListener('click',()=>{menu(false);if(keyboardOpen)$('query').focus();});
- $('onscreenKeyboard').prepend($('keyboard'));
- modeRow.remove();
- const reader=$('shabadCard').parentElement;
- reader.id='controllerReading';
- $('shabadCard').after($('kirtanListenPanel'));
- controllerPopup=document.createElement('dialog');
- controllerPopup.id='controllerPopup';
- controllerPopup.setAttribute('aria-labelledby','controllerPopupTitle');
- controllerPopup.innerHTML='<section class="card"><div class="row popup-heading"><h2 id="controllerPopupTitle"></h2><button type="button" aria-label="Close popup" autofocus>✕</button></div><div id="controllerPopupBody"></div></section>';
- document.body.append(controllerPopup);
- const popupBody=$('controllerPopupBody');
- const popupClose=controllerPopup.querySelector('button');
- const names=document.createElement('div');names.id='controllerNames';
- const baniChoices=document.createElement('div');baniChoices.id='controllerBaniChoices';
- const results=$('results'), historyPanel=$('historyCard'), library=$('allOfflineBaniPanel'), bar=$('baniQuickActions');
- baniChoices.append(bar);
- library.open=true;
- const views=[results,historyPanel,library,baniChoices,names];
- for(const view of views){view.hidden=true;popupBody.append(view);}
- showControllerPopup=(title,view)=>{
-  $('controllerPopupTitle').textContent=title;
-  for(const item of views)item.hidden=item!==view;
-  $('historyToggle').setAttribute('aria-expanded',String(view===historyPanel));
-  if(!controllerPopup.open)controllerPopup.showModal();
-  popupClose.focus();
- };
- popupClose.onclick=()=>controllerPopup.close();
- controllerPopup.addEventListener('click',event=>{if(event.target===controllerPopup)controllerPopup.close();});
- controllerPopup.addEventListener('close',()=>{
-  if(controllerPopup.open)return;
-  historyPanel.hidden=true;
-  $('historyToggle').setAttribute('aria-expanded','false');
- });
- const libraryButton=document.createElement('button');
- libraryButton.id='controllerOfflineLibrary';libraryButton.type='button';
- libraryButton.textContent='ਸਾਰੀਆਂ ਬਾਣੀਆਂ · Offline Bani Library';
- libraryButton.onclick=()=>{menu(false);showControllerPopup(libraryButton.textContent,library);};
- $('menuOptions').prepend(libraryButton);
- const openBani=document.createElement('button');
- openBani.id='controllerOpenBani';openBani.type='button';openBani.textContent='ਬਾਣੀਆਂ';
- openBani.setAttribute('aria-label','ਵਾਹਿਗੁਰੂ ਅਤੇ ਬਾਣੀਆਂ · Open Bani shortcuts');
- openBani.setAttribute('aria-haspopup','dialog');
- openBani.onclick=()=>showControllerPopup('ਵਾਹਿਗੁਰੂ ਅਤੇ ਬਾਣੀਆਂ',baniChoices);
- queryRow.append(openBani);
- $('allOfflineBaniOpen').addEventListener('click',()=>controllerPopup.close());
-
- // Keep the saved shortcut order and the existing handlers inside the Bani popup.
- const defaults=[...bar.querySelectorAll('button[id]')].map(b=>b.id),original=new Map([...bar.querySelectorAll('button[id]')].map(b=>[b.id,b]));
- for(const [id,button] of original){
-  const open=button.onclick;
-  button.onclick=event=>{
-   if(!QUICK_NAMES[id])controllerPopup.close();
-   return open?.call(button,event);
-  };
- }
- const pref='gb-bani-quick-order-v2';
- let order=stored(pref,null);if(!Array.isArray(order))order=defaults.slice();
- order=[...new Set(order.filter(x=>typeof x==='string'))];
- let editing=false;
- const more=document.createElement('button');more.id='gbBaniMore';more.type='button';more.textContent='ਹੋਰ ਬਾਣੀਆਂ · More';
- const panel=document.createElement('section');panel.id='gbBaniMorePanel';panel.hidden=true;
-
- const heading=document.createElement('strong');heading.textContent='ਸਾਰੀਆਂ ਬਾਣੀਆਂ · All Banis';
- const tools=document.createElement('div');tools.className='row';
- function control(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b}
- const edit=control('Customize',()=>{editing=!editing;edit.textContent=editing?'Done · Save':'Customize';draw()});edit.id='gbBaniCustomize';
- const reset=control('Reset',()=>{order=defaults.slice();save()});reset.id='gbBaniReset';
- const close=control('Close',()=>{panel.hidden=true;editing=false;edit.textContent='Customize'});
- tools.append(edit,reset,close);
- const filter=document.createElement('input');filter.type='search';filter.placeholder='ਬਾਣੀ ਖੋਜੋ / Find Bani';filter.setAttribute('aria-label','Filter Banis');filter.oninput=()=>draw();
- const list=document.createElement('div');panel.append(heading,tools,filter,list);bar.after(panel);
- const catalogButtons=new Map();
- function catalog(){
-  const rows=Array.isArray(allBaniCatalog)?allBaniCatalog:[];
-  const duplicateIds=new Set(NITNEM_SOURCES.map(row=>Number(row[1])));
-  return rows.filter(r=>!duplicateIds.has(Number(r.id))).map(r=>({key:'bani:'+r.id,title:r.title||r.english||('Bani '+r.id),english:r.english||'',id:Number(r.id)}));
- }
- async function openCatalog(item){
-  controllerPopup.close();
-  const saved=await offlineGet('banis',item.id).catch(()=>null);
-  if(!saved?.data){status('ਬਾਣੀ ਹਾਲੇ download ਨਹੀਂ ਹੋਈ। Complete Database Setup first.');return}
-  const items=normalizeBaniResult(saved.data);
-  if(!items.length)return status('Saved Bani incomplete.');
-  ++searchNonce;setReading(items,item.title,null);status(item.title+' · Offline');
- }
- function syncBar(){
-  const entries=catalog();const byKey=new Map(entries.map(e=>[e.key,e]));
-  for(const [key,b] of original)b.hidden=!order.includes(key);
-  for(const [key,b] of catalogButtons)b.hidden=true;
-  for(const key of order){
-   let b=original.get(key);
-   if(!b&&byKey.has(key)){
-    b=catalogButtons.get(key);if(!b){const e=byKey.get(key);b=control(e.title,()=>openCatalog(e));catalogButtons.set(key,b)}
-   }
-   if(b){b.hidden=false;bar.append(b)}
-  }
-  bar.append(more);
- }
- function save(){put(pref,order);syncBar();draw()}
- function shift(key,delta){const n=order.indexOf(key),to=n+delta;if(n<0||to<0||to>=order.length)return;[order[n],order[to]]=[order[to],order[n]];save()}
- function draw(){
-  list.replaceChildren();const rows=[...original].map(([key,b])=>({key,title:b.textContent.trim(),english:b.title,button:b})).concat(catalog());
-  const q=filter.value.trim().toLowerCase(),ordered=rows.slice().sort((a,b)=>{const ai=order.indexOf(a.key),bi=order.indexOf(b.key);return (ai<0?9999:ai)-(bi<0?9999:bi)});
-  for(const item of ordered){
-   if(q&&!(item.title+' '+(item.english||'')).toLowerCase().includes(q))continue;
-   const row=document.createElement('div');row.className='gb-bani-row';
-   const open=control(item.title,()=>{if(item.button)item.button.click();else openCatalog(item)});open.className='gb-bani-open';row.append(open);
-   if(editing){
-    const pinned=order.includes(item.key);
-    row.append(control(pinned?'ਹਟਾਓ':'ਜੋੜੋ',()=>{order=pinned?order.filter(k=>k!==item.key):[...order,item.key];save()}));
-    if(pinned){const up=control('↑',()=>shift(item.key,-1)),down=control('↓',()=>shift(item.key,1));up.disabled=order.indexOf(item.key)===0;down.disabled=order.indexOf(item.key)===order.length-1;row.append(up,down)}
-   }
-   list.append(row)
-  }
-  if(!catalog().length){const p=document.createElement('p');p.className='small';p.textContent='Additional Banis appear after the BaniDB catalog is downloaded.';list.append(p)}
- }
- more.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)draw()};
- window.gbRefreshQuickBani=()=>{syncBar();if(!panel.hidden)draw()};
- syncBar();
-}
-
 renderDevices();start();
 </script><script src="gurbani-desktop-fullscreen.js?v=5" defer></script></body></html>
 

@@ -60,7 +60,6 @@ final class NearbyDisplays {
     private final Map<String, AlertDialog> dialogs = new HashMap<>();
     private final Map<String, Map<Long, Incoming>> receiving = new HashMap<>();
     private boolean closed;
-    private boolean autoAccept = true;
     private boolean requesting;
     private boolean startingDiscovery;
     private boolean discovering;
@@ -329,12 +328,6 @@ final class NearbyDisplays {
         }
     };
 
-    @JavascriptInterface public void setAutoAccept(boolean value) {
-        activity.runOnUiThread(() -> {
-            if (!controller && !closed && activity.isNearbyPage()) autoAccept = value;
-        });
-    }
-
     @JavascriptInterface public void connect(String id) {
         if (!controller) return;
         activity.runOnUiThread(() -> {
@@ -354,7 +347,7 @@ final class NearbyDisplays {
                 client.rejectConnection(id);
                 return;
             }
-             AlertDialog.Builder pairing = new AlertDialog.Builder(activity)
+            AlertDialog.Builder pairing = new AlertDialog.Builder(activity)
                     .setTitle("ਨੇੜਲੀ ਸਕ੍ਰੀਨ ਜੋੜੋ · Nearby pairing")
                     .setNegativeButton("Cancel", (d, w) -> client.rejectConnection(id))
                     .setOnCancelListener(d -> client.rejectConnection(id));
@@ -363,18 +356,14 @@ final class NearbyDisplays {
                 pairing.setMessage("ਦੂਜੀ ਸਕ੍ਰੀਨ ’ਤੇ ਵੀ ਇਹੋ ਕੋਡ ਹੋਵੇ ਤਾਂ ਹੀ ਜੋੜੋ।\n"
                                 + "Confirm only if the other screen shows the same code.\n\n" + digits)
                         .setPositiveButton("ਜੋੜੋ · Confirm", (d, w) -> acceptNearby(id));
-            } else if (autoAccept) {
-                pairing.setMessage("ਕੰਟਰੋਲ ਐਪ ’ਤੇ ਇਹ ਕੋਡ ਮਿਲਾਓ।\n"
-                        + "Match this code in the Control app. The TV accepts automatically.\n\n" + digits);
             } else {
                 pairing.setMessage("ਕੰਟਰੋਲ ਐਪ ’ਤੇ ਇਹ ਕੋਡ ਮਿਲਾਓ।\n"
-                        + "Match this code in the Control app, then confirm on both devices.\n\n" + digits)
-                        .setPositiveButton("ਜੋੜੋ · Confirm", (d, w) -> acceptNearby(id));
+                        + "Match this code in the Control app.\n\n" + digits);
             }
             AlertDialog dialog = pairing.create();
             dialogs.put(id, dialog);
             dialog.show();
-            if (!controller && autoAccept) acceptNearby(id);
+            if (!controller) acceptNearby(id);
         }
 
         @Override public void onConnectionResult(String id, ConnectionResolution result) {

@@ -136,22 +136,3 @@ body[data-poh-split] .gp-credit{display:none}
 body[data-poh-split] #lines.centered-reading,body[data-poh-split] #alternateLines.centered-reading{padding-top:calc(var(--gb-h) / 2);padding-bottom:calc(var(--gb-h) / 2)}
 body[data-poh-split] #menuButton{z-index:2147482000!important}
 body[data-poh-split] #panel,body[data-poh-split] #setup{z-index:2147481999!important}
-
-.gb-pairing-approval {
-  position: fixed;
-  z-index: 2147483100;
-  top: 4vh;
-  right: 4vw;
-  max-width: 90vw;
-  padding: 14px 18px;
-  border: 2px solid #f1d08c;
-  border-radius: 10px;
-  background: #121820;
-  color: white;
-}
-.gb-pairing-approval[hidden] { display: none; }
-.gb-pairing-approval p { margin: .4em 0; }
-.gb-pairing-approval button { margin: .2em .45em .4em 0; }
-.gb-pairing-approval button:focus-visible { outline: 3px solid #f1d08c; }
-.gb-poh-copy h1, .gb-poh-copy .gb-poh-series,
-.gb-poh-copy .gb-poh-details > p:last-child { font-size: 1em; line-height: inherit; }

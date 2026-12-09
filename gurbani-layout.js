@@ -32,7 +32,6 @@ window.GurbaniLayout = {
       }
     }
   },
-  defaultLanguages: Object.freeze({sg:true,sh:false,se:false,mp:false,mh:false,me:false}),
   languageOptions: [
     ['sg','Gurmukhi Shabad','gurmukhi','gurmukhiCheck'],
     ['sh','Hindi Shabad','hindi','hindiShabadCheck'],

@@ -1,14 +1,51 @@
 (function(){
 'use strict';
 var path=location.pathname.split('/').pop()||'index.html';
-var roles={'index.html':'controller','searcher.html':'searcher','projection.html':'projection','book.html':'book','camera.html':'camera','sangat.html':'sangat','monitor.html':'monitor','obs.html':'obs'};
-var role=new URLSearchParams(location.search).get('view')==='searcher'?'searcher':roles[path]||'controller';
-document.documentElement.classList.add('gb-'+role);
-if(role==='searcher')document.documentElement.classList.add('gb-controller');
-if(role==='searcher'){
- var icon=document.querySelector('link[rel="icon"]');
- if(icon)icon.href='assets/brand/app-icons/searcher.png';
+var roles={'index.html':'controller','searcher.html':'controller','projection.html':'projection','book.html':'book','camera.html':'camera','sangat.html':'sangat','monitor.html':'monitor','obs.html':'obs'};
+document.documentElement.classList.add('gb-'+(roles[path]||'controller'));
+function decorate(button){
+ if(button.id==='gbRespectContinue'||button.classList.contains('item')||button.classList.contains('historyItem')||(button.closest('#lines,#results,#historyList,#alternateLines,.searcher-continuous')&&!button.classList.contains('markMain')))return;
+ var label=(button.getAttribute('aria-label')||button.title||button.textContent||'').trim(), id=button.id||'', name=(id+' '+label).toLowerCase();
+ var spec=['default','purple'];
+ if(/delete|trash/.test(name))spec=['trash','red'];
+ else if(/fullscreen/.test(name))spec=['fullscreen','blue'];
+ else if(/update/.test(name))spec=['update','purple'];
+ else if(/keyboard/.test(name))spec=['keyboard','teal'];
+ else if(/poh|pamphlet|program|samagam/.test(name))spec=['calendar','amber'];
+ else if(/history/.test(name))spec=['history','purple'];
+ else if(/favorite|mainline|markmain/.test(name))spec=['star','green'];
+ else if(/sangat|users/.test(name))spec=['users','teal'];
+ else if(/projectionSwitch|power/i.test(name))spec=['power','green'];
+ else if(/layout|split/.test(name))spec=['layout','purple'];
+ else if(/save/.test(name)&&!/stop/.test(name))spec=['save','green'];
+ else if(/wifi|wireless/.test(name)&&!/stop|disconnect/.test(name))spec=['wifi','blue'];
+ else if(/exit/.test(name))spec=['exit','red'];
+ else if(/font|reader setting/.test(name))spec=['font','purple'];
+ else if(/delete|resetpair|unpair|remove|disconnect|stop|clear|hide|close|cancel|unlink/.test(name))spec=[/stop/.test(name)?'stop':'close','red'];
+ else if(/previous|prev|back/.test(name))spec=['back','teal'];
+ else if(/next|forward/.test(name))spec=['next','teal'];
+ else if(/menu|preferences|setting/.test(name))spec=[/menu/.test(name)?'menu':'settings','purple'];
+ else if(/record/.test(name))spec=['record','red'];
+ else if(/search|find/.test(name))spec=['search','blue'];
+ else if(/update|download|install/.test(name))spec=['download','blue'];
+ else if(/refresh|reload|reconnect/.test(name))spec=['refresh','teal'];
+ else if(/flip|switch camera|swap/.test(name))spec=['swap','purple'];
+ else if(/connect|pair|join|link/.test(name))spec=['connect','green'];
+ else if(/camera/.test(name))spec=['camera','teal'];
+ else if(/projection|screen|fullscreen|display|preview|obs/.test(name))spec=['screen','blue'];
+ else if(/poh|pamphlet|picture|photo|sahibzaade/.test(name))spec=['image','amber'];
+ else if(/history/.test(name))spec=['history','purple'];
+ else if(/favorite|mainline|markmain/.test(name))spec=['star','pink'];
+ else if(/copy/.test(name))spec=['copy','teal'];
+ else if(/nitnem|japji|jaap|bani|anand|rehras|sohila|ardas|sukhmani|sehaj|pauri|salok|waheguru|ang|granth|book|tavprasad|deenan|chaupai|asavar|aapesangat/.test(name))spec=['book','amber'];
+ else if(/start|play|save|apply|send|open|use/.test(name))spec=['play','green'];
+ button.dataset.gbTone=spec[1];button.dataset.gbIcon=spec[0];
+ var glyph=(button.textContent||'').trim();
+ var only=/^[☰✕×↻⇄⛶■⏺⚙⌕←→‹›❮❯★☆]+$/.test(glyph)&&!!label;
+ if(only){if(!button.hasAttribute('aria-label'))button.setAttribute('aria-label',button.title||label);button.dataset.gbIconOnly='true';}
+ else delete button.dataset.gbIconOnly;
 }
+function scan(root){if(root.nodeType!==1&&root.nodeType!==9)return;if(root.matches&&root.matches('button'))decorate(root);if(root.querySelectorAll)Array.prototype.forEach.call(root.querySelectorAll('button'),decorate);}
 function showRespectWelcome(){
  var dialog=document.getElementById('gbRespectWelcome'), proceed=document.getElementById('gbRespectContinue');
  var params=new URLSearchParams(location.search);
@@ -28,35 +65,8 @@ function showRespectWelcome(){
  dialog.addEventListener('keydown',function(event){if(event.key==='Tab'){event.preventDefault();proceed.focus();}});
  proceed.focus();
 }
-var splashTitles={
- controller:['ਗੁਰਬਾਣੀ ਕੰਟਰੋਲਰ','Gurbani Controller','ਜੁੜੀਆਂ ਸਕ੍ਰੀਨਾਂ ’ਤੇ ਗੁਰਬਾਣੀ ਚਲਾਓ'],
- searcher:['ਗੁਰਬਾਣੀ ਖੋਜ','Gurbani Searcher','ਗੁਰਬਾਣੀ ਵਿੱਚੋਂ ਸ਼ਬਦ ਲੱਭੋ ਅਤੇ ਪੜ੍ਹੋ'],
- projection:['ਗੁਰਬਾਣੀ ਪ੍ਰੋਜੈਕਸ਼ਨ','Gurbani Projection','ਸੰਗਤ ਲਈ ਗੁਰਬਾਣੀ ਪ੍ਰੋਜੈਕਸ਼ਨ'],
- book:['ਗ੍ਰੰਥ ਦਰਸ਼ਨ','Granth View','ਸ਼ਬਦ ਦੀਆਂ ਪੰਕਤੀਆਂ ਦਾ ਗ੍ਰੰਥ ਵਿਊ'],
- camera:['ਗੁਰਬਾਣੀ ਖੋਜ ਕੈਮਰਾ','Gurbani Searching Camera','ਕੀਰਤਨ ਦਾ ਕੈਮਰਾ ਦ੍ਰਿਸ਼ ਸਾਂਝਾ ਕਰੋ'],
- sangat:['ਸੰਗਤ ਵਿਊ','Sangat View','ਆਪਣੇ ਫ਼ੋਨ ’ਤੇ ਜੁੜਿਆ ਸ਼ਬਦ ਪੜ੍ਹੋ']
-};
-function showAppSplash(){
- var labels=splashTitles[role],params=new URLSearchParams(location.search);
- if(!labels||window.parent!==window||params.has('displaySearch')||params.has('localControl')){
-  showRespectWelcome();return;
- }
- var key='gb-splash-20261243-'+role;
- try{if(sessionStorage.getItem(key)){showRespectWelcome();return;}sessionStorage.setItem(key,'shown');}catch(_){}
- var splash=document.createElement('div');
- splash.className='gb-app-splash';
- splash.setAttribute('role','status');
- var card=document.createElement('div');card.className='gb-app-splash-card';
- var picture=document.createElement('img');
- picture.src='assets/brand/app-icons/'+role+'.png';picture.alt='';picture.width=288;picture.height=288;
- var details=document.createElement('div');
- var heading=document.createElement('h1');heading.lang='pa';heading.textContent=labels[0];
- var english=document.createElement('p');english.lang='en';english.className='gb-splash-english';english.textContent=labels[1];
- var purpose=document.createElement('p');purpose.lang='pa';purpose.className='gb-splash-purpose';purpose.textContent=labels[2];
- details.append(heading,english,purpose);
- card.append(picture,details);splash.append(card);
- document.body.append(splash);
- window.setTimeout(function(){splash.remove();showRespectWelcome();},2100);
-}
-showAppSplash();
+scan(document);
+showRespectWelcome();
+var observer=new MutationObserver(function(records){records.forEach(function(r){if(r.type==='characterData'){var b=r.target.parentElement&&r.target.parentElement.closest('button');if(b)decorate(b);}else{if(r.target.matches&&r.target.matches('button'))decorate(r.target);Array.prototype.forEach.call(r.addedNodes,scan);}});});
+observer.observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
