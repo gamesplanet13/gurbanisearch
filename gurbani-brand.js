@@ -89,7 +89,7 @@ function showAppSplash(){
  if(!labels||window.parent!==window||params.has('displaySearch')||params.has('localControl')||params.has('wireless')||params.get('display')==='tv'&&params.has('wirelessId')||path==='searcher.html'){
   showRespectWelcome();return;
  }
- var key='gb-splash-approved-v1-'+splashRole;
+ var key='gb-splash-approved-v2-'+splashRole;
  try{if(sessionStorage.getItem(key)){showRespectWelcome();return;}sessionStorage.setItem(key,'shown');}catch(_){}
  var splash=document.createElement('div');splash.className='gb-app-splash';splash.setAttribute('role','status');splash.setAttribute('aria-label','Welcome · '+labels[1]);
  var frame=document.createElement('div');frame.className='gb-splash-frame';
@@ -114,14 +114,9 @@ function showAppSplash(){
  var approved=document.createElement('div');approved.className='gb-approved-welcome';
  var fullImage=document.createElement('img');fullImage.alt='';fullImage.decoding='async';
  approved.append(fullImage);splash.append(approved);
- var correction=null;
- if(splashRole==='projection'){
-  correction=document.createElement('div');correction.className='gb-approved-projection-correction';correction.lang='pa';
-  for(var line of ['ੴ ਸਤਿ ਨਾਮੁ','ਕਰਤਾ ਪੁਰਖੁ','ਨਿਰਭਉ ਨਿਰਵੈਰੁ ॥']){var part=document.createElement('span');part.textContent=line;correction.append(part);}
-  approved.append(correction);
- }
  var orientation=window.matchMedia('(orientation: landscape)');
  var generation=0,shown=false,closed=false,endTimer;
+ splash.style.visibility='hidden';
  function finish(){if(closed)return;closed=true;clearTimeout(endTimer);orientation.removeEventListener?.('change',selectArtwork);splash.remove();showRespectWelcome();}
  function selectArtwork(){
   var stamp=++generation,landscape=orientation.matches,orientationName=landscape?'landscape':'portrait';
@@ -130,10 +125,10 @@ function showAppSplash(){
    var valid=landscape?image.naturalWidth===1920&&image.naturalHeight===1080:image.naturalWidth===1080&&image.naturalHeight===1920;
    if(!valid)return;
    approved.dataset.orientation=orientationName;fullImage.src=image.src;
-   splash.classList.add('gb-approved-ready');
+   splash.classList.add('gb-approved-ready');splash.style.visibility='visible';
    if(!shown){shown=true;clearTimeout(endTimer);endTimer=setTimeout(finish,2100);}
   };
-  image.onerror=function(){if(stamp===generation)splash.classList.remove('gb-approved-ready');};
+  image.onerror=function(){if(stamp===generation&&!shown)finish();};
   image.src='assets/brand/welcome/'+artworkName+'_'+orientationName+'.png';
  }
  orientation.addEventListener?.('change',selectArtwork);

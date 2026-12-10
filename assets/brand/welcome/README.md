@@ -1,6 +1,6 @@
-# Approved welcome artwork
+# User-approved welcome artwork — six paired reference images supplied 10 December 2026
 
-Place the twelve original PNGs here, using these exact filenames:
+Use ONLY the cropped portrait (left) and landscape (right) designs from the six approved paired references. No launcher icon substitution, no additional text or symbol overlay, no redesign. The prepared PNGs preserve proportions on a dark navy canvas (1080×1920 and 1920×1080). Upload the following twelve files (not a ZIP):
 
 - `controller_portrait.png`
 - `controller_landscape.png`
@@ -15,4 +15,4 @@ Place the twelve original PNGs here, using these exact filenames:
 - `sangat_portrait.png`
 - `sangat_landscape.png`
 
-Portrait: 1080×1920. Landscape: 1920×1080. These images were approved separately from the launcher icons. Do not substitute the icon artwork or stretch the PNGs. The existing fallback remains available until the artwork is uploaded. Projection receives a small Unicode text correction over the printed erroneous text, without altering the source PNG.
+If an approved image is unavailable, skip the artwork rather than show a replacement. Existing app functions and launcher icons are not changed.

@@ -135,7 +135,3 @@ html.gb-book #panel[hidden],#functionsMenu[hidden],#sangatSettings[hidden]{displ
 .gb-approved-welcome>img{width:100%;height:100%;object-fit:contain;display:block}
 .gb-approved-ready .gb-splash-frame{display:none}
 .gb-approved-ready .gb-approved-welcome{display:block}
-.gb-approved-projection-correction{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#101e58;background:linear-gradient(125deg,#e6eff9,#fff8e5 62%,#e5edf8);font-family:"Sant Lipi Gurbani","Noto Sans Gurmukhi",sans-serif;font-weight:600;line-height:1.12;text-align:center;overflow:hidden}
-.gb-approved-projection-correction span{display:block;white-space:nowrap}
-.gb-approved-welcome[data-orientation="portrait"] .gb-approved-projection-correction{left:47%;top:34.65%;width:24%;height:8%;font-size:3.35cqw}
-.gb-approved-welcome[data-orientation="landscape"] .gb-approved-projection-correction{left:23.45%;top:42.65%;width:11.1%;height:11.4%;font-size:1.49cqw}
