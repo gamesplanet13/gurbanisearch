@@ -56,6 +56,12 @@ try{
     await page.goto(base+'/'+file,{waitUntil:'domcontentloaded'});
     if(role==='searcher')await page.waitForURL(/view=searcher/);
     await page.waitForFunction(()=>typeof window.gbPopupBack==='function');
+    const artwork=page.locator('.gb-approved-welcome > img');
+    await artwork.waitFor({state:'visible'});
+    const orientation=width>height?'landscape':'portrait';
+    const imageName=(role==='book'?'granth_view':role)+'_'+orientation+'.png';
+    assert.equal(await artwork.getAttribute('src'),'assets/brand/welcome/'+imageName);
+    assert.deepEqual(await artwork.evaluate(img=>[img.naturalWidth,img.naturalHeight]),width>height?[1920,1080]:[1080,1920]);
     await page.locator('.gb-app-splash').waitFor({state:'hidden'});
     if(await page.locator('#gbRespectContinue').isVisible())await page.locator('#gbRespectContinue').click();
     if(role==='controller'){

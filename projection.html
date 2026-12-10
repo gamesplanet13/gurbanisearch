@@ -144,7 +144,7 @@ function setDisplayMode(mode, notify=false){
  if(!['projection','book'].includes(mode))return;
  if(displayMode!==mode){
   displayMode=mode;store('gb-projection-view-mode',mode);
-  if(mode==='book'){allowedCameraCode=null;allowedCameraController=null;clearCamera();stopPhotos();closeSahibzaade()}
+  if(mode==='book'){allowedCameraCode=null;allowedCameraController=null;clearCamera();stopPhotos();if(sahibzaadeShowing)closeSahibzaade()}
   window.scrollTo(0,0);render();
  }
  syncViewMenu(displayMode);
