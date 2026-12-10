@@ -1,17 +1,19 @@
 (function(){
 'use strict';
-const defaults={background:'default',text:'default',border:'default',design:'vine',scale:'medium',font:'default'};
+const defaults={background:'default',text:'default',border:'default',design:'vine',scale:'medium',size:29,font:'default'};
 const choices={
- background:[['default','ਮੌਜੂਦਾ · Original'],['blue','Golden Blue'],['black','Golden Black'],['red','Golden Red'],['orange','Golden Orange'],['gold','Golden'],['silver','Silver']],
- text:[['default','Auto / Original'],['gold','Golden'],['white','White'],['black','Black'],['silver','Silver']],
+ background:[['default','ਮੌਜੂਦਾ · Original'],['blue','Golden Blue'],['black','Golden Black'],['red','Golden Red'],['orange','Golden Orange'],['gold','Golden'],['silver','Silver'],['paper','Original paper']],
+ text:[['default','Auto / Original'],['gold','Golden'],['white','White'],['black','Black'],['silver','Silver'],['navy','Navy Blue']],
  border:[['default','Original / No added border'],['gold','Golden'],['silver','Silver'],['multi','Original multicolour']],
- design:[['vine','1 · Fine floral vines'],['rose','2 · Rose scrolls'],['scroll','3 · Classic ornamental scroll'],['colour','4 · Colourful floral vines'],['print','5 · Printed floral edge']],
+ design:[['ref-vine','1 · Reference floral vines'],['ref-rose','2 · Reference rose scrolls'],['ref-scroll','3 · Reference heavy scroll'],['ref-colour','4 · Reference floral artwork'],['ref-print','5 · Reference printed flowers'],['vine','6 · Classic fine vines'],['rose','7 · Classic roses'],['scroll','8 · Classic scroll'],['colour','9 · Classic flowers'],['print','10 · Classic printed edge']],
  scale:[['small','Small'],['medium','Medium'],['large','Large']],
  font:[['default','ਮੌਜੂਦਾ · Original'],['sant','ਸੰਤ ਲਿਪੀ · Sant Lipi (traditional Gurbani)'],['tiro','ਪੁਰਾਤਨ ਛਪਾਈ · Tiro Gurmukhi (print style)']]
 };
 function normalize(raw){
  const result={...defaults};
- for(const key of Object.keys(defaults))if(choices[key].some(entry=>entry[0]===raw?.[key]))result[key]=raw[key];
+ for(const key of Object.keys(choices))if(choices[key].some(entry=>entry[0]===raw?.[key]))result[key]=raw[key];
+ const sizes={small:18,medium:29,large:40};
+ result.size=typeof raw?.size==='number'&&Number.isFinite(raw.size)?Math.max(10,Math.min(45,Math.round(raw.size))):(sizes[result.scale]||29);
  return result;
 }
 function install(container, role, surfaces, rerender){
@@ -25,9 +27,12 @@ function install(container, role, surfaces, rerender){
   const label=document.createElement('label');label.className='gb-royal-field';label.textContent=title;
   const select=document.createElement('select');select.id='gbRoyal-'+key;select.setAttribute('aria-label',title);
   for(const [value,text] of choices[key])select.add(new Option(text,value));
-  select.onchange=()=>{states[mode][key]=select.value;save();apply();rerender();};
+  select.onchange=()=>{states[mode][key]=select.value;if(key==='scale')states[mode].size={small:18,medium:29,large:40}[select.value];save();apply();rerender();};
   label.append(select);panel.append(label);fields[key]=select;
  }
+ const sizeWrap=document.createElement('label');sizeWrap.className='gb-royal-field';sizeWrap.textContent='Corner size % · ਆਕਾਰ ';
+ const sizeLabel=document.createElement('output'),sizeSlider=document.createElement('input');sizeSlider.type='range';sizeSlider.min='10';sizeSlider.max='45';sizeSlider.step='1';
+ sizeSlider.oninput=()=>{states[mode].size=Number(sizeSlider.value);save();apply();rerender();};sizeWrap.append(sizeLabel,sizeSlider);panel.append(sizeWrap);
  const preview=document.createElement('div');preview.className='gb-royal-preview';
  const sample=document.createElement('span');sample.lang='pa';sample.textContent='ੴ ਸਤਿ ਨਾਮੁ';preview.append(sample,makeDecoration('gb-royal-preview-frame'));
  const reset=document.createElement('button');reset.type='button';reset.id='gbRoyalReset';reset.textContent='ਮੂਲ ਰੂਪ · Restore original theme';
@@ -50,7 +55,7 @@ function install(container, role, surfaces, rerender){
   const rect=el.getBoundingClientRect(),left=Math.max(0,rect.left),top=Math.max(0,rect.top),right=Math.min(innerWidth,rect.right),bottom=Math.min(innerHeight,rect.bottom);
   if(right<=left||bottom<=top){frame.hidden=true;return;}
   frame.style.left=left+'px';frame.style.top=top+'px';frame.style.width=(right-left)+'px';frame.style.height=(bottom-top)+'px';
-  frame.style.setProperty('--royal-corner',Math.max(16,Math.min(160,Math.min(right-left,bottom-top)*({small:.12,medium:.18,large:.25}[config.scale])))+'px');
+  frame.style.setProperty('--royal-corner',Math.max(1,Math.min(right-left,bottom-top)*config.size/100)+'px');
   decorate(frame,config);frame.hidden=false;
  }
  function schedule(){if(!pending)pending=requestAnimationFrame(position);}
@@ -58,7 +63,7 @@ function install(container, role, surfaces, rerender){
   const config=states[mode],el=surfaces[mode];
   if(active&&active!==el)clear(active);active=el;
   if(el){el.classList.add('gb-royal-surface');paint(el,config);}
-  paint(preview,config);decorate(preview.querySelector('.gb-royal-preview-frame'),config);for(const key of Object.keys(defaults))fields[key].value=config[key];
+  paint(preview,config);decorate(preview.querySelector('.gb-royal-preview-frame'),config);for(const key of Object.keys(choices))fields[key].value=config[key];sizeSlider.value=config.size;sizeLabel.textContent=config.size+'%';
   schedule();
   if(config.font!=='default'&&document.fonts){document.fonts.load('400 24px "'+(config.font==='tiro'?'Tiro Gurbani Print':'Sant Lipi Gurbani')+'"','ੴ ਸਤਿ ਨਾਮੁ').then(()=>{window.dispatchEvent(new Event('resize'));schedule()}).catch(()=>{});}
  }
@@ -83,8 +88,10 @@ function makeDecoration(className){
 function decorate(frame,config){
  if(!frame)return;
  frame.dataset.royalBorder=config.border;frame.dataset.royalDesign=config.design;frame.dataset.royalScale=config.scale;
- frame.style.setProperty('--royal-art','url("assets/brand/floral/'+config.design+'-'+config.border+'.svg")');
- frame.style.setProperty('--royal-flower','url("assets/brand/floral/print-'+config.border+'.svg")');
+ frame.style.setProperty('--royal-size',config.size+'%');
+ frame.style.setProperty('--royal-art',config.border==='default'?'none':'url("assets/brand/floral/'+config.design+'-'+config.border+'.svg")');
+ frame.style.setProperty('--royal-flower',config.border==='default'?'none':'url("assets/brand/floral/'+(config.design==='ref-print'?'ref-print':'print')+'-'+config.border+'.svg")');
+ frame.dataset.royalPrinted=String(['print','ref-print'].includes(config.design));
 }
 function controllerEditor(container,raw,onChange){
  let value=normalize(raw);
@@ -97,12 +104,15 @@ function controllerEditor(container,raw,onChange){
   const label=document.createElement('label');label.className='gb-royal-field';label.textContent=names[key];
   const select=document.createElement('select');select.setAttribute('aria-label',names[key]);select.id='gbControllerRoyal-'+key;
   for(const [v,name] of choices[key])select.add(new Option(name,v));
-  select.onchange=()=>{value=normalize({...value,[key]:select.value,...(key==='design'&&value.border==='default'?{border:'gold'}:{})});sync();onChange(value)};
+  select.onchange=()=>{value=normalize({...value,[key]:select.value,...(key==='scale'?{size:{small:18,medium:29,large:40}[select.value]}:{}),...(key==='design'&&value.border==='default'?{border:'gold'}:{})});sync();onChange(value)};
   label.append(select);panel.append(label);fields[key]=select;
  }
+ const sizeWrap=document.createElement('label');sizeWrap.className='gb-royal-field';sizeWrap.textContent='Corner size % · ਆਕਾਰ ';
+ const sizeLabel=document.createElement('output'),sizeSlider=document.createElement('input');sizeSlider.type='range';sizeSlider.min='10';sizeSlider.max='45';sizeSlider.step='1';sizeSlider.id='gbControllerRoyal-size';
+ sizeSlider.oninput=()=>{value=normalize({...value,size:Number(sizeSlider.value)});sync()};sizeSlider.onchange=()=>onChange(value);sizeWrap.append(sizeLabel,sizeSlider);panel.append(sizeWrap);
  const preview=document.createElement('div');preview.className='gb-royal-preview gb-controller-theme-preview';const text=document.createElement('span');text.lang='pa';text.textContent='ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ';const frame=makeDecoration('gb-royal-preview-frame');preview.append(text,frame);panel.append(preview);
  const reset=document.createElement('button');reset.type='button';reset.textContent='Restore original theme';reset.onclick=()=>{value=normalize(null);sync();onChange(value)};panel.append(reset);
- function sync(){for(const key of Object.keys(defaults)){fields[key].value=value[key];preview.dataset['royal'+key[0].toUpperCase()+key.slice(1)]=value[key]}decorate(frame,value)}
+ function sync(){for(const key of Object.keys(choices)){fields[key].value=value[key];preview.dataset['royal'+key[0].toUpperCase()+key.slice(1)]=value[key]}sizeSlider.value=value.size;sizeLabel.textContent=value.size+'%';decorate(frame,value)}
  sync();container.append(panel);return panel;
 }
 window.GurbaniRoyalTheme={install,normalize,choices,controllerEditor};

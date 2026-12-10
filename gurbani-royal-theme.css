@@ -53,3 +53,22 @@ html body .gb-royal-surface[data-royal-scale="small"]{--gb-floral-inset:clamp(28
 html body .gb-royal-surface[data-royal-scale="large"]{--gb-floral-inset:clamp(44px,14vmin,140px)}
 html body #book.gb-royal-surface:not([data-royal-border="default"]),html body #bookAlternate.gb-royal-surface:not([data-royal-border="default"]){padding-left:max(var(--gb-floral-inset),var(--gb-left,16px))!important;padding-right:max(var(--gb-floral-inset),var(--gb-right,16px))!important}
 html body #stage.gb-royal-surface:not([data-royal-border="default"]),html body #singleProjection.gb-royal-surface:not([data-royal-border="default"]){padding-left:max(var(--gb-floral-inset),5vw)!important;padding-right:max(var(--gb-floral-inset),5vw)!important}
+
+/* Reference-inspired continuous vector curves, no padding outside screen corners. */
+[data-royal-background="paper"]{--royal-bg:radial-gradient(ellipse,#ffffe8,#fff9ca);--royal-ink:#171b69}
+[data-royal-text="navy"]{--royal-text:#171b69}
+.gb-royal-frame .gb-royal-corner.tl,.gb-royal-preview-frame .gb-royal-corner.tl{top:0;left:0}
+.gb-royal-frame .gb-royal-corner.tr,.gb-royal-preview-frame .gb-royal-corner.tr{top:0;right:0}
+.gb-royal-frame .gb-royal-corner.bl,.gb-royal-preview-frame .gb-royal-corner.bl{bottom:0;left:0}
+.gb-royal-frame .gb-royal-corner.br,.gb-royal-preview-frame .gb-royal-corner.br{bottom:0;right:0}
+.gb-royal-frame[data-royal-border] .gb-royal-corner,.gb-royal-preview-frame .gb-royal-corner{background-size:100% 100%;background-position:top left;background-repeat:no-repeat}
+.gb-royal-preview-frame .gb-royal-corner{width:var(--royal-size,29%);height:auto;aspect-ratio:1}
+[data-royal-printed="true"]>.gb-royal-corner{display:none!important}
+[data-royal-printed="true"]>.gb-royal-edge{display:block;background-image:var(--royal-flower);background-size:var(--royal-tile,22px) var(--royal-tile,22px)}
+.gb-royal-edge.top,.gb-royal-edge.bottom{left:0;right:0}
+.gb-royal-edge.top{top:0}.gb-royal-edge.bottom{bottom:0}
+.gb-royal-edge.left,.gb-royal-edge.right{top:var(--royal-tile,22px);bottom:var(--royal-tile,22px)}
+.gb-royal-edge.left{left:0}.gb-royal-edge.right{right:0}
+.gb-royal-preview{border-radius:0;min-height:150px}
+.gb-royal-field input[type="range"]{width:100%;display:block}
+.gb-royal-surface[data-royal-border="default"]{--gb-floral-inset:0px}
