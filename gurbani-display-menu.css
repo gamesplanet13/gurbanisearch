@@ -143,3 +143,7 @@ body[data-poh-split] #panel,body[data-poh-split] #setup{z-index:2147481999!impor
 .gb-display-search>div button{flex:0 0 auto;min-width:44px;min-height:40px}
 .gb-display-search iframe{min-height:0;flex:1 1 0}
 @media(orientation:landscape) and (max-height:500px){.gb-display-search{width:calc(100vw - 16px)}}
+
+/* Balanced type size across the two text columns, irrespective of script. */
+.gb-poh-copy h1,.gb-poh-copy .gb-poh-series,.gb-poh-copy .gb-poh-details>p:last-child{font-size:1em;line-height:inherit}
+.gb-poh-copy{align-items:center}

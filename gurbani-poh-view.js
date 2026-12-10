@@ -73,11 +73,16 @@
       Hi:'गुरुद्वारा कलगीधर साहिब, खालसा मोहल्ला, रामपुर, उत्तर प्रदेश'
     }]
   ]);
-  const scheduleKey = 'gb-poh-pamphlet-schedule';
-  let schedule = [];
+  const scheduleKey = 'gb-poh-pamphlet-schedule-v2';
+  let schedule = [], scheduleRevision = 0;
+  function replaceSchedule(events) {
+    if (!Array.isArray(events)) return;
+    const next = events.filter(event => event && !event.noProgram && Number.isFinite(clock(event.date,event.time))).sort((a,b)=>clock(a.date,a.time)-clock(b.date,b.time));
+    if (JSON.stringify(next) !== JSON.stringify(schedule)) { schedule = next; scheduleRevision++; }
+  }
   try {
     const cached = JSON.parse(localStorage.getItem(scheduleKey) || '[]');
-    if (Array.isArray(cached)) schedule = cached;
+    if (Array.isArray(cached)) replaceSchedule(cached);
   } catch (_) {}
 
   let freshUntil = 0;
@@ -91,7 +96,7 @@
         if (!response.ok) throw Error('Bundled Poh schedule unavailable');
         return response.json();
       }).then(events => {
-        if (!schedule.length && Array.isArray(events)) schedule = events;
+        if (!schedule.length) replaceSchedule(events);
         return schedule;
       }).catch(() => schedule);
     return localRequest;
@@ -132,9 +137,7 @@
       .then(source => {
         const match = /window\.POH_INITIAL_PROGRAMS\s*=\s*(\[[\s\S]*?\n\]);/.exec(source);
         if (!match) throw Error('Poh schedule format changed');
-        schedule = JSON.parse(match[1]).filter(event => !event.noProgram &&
-          Number.isFinite(clock(event.date, event.time)) && Number.isFinite(endTime(event)));
-        schedule.sort((a,b) => clock(a.date,a.time)-clock(b.date,b.time));
+        replaceSchedule(JSON.parse(match[1]));
         try { localStorage.setItem(scheduleKey, JSON.stringify(schedule)); } catch (_) {}
         freshUntil = Date.now() + 5 * 60000;
         return schedule;
@@ -148,7 +151,6 @@
 
   function sceneFor(event) {
     const approved = approvedArtwork.get(event.id);
-    if (approved) return approved;
     const venues = [event.gurdwaraNamePa, event.gurdwaraNameEn, event.gurdwaraNameHi,
       event.addressPa, event.addressEn, event.addressHi, event.address].filter(Boolean);
     const titles = [event.titlePa, event.titleEn, event.titleHi].filter(Boolean);
@@ -159,14 +161,25 @@
     const kalgidhar = /ਕਲਗੀ\s*ਧਰ|kalgi\s*dhar|कलगी\s*धर/i;
     const gurdwara = /ਗੁਰਦੁਆਰਾ|ਗੁਰਦਵਾਰਾ|gur(?:d|ud)wara|गुरुद्वारा|गुरुदवारा/i;
     const amrit = /ਅੰਮ੍ਰਿਤ ਵੇਲ[ਾੇ]|amrit[ -]vela|अमृत वेला/i;
-    const home = titles.some(value => atHome.test(value));
+    const home = titles.some(value => atHome.test(value)) || (!event.gurdwaraNamePa && !event.gurdwaraNameEn && titles.some(value=>/\b(?:at the home of|at home|old house)\b|ਦੇ ਪੁਰਾਣੇ ਘਰ|ਦੇ ਕੋਲ|ਵਾਲੀ ਗਲੀ/i.test(value)) && !titles.some(value=>/^\s*(?:Gurdwara|ਗੁਰਦੁਆਰਾ|गुरुद्वारा)/i.test(value)));
     const venueNames = nameAndVenue.filter(value => !landmark.test(value));
-    const rainSabai = /ਰੈਣ\s*ਸਬਾਈ|ra(?:in|en)\s*sa(?:bai|bāī)|रैन\s*सबाई/i;
-    if (occasions.concat(titles).some(value => rainSabai.test(value))) return 'rain-sabai';
-    if (!home && venueNames.some(value => kalgidhar.test(value))) return 'kalgidhar-sahib';
-    if (occasions.concat(titles).some(value => amrit.test(value))) return 'amrit-vela';
-    if (!home && venueNames.some(value => gurdwara.test(value))) return 'gurdwara';
+    const rainSabai = /ਰੈਣਿ?\s*ਸਬਾਈ|r(?:ai|ei|e)ni?[\s-]*sa(?:bai|bāī)|रैनि?\s*सबाई/i;
+    const eventKind = occasions.concat(titles);
+    if (eventKind.some(value => rainSabai.test(value))) return 'rain-sabai';
+    if (eventKind.some(value => amrit.test(value))) {
+      return !home && (approved === 'kalgidhar-sahib' || venueNames.some(value => kalgidhar.test(value))) ? 'kalgidhar-sahib' : 'amrit-vela';
+    }
+    if (home) return 'home';
+    if (approved && !['rain-sabai','amrit-vela','kalgidhar-sahib'].includes(approved)) return approved;
+    if (venueNames.some(value => gurdwara.test(value))) return 'gurdwara';
     return 'home';
+  }
+
+  function canShowPamphlet({only,layout,enabled,publicEnabled,override,projection,busy,splitAllowed}) {
+    if (!projection || override === false) return false;
+    if (only) return true;
+    if (layout !== 'normal') return splitAllowed && (enabled || publicEnabled || override === true);
+    return override === true || ((enabled || publicEnabled) && !busy);
   }
 
   function create(container, isBusy, onOnlyChange = () => {}, isProjection = () => true, onLayoutChange = () => {}, canSplit = () => true) {
@@ -189,6 +202,8 @@
     const image = document.createElement('img');
     image.className = 'gb-poh-art';
     image.alt = '';
+    image.addEventListener('load',()=>{if(image.currentSrc===image.src){image.style.visibility='visible';fitCopy();}});
+    image.addEventListener('error',()=>{image.style.visibility='hidden';});
     const copy = document.createElement('div');
     copy.className = 'gb-poh-copy';
     const series = document.createElement('p');
@@ -221,13 +236,13 @@
     frame.append(artwork, empty);
     overlay.append(frame);
     document.body.append(overlay);
-    const toggle = window.GurbaniDisplayMenu.menuToggle(enabled, setEnabled);
+    const toggle = window.GurbaniDisplayMenu.menuToggle(enabled, value=>{setEnabled(value,null,value&&only);onOnlyChange(only);});
     const onlyLabel = document.createElement('label');
     const onlyCheckbox = document.createElement('input');
     onlyCheckbox.type = 'checkbox';
     onlyCheckbox.checked = only;
     onlyCheckbox.onchange = () => {
-      setEnabled(enabled, override, onlyCheckbox.checked);
+      setEnabled(onlyCheckbox.checked || enabled, null, onlyCheckbox.checked);
       onOnlyChange(only);
     };
     onlyLabel.append(onlyCheckbox, document.createTextNode(' ਸਿਰਫ਼ ਪੈਂਫਲਿਟ · Pamphlet only'));
@@ -304,7 +319,9 @@
       const suffix = language.suffix;
       const address = addressTranslations.get(event.address) || {};
       if (image.src !== src) {
+        image.style.visibility='hidden';
         image.src = src;
+        if(image.complete && image.naturalWidth) image.style.visibility='visible';
         artwork.dataset.scene = scene;
         const [x, y, width, height] = textArea[scene];
         for (const layer of [copy, ink]) {
@@ -331,9 +348,7 @@
     }
 
     function canShow() {
-      if (only) return true;
-      if (layout !== 'normal') return canSplit() && override !== false && (enabled || publicEnabled || override === true);
-      return isProjection() && (override === true || (override !== false && (enabled || publicEnabled) && !isBusy()));
+      return canShowPamphlet({only,layout,enabled,publicEnabled,override,projection:isProjection(),busy:isBusy(),splitAllowed:canSplit()});
     }
 
     function hide() {
@@ -356,12 +371,13 @@
         if (only) { artwork.hidden = true; empty.hidden = false; overlay.hidden = false; applySplit(); }
         return;
       }
-      rotation = {programs, since: performance.now()};
+      rotation = {programs, since: performance.now(), revision:scheduleRevision};
       rotate();
     }
 
     function rotate() {
-      if (!canShow()) { hide(); return; }
+      if (!canShow() || !rotation) { hide(); return; }
+      if (rotation.revision !== scheduleRevision) { startRotation(schedule); return; }
       const elapsed = performance.now() - rotation.since;
       const slot = Math.floor(elapsed / languageDuration);
       const index = Math.floor(slot / languages.length);
@@ -393,21 +409,23 @@
         if (canShow() && !rotation && events.length) startRotation(events);
       });
       loadSchedule().then(events => {
-        if (canShow() && !rotation) startRotation(events);
+        if (canShow() && (!rotation || rotation.revision !== scheduleRevision)) startRotation(events);
       });
     }
     function setEnabled(value, force = null, permanent = only, nextLayout = layout) {
       enabled = value;
       override = force;
       if (typeof permanent === 'boolean') only = permanent;
+      if (!value && force !== true) only = false;
+      if (only) enabled = true;
       if (layouts.includes(nextLayout)) layout = nextLayout;
       localStorage.setItem(splitKey,layout);
       layoutSelect.value = layout;
       applySplit();
       localStorage.setItem(onlyKey, String(only));
       onlyCheckbox.checked = only;
-      toggle.checkbox.checked = value;
-      localStorage.setItem(key, String(value));
+      toggle.checkbox.checked = enabled;
+      localStorage.setItem(key, String(enabled));
       update();
     }
     setInterval(update, 30000);
@@ -415,8 +433,8 @@
     window.addEventListener('resize', fitCopy);
     if (document.fonts) document.fonts.ready.then(fitCopy);
     update();
-    return {update, setEnabled, isOnly:()=>only, getLayout:()=>layout, setPublicEnabled(value){ publicEnabled=value;update(); }};
+    return {update, setEnabled, isOnly:()=>only&&isProjection(), getLayout:()=>layout, setPublicEnabled(value){ publicEnabled=value;update(); }};
   }
 
-  window.GurbaniPohView = {create};
+  window.GurbaniPohView = {create, sceneFor, isUpcoming, clock, canShowPamphlet};
 })();

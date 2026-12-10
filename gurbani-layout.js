@@ -21,7 +21,7 @@ window.GurbaniLayout = {
   },
   compareSelections(a, b) {
     if (!a || !Number.isSafeInteger(a.time) || a.time < 0 || !/^[0-9a-f]{24}$/.test(a.id)) return -1;
-    if (!b) return 1;
+    if (!b || !Number.isSafeInteger(b.time) || b.time < 0 || !/^[0-9a-f]{24}$/.test(b.id)) return 1;
     return a.time - b.time || a.id.localeCompare(b.id);
   },
   relaySelection(authorization, source, selection, content) {

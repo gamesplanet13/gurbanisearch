@@ -30,7 +30,8 @@
     return navigator.mediaDevices.getUserMedia({audio:false,video});
   }
 
-  function framing(settings) {
+  function framing(settings = {}) {
+    settings = settings || {};
     const clamp = (value, low, high, fallback) => Math.max(low, Math.min(high, Number.isFinite(Number(value)) ? Number(value) : fallback));
     return {
       fit: settings.fit === 'cover' ? 'cover' : 'contain',
