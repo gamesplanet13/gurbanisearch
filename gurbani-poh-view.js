@@ -185,6 +185,11 @@
   function create(container, isBusy, onOnlyChange = () => {}, isProjection = () => true, onLayoutChange = () => {}, canSplit = () => true) {
     let enabled = localStorage.getItem(key) === 'true';
     let only = localStorage.getItem(onlyKey) === 'true';
+    // The earlier locked-only release persisted a forced mode across upgrades.
+    // Clear it once; explicit future user choices remain saved.
+    if(localStorage.getItem(onlyKey+':reset-20261253')!=='true'){
+      only=false;localStorage.setItem(onlyKey,'false');localStorage.setItem(onlyKey+':reset-20261253','true');
+    }
     let layout = localStorage.getItem(splitKey) || 'normal';
     if (!layouts.includes(layout)) layout = 'normal';
     let publicEnabled = false;
@@ -236,14 +241,14 @@
     frame.append(artwork, empty);
     overlay.append(frame);
     document.body.append(overlay);
-    const toggle = window.GurbaniDisplayMenu.menuToggle(enabled, value=>{setEnabled(value,null,value&&only);onOnlyChange(only);});
+    const toggle = window.GurbaniDisplayMenu.menuToggle(enabled, value=>{setEnabled(value,null,value&&only);onOnlyChange(only);onLayoutChange(layout,enabled);});
     const onlyLabel = document.createElement('label');
     const onlyCheckbox = document.createElement('input');
     onlyCheckbox.type = 'checkbox';
     onlyCheckbox.checked = only;
     onlyCheckbox.onchange = () => {
       setEnabled(onlyCheckbox.checked || enabled, null, onlyCheckbox.checked);
-      onOnlyChange(only);
+      onOnlyChange(only);onLayoutChange(layout,enabled);
     };
     onlyLabel.append(onlyCheckbox, document.createTextNode(' ਸਿਰਫ਼ ਪੈਂਫਲਿਟ · Pamphlet only'));
     toggle.panel.insertBefore(onlyLabel, toggle.panel.lastElementChild);

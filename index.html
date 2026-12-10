@@ -366,7 +366,7 @@ function renderHistory(){
  const records=favoritesOpen?searcherFavorites:history;
  if(isSearcher){
   $('historyCard').querySelector('strong').textContent=favoritesOpen?'ਮਨਪਸੰਦ · Favorites':'ਖੋਜ ਇਤਿਹਾਸ · Search History';
-  $('searcherPurgeHistory').hidden=favoritesOpen||!history.length;
+  const purge=$('searcherPurgeHistory');if(purge)purge.hidden=favoritesOpen||!history.length;
  }
  if(!records.length){box.textContent=favoritesOpen?'ਕੋਈ ਮਨਪਸੰਦ ਨਹੀਂ · No favorites':'ਕੋਈ ਖੋਜ ਇਤਿਹਾਸ ਨਹੀਂ · No search history';return}
  for(const h of records){
@@ -439,6 +439,10 @@ $('sahibzaadeClose').onclick=()=>sendSahibzaadeCommand('sahibzaade-close');
 let desktopPreview=null;
 const deviceView={},displaySessions=new Map();
 const perDeviceSettings=stored('gb-per-device-settings-v1',{});
+if(!stored('gb-reset-stale-pamphlet-only-20261253',false)){
+ for(const settings of Object.values(perDeviceSettings))if(settings&&typeof settings==='object')settings.pohOnly=false;
+ put('gb-per-device-settings-v1',perDeviceSettings);put('gb-reset-stale-pamphlet-only-20261253',true);
+}
 let openDeviceSettingsKey=null;
 function deviceSettings(key){
  if(!perDeviceSettings[key])perDeviceSettings[key]={projection:{...settings()},book:{...bookValues()}};
@@ -607,7 +611,7 @@ function renderDevices(){
   const only=document.createElement('input');only.type='checkbox';only.checked=pohOnly(key);
   only.setAttribute('aria-label','Pamphlet only on '+(info.name||info.code));
   only.onchange=()=>{
-   deviceSettings(key).pohOnly=only.checked;if(only.checked)deviceSettings(key).pohEnabled=true;persistDeviceSettings();
+   deviceSettings(key).pohOnly=only.checked;if(only.checked){deviceSettings(key).pohEnabled=true;pohOverride=null}persistDeviceSettings();
    sendPohPreference(key,connections.get(key));
    if(only.checked)hideCameraRoute(key);
    renderDevices();
@@ -619,7 +623,7 @@ function renderDevices(){
   layoutPicker.onchange=()=>{const settings=deviceSettings(key);settings.pohLayout=layoutPicker.value;if(layoutPicker.value!=='normal'){settings.pohEnabled=true;settings.pohOnly=false}persistDeviceSettings();sendPohPreference(key,connections.get(key));renderDevices()};
   onlyLabel.append(only,document.createTextNode(' Pamphlet only'));
   tick.onchange=()=>{
-   deviceSettings(key).pohEnabled=tick.checked;if(!tick.checked)deviceSettings(key).pohOnly=false;persistDeviceSettings();
+   deviceSettings(key).pohEnabled=tick.checked;if(!tick.checked)deviceSettings(key).pohOnly=false;else pohOverride=null;persistDeviceSettings();
    sendPohPreference(key,connections.get(key));renderDevices();
   };
   pamphlet.append(tick,document.createTextNode(' Poh pamphlet'));
@@ -1194,7 +1198,11 @@ pohNow.onclick=()=>{
 if(!isSearcher){
  const poh=GurbaniDisplayMenu.menuToggle(pohEnabled,enabled=>{
   pohEnabled=enabled;put(pohPreferenceKey,enabled);
-  if(!enabled)pohOverride=false;else pohOverride=null;
+  pohOverride=null;
+  for(const key of Object.keys(known)){
+   const device=deviceSettings(key);device.pohEnabled=enabled;if(!enabled)device.pohOnly=false;
+  }
+  persistDeviceSettings();
   for(const [key,connection] of connections)sendPohPreference(key,connection);
   renderDevices();
  });
@@ -2037,9 +2045,14 @@ refreshOfflineProgress();refreshSourcesAvailability();
 
 // Non-blocking database manager: move the existing Offline Library panel into the bottom hamburger section.
 const databasePanel=$('menuDatabasePanel'),offlineTools=$('offlineToolsDetails');
-$('menuDatabaseHost').append(...Array.from(offlineTools.children).filter(child=>child.tagName!=='SUMMARY'));
-offlineTools.remove();
-$('menuOptions').prepend(databasePanel);
+if(!isSearcher){
+ $('menuDatabaseHost').append(...Array.from(offlineTools.children).filter(child=>child.tagName!=='SUMMARY'));
+ offlineTools.remove();
+ $('menuOptions').prepend(databasePanel);
+}else{
+ // Searcher opens the original panel independently; never remove its only copy.
+ offlineTools.append(...Array.from(databasePanel.children).filter(child=>child.tagName!=='SUMMARY'&&child.id!=='menuDatabaseHost'));
+}
 $('databaseInstall').hidden=true;
 let automaticInstallRunning=false,automaticInstallTimer=null;
 const dbManagerStatus=(message)=>{if(message)$('offlineMessage').textContent=message;};
@@ -2797,7 +2810,7 @@ if(isSearcher){
   $('searcherSettings').open=false;
   const library=$('offlineToolsDetails');
   library.hidden=!library.hidden;
-  if(!library.hidden){$('searchCard').classList.add('searcher-search-open');window.scrollTo(0,0);}
+  if(!library.hidden){library.open=true;$('searchCard').classList.add('searcher-search-open');refreshOfflineProgress();refreshSourcesAvailability();window.scrollTo(0,0);}
  };
  $('results').before($('offlineToolsDetails'));$('offlineToolsDetails').hidden=true;
  $('searcherLinkPanel').before($('connectCard'));

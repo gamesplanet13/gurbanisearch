@@ -63,3 +63,8 @@ assert.match(read('sangat.js'),/defaults=\{sg:true,sh:false,se:false,mp:false,mh
 assert.match(read('index.html'),/function pohAllowed\(key\).*pohEnabled/);
 assert.match(read('book.html'),/const viewLocked=false/);assert.match(read('projection.html'),/const viewLocked=false/);
 console.log('39 schedule entries, artwork, time boundaries, display-mode rules, Gurbani rendering, selection relay, mocked camera and Searcher link, and all page script syntax checked');
+
+assert.match(read('index.html'),/if\(!isSearcher\)\{\s*\$\('menuDatabaseHost'\)\.append/);
+assert.match(read('index.html'),/offlineTools\.append\(\.\.\.Array\.from\(databasePanel\.children\)/);
+assert.match(read('projection.html'),/slide\.languages=\{sg:true,sh:false,se:false,mp:false,mh:false,me:false/);
+console.log('Searcher offline library preservation and projection default-language checks passed');
