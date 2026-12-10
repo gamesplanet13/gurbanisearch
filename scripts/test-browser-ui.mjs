@@ -66,7 +66,12 @@ try{
     await page.locator('.gb-app-splash').waitFor({state:'hidden'});
     if(await page.locator('#gbRespectContinue').isVisible())await page.locator('#gbRespectContinue').click();
     if(role==='controller'){
-     await page.locator('#menuButton').click();assert.ok(await page.locator('#functionsMenu').isVisible());assert.equal(await page.evaluate(()=>window.gbPopupBack()),true);
+     await page.locator('#menuButton').click();assert.ok(await page.locator('#functionsMenu').isVisible());
+     await page.locator('#gbThemeHub summary').first().click();
+     await page.locator('#gbThemeHubEditor button').filter({hasText:'Enable golden corners'}).click();
+     assert.equal(await page.locator('#gbThemeHubEditor-border').inputValue(),'gold');
+     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('gb-royal-defaults-v1')).book.border),'gold');
+     assert.equal(await page.evaluate(()=>window.gbPopupBack()),true);
      await page.locator('#historyToggle').click();assert.ok(await page.locator('#historyCard').isVisible());assert.equal(await page.evaluate(()=>window.gbPopupBack()),true);
     }else if(role==='searcher'){
      assert.ok(await page.locator('#searcherToolbar').isVisible());
@@ -81,6 +86,15 @@ try{
      const menu=role==='book'?'#panel':'#setup';
      await page.locator('#menuButton').click();assert.ok(await page.locator(menu).isVisible());
      const mode=page.locator(menu+' select:has(option[value="book"]):has(option[value="projection"])').first();
+     for(const view of ['book','projection']){
+      await mode.evaluate((el,view)=>{el.value=view;el.dispatchEvent(new Event('change'));},view);
+      await page.locator('#gbRoyalTheme summary').evaluate(el=>{el.parentElement.open=true});
+      await page.locator('#gbRoyalTheme button').filter({hasText:'Enable golden corners'}).evaluate(el=>el.click());
+      assert.equal(await page.locator('#gbRoyal-border').inputValue(),'gold');
+      await page.locator('.gb-royal-frame').waitFor({state:'visible'});
+      const rect=await page.locator('.gb-royal-frame').boundingBox();assert.ok(Math.abs(rect.x)<1&&Math.abs(rect.y)<1&&Math.abs(rect.width-width)<1&&Math.abs(rect.height-height)<1);
+      assert.ok((await page.locator('.gb-royal-frame .tl').evaluate(el=>getComputedStyle(el).backgroundImage)).includes('ref-rose-gold.svg'));
+     }
      await mode.evaluate(el=>{el.value='projection';el.dispatchEvent(new Event('change'));});
      const only=page.locator(menu+' label').filter({hasText:'Pamphlet only'}).locator('input').first();
      await only.evaluate(el=>{el.checked=true;el.dispatchEvent(new Event('change'));});

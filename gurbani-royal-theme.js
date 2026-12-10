@@ -20,14 +20,14 @@ function install(container, role, surfaces, rerender){
  const prefix='gb-shahi-darbar-v1:'+role+':';
  const states={};for(const mode of ['book','projection']){try{states[mode]=normalize(JSON.parse(localStorage.getItem(prefix+mode)||'null'))}catch(_){states[mode]=normalize(null)}}
  let mode='book', active=null, pending=0;
- const panel=GurbaniDisplayMenu.category('ਸ਼ਾਹੀ ਦਰਬਾਰ · Shahi Darbar theme',[]);
+ const panel=GurbaniDisplayMenu.category('ਸ਼ਾਹੀ ਦਰਬਾਰ · Granth / Projection Themes',[]);
  panel.id='gbRoyalTheme';
  const note=document.createElement('p');note.className='small';note.textContent='Settings are saved separately for Granth View and Projection. Only Gurbani is styled; pamphlets and camera remain unchanged.';
  const fields={};for(const [key,title] of [['background','ਪਿਛੋਕੜ · Background'],['design','ਕੋਨਿਆਂ ਦਾ ਡਿਜ਼ਾਈਨ · Border design'],['border','ਬਾਰਡਰ ਦਾ ਰੰਗ · Border colour'],['scale','ਕੋਨਿਆਂ ਦਾ ਆਕਾਰ · Corner size'],['text','ਅੱਖਰਾਂ ਦਾ ਰੰਗ · Text colour'],['font','ਗੁਰਮੁਖੀ ਫੌਂਟ · Gurbani font']]){
   const label=document.createElement('label');label.className='gb-royal-field';label.textContent=title;
   const select=document.createElement('select');select.id='gbRoyal-'+key;select.setAttribute('aria-label',title);
   for(const [value,text] of choices[key])select.add(new Option(text,value));
-  select.onchange=()=>{states[mode][key]=select.value;if(key==='scale')states[mode].size={small:18,medium:29,large:40}[select.value];save();apply();rerender();};
+  select.onchange=()=>{states[mode][key]=select.value;if(key==='design'&&states[mode].border==='default')states[mode].border='gold';if(key==='scale')states[mode].size={small:18,medium:29,large:40}[select.value];save();apply();rerender();};
   label.append(select);panel.append(label);fields[key]=select;
  }
  const sizeWrap=document.createElement('label');sizeWrap.className='gb-royal-field';sizeWrap.textContent='Corner size % · ਆਕਾਰ ';
@@ -37,7 +37,9 @@ function install(container, role, surfaces, rerender){
  const sample=document.createElement('span');sample.lang='pa';sample.textContent='ੴ ਸਤਿ ਨਾਮੁ';preview.append(sample,makeDecoration('gb-royal-preview-frame'));
  const reset=document.createElement('button');reset.type='button';reset.id='gbRoyalReset';reset.textContent='ਮੂਲ ਰੂਪ · Restore original theme';
  reset.onclick=()=>{states[mode]=normalize(null);save();apply();rerender();};
- panel.append(note,preview,reset);container.append(panel);
+ const preset=document.createElement('button');preset.type='button';preset.textContent='Enable golden corners';
+ preset.onclick=()=>{states[mode]=normalize({background:'blue',border:'gold',design:'ref-rose',text:'gold',font:'sant',size:25});save();apply();rerender()};
+ panel.insertBefore(note,panel.children[1]);panel.insertBefore(preset,panel.children[2]);panel.append(preview,reset);container.prepend(panel);
  const frame=makeDecoration('gb-royal-frame');frame.hidden=true;
  document.body.append(frame);
  function save(){try{localStorage.setItem(prefix+mode,JSON.stringify(states[mode]))}catch(_){}}
@@ -52,7 +54,9 @@ function install(container, role, surfaces, rerender){
    document.body.classList.contains('rainbow-mode')&&mode==='projection'||
    (!document.body.dataset.pohSplit&&isVisible(document.querySelector('.gb-poh-pamphlet')));
   if(config.border==='default'||!isVisible(el)||blocked){frame.hidden=true;return;}
-  const rect=el.getBoundingClientRect(),left=Math.max(0,rect.left),top=Math.max(0,rect.top),right=Math.min(innerWidth,rect.right),bottom=Math.min(innerHeight,rect.bottom);
+  const rect=el.getBoundingClientRect();
+  const split=!!document.body.dataset.pohSplit||document.body.classList.contains('camera-horizontal')||document.body.classList.contains('camera-vertical');
+  const left=split?Math.max(0,rect.left):0,top=split?Math.max(0,rect.top):0,right=split?Math.min(innerWidth,rect.right):innerWidth,bottom=split?Math.min(innerHeight,rect.bottom):innerHeight;
   if(right<=left||bottom<=top){frame.hidden=true;return;}
   frame.style.left=left+'px';frame.style.top=top+'px';frame.style.width=(right-left)+'px';frame.style.height=(bottom-top)+'px';
   frame.style.setProperty('--royal-corner',Math.max(1,Math.min(right-left,bottom-top)*config.size/100)+'px');
@@ -99,27 +103,29 @@ function decorate(frame,config){
  frame.style.setProperty('--royal-flower',config.border==='default'?'none':'url("assets/brand/floral/'+(config.design==='ref-print'?'ref-print':'print')+'-'+config.border+'.svg")');
  frame.dataset.royalPrinted=String(['print','ref-print'].includes(config.design));
 }
-function controllerEditor(container,raw,onChange){
+function controllerEditor(container,raw,onChange,options={}){
  let value=normalize(raw);
- const panel=document.createElement('details');panel.className='gb-menu-category';panel.id='gbControllerRoyalTheme';
- const title=document.createElement('summary');title.textContent='ਸ਼ਾਹੀ ਦਰਬਾਰ · Theme for this screen';panel.append(title);
- const note=document.createElement('p');note.className='small';note.textContent='Only this screen and its selected view will change. Saved automatically.';panel.append(note);
+ const panel=document.createElement('details');panel.className='gb-menu-category';panel.id=options.id||'gbControllerRoyalTheme';
+ const title=document.createElement('summary');title.textContent=options.title||'ਸ਼ਾਹੀ ਦਰਬਾਰ · Theme for this screen';panel.append(title);
+ const note=document.createElement('p');note.className='small';note.textContent=options.note||'Only this screen and its selected view will change. Saved automatically.';panel.append(note);
+ const preset=document.createElement('button');preset.type='button';preset.textContent='Enable golden corners';
+ preset.onclick=()=>{value=normalize({background:'blue',border:'gold',design:'ref-rose',text:'gold',font:'sant',size:25});sync();onChange(value)};panel.append(preset);
  const fields={};
  const names={background:'Background · ਪਿਛੋਕੜ',design:'Border design · ਵੇਲਾਂ',border:'Border colour · ਰੰਗ',scale:'Corner size · ਆਕਾਰ',text:'Text colour · ਅੱਖਰਾਂ ਦਾ ਰੰਗ',font:'Gurbani font · ਲਿਪੀ'};
  for(const key of ['background','design','border','scale','text','font']){
   const label=document.createElement('label');label.className='gb-royal-field';label.textContent=names[key];
-  const select=document.createElement('select');select.setAttribute('aria-label',names[key]);select.id='gbControllerRoyal-'+key;
+  const select=document.createElement('select');select.setAttribute('aria-label',names[key]);select.id=panel.id+'-'+key;
   for(const [v,name] of choices[key])select.add(new Option(name,v));
   select.onchange=()=>{value=normalize({...value,[key]:select.value,...(key==='scale'?{size:{small:18,medium:29,large:40}[select.value]}:{}),...(key==='design'&&value.border==='default'?{border:'gold'}:{})});sync();onChange(value)};
   label.append(select);panel.append(label);fields[key]=select;
  }
  const sizeWrap=document.createElement('label');sizeWrap.className='gb-royal-field';sizeWrap.textContent='Corner size % · ਆਕਾਰ ';
- const sizeLabel=document.createElement('output'),sizeSlider=document.createElement('input');sizeSlider.type='range';sizeSlider.min='10';sizeSlider.max='45';sizeSlider.step='1';sizeSlider.id='gbControllerRoyal-size';
+ const sizeLabel=document.createElement('output'),sizeSlider=document.createElement('input');sizeSlider.type='range';sizeSlider.min='10';sizeSlider.max='45';sizeSlider.step='1';sizeSlider.id=panel.id+'-size';
  sizeSlider.oninput=()=>{value=normalize({...value,size:Number(sizeSlider.value)});sync()};sizeSlider.onchange=()=>onChange(value);sizeWrap.append(sizeLabel,sizeSlider);panel.append(sizeWrap);
  const preview=document.createElement('div');preview.className='gb-royal-preview gb-controller-theme-preview';const text=document.createElement('span');text.lang='pa';text.textContent='ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ';const frame=makeDecoration('gb-royal-preview-frame');preview.append(text,frame);panel.append(preview);
  const reset=document.createElement('button');reset.type='button';reset.textContent='Restore original theme';reset.onclick=()=>{value=normalize(null);sync();onChange(value)};panel.append(reset);
  function sync(){for(const key of Object.keys(choices)){fields[key].value=value[key];preview.dataset['royal'+key[0].toUpperCase()+key.slice(1)]=value[key]}sizeSlider.value=value.size;sizeLabel.textContent=value.size+'%';decorate(frame,value)}
- sync();container.append(panel);return panel;
+ sync();container.append(panel);panel.open=!!options.open;return panel;
 }
 window.GurbaniRoyalTheme={install,normalize,choices,controllerEditor};
 })();

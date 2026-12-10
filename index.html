@@ -140,7 +140,7 @@ html.display-picker main{display:block;padding:0;margin:0}
 html.display-picker #searchColumn>section:not(#searchCard),html.display-picker #searchCard details{display:none!important}
 html.display-picker #searchCard{margin:0;border:0;border-radius:0}
 html.display-picker body{background:#101827}
-</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261252"><link rel="stylesheet" href="gurbani-royal-theme.css?v=20261258"><script src="gurbani-royal-theme.js?v=20261258"></script><link rel="icon" type="image/png" href="assets/brand/app-icons/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261263"><script src="gurbani-brand.js?v=20261263" defer></script><script src="gurbani-popup.js?v=20261259" defer></script><link rel="stylesheet" href="gurbani-controller-compact.css?v=20261261"></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
+</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261252"><link rel="stylesheet" href="gurbani-royal-theme.css?v=20261268"><script src="gurbani-royal-theme.js?v=20261268"></script><link rel="icon" type="image/png" href="assets/brand/app-icons/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261263"><script src="gurbani-brand.js?v=20261263" defer></script><script src="gurbani-popup.js?v=20261259" defer></script><link rel="stylesheet" href="gurbani-controller-compact.css?v=20261261"></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
   <div class="gb-respect-card">
     <div class="gb-respect-hands" aria-hidden="true">🙏</div>
     <h1 id="gbRespectTitle">ਸਤਿਕਾਰ ਸਹਿਤ ਬੇਨਤੀ</h1>
@@ -461,6 +461,11 @@ $('sahibzaadeClose').onclick=()=>sendSahibzaadeCommand('sahibzaade-close');
 let desktopPreview=null;
 const deviceView={},displaySessions=new Map();
 const perDeviceSettings=stored('gb-per-device-settings-v1',{});
+const royalDefaults=stored('gb-royal-defaults-v1',{});
+function effectiveRoyalTheme(key,mode){return perDeviceSettings[key]?.royalThemes?.[mode]??royalDefaults[mode]}
+function themeCapable(key){return ['book','projection'].includes(known[key]?.kind)}
+function saveRoyalDefault(mode,theme){royalDefaults[mode]=GurbaniRoyalTheme.normalize(theme);put('gb-royal-defaults-v1',royalDefaults)}
+function saveDeviceRoyal(key,mode,theme){(deviceSettings(key).royalThemes??={})[mode]=GurbaniRoyalTheme.normalize(theme);persistDeviceSettings();return sendScreenThemes(key)}
 if(!stored('gb-reset-stale-pamphlet-only-20261253',false)){
  for(const settings of Object.values(perDeviceSettings))if(settings&&typeof settings==='object')settings.pohOnly=false;
  put('gb-per-device-settings-v1',perDeviceSettings);put('gb-reset-stale-pamphlet-only-20261253',true);
@@ -517,9 +522,8 @@ function makeAlignment(container,key,config){
 }
 function sendScreenThemes(key,connection=connections.get(key)){
  if(!connection?.open||!authorizedDisplays.has(connection)||!['book','projection'].includes(known[key]?.kind))return false;
- const themes=perDeviceSettings[key]?.royalThemes;if(!themes)return false;
  let sent=false;
- for(const mode of ['book','projection'])if(themes[mode])sent=send(connection,{type:'reading-theme',token:myToken,mode,theme:GurbaniRoyalTheme.normalize(themes[mode])})||sent;
+ for(const mode of ['book','projection']){const theme=effectiveRoyalTheme(key,mode);if(theme)sent=send(connection,{type:'reading-theme',token:myToken,mode,theme:GurbaniRoyalTheme.normalize(theme)})||sent;}
  return sent;
 }
 function sendOneDeviceSettings(key,includeContent=false){
@@ -581,6 +585,13 @@ function renderDeviceSettingsPanel(key){
  if(displayCanSwitch(key))card.append(screenModePicker(key));
  const summary=document.createElement('p');summary.className='small';summary.textContent=isBook?'Granth View settings · only this device':'Projection settings · only this device';card.append(summary);
  const area=document.createElement('div');card.append(area);
+ if(themeCapable(key)){
+  const mode=isBook?'book':'projection';
+  GurbaniRoyalTheme.controllerEditor(area,effectiveRoyalTheme(key,mode),theme=>{
+   if(saveDeviceRoyal(key,mode,theme))status('Theme sent to '+(known[key]?.name||key));
+   else status('Theme saved; applies on reconnect.');
+  },{open:true});
+ }
  if(isBook){
   const b=v.book;
   makeDeviceSlider(area,key,b,'Granth Gurbani font','fontSize',14,85,1,'px');
@@ -616,21 +627,16 @@ function renderDeviceSettingsPanel(key){
   field.append(check,document.createTextNode(' '+label));languages.append(field);
  }
  area.append(languages);
- if(['book','projection'].includes(known[key]?.kind)){
-  const mode=isBook?'book':'projection';
-  GurbaniRoyalTheme.controllerEditor(area,v.royalThemes?.[mode],theme=>{
-   (v.royalThemes??={})[mode]=theme;persistDeviceSettings();
-   if(sendScreenThemes(key))status('Theme sent to '+(known[key]?.name||key));
-   else status('Theme saved. It will apply after this screen pairs.');
-  });
- }
+
  const sendBtn=document.createElement('button');sendBtn.textContent='Apply only to this device';sendBtn.onclick=()=>sendOneDeviceSettings(key,true);card.append(sendBtn);
  return card
 }
 function preferredView(key){return (!known[key]?.viewLocked&&deviceView[key])||(known[key]?.kind==='book'?'book':'projection')}
 function sendDeviceView(key){const c=connections.get(key);if(c?.open)send(c,{type:'display-mode',token:myToken,mode:preferredView(key)})}
 function compactIconButton(btn,icon,label){btn.textContent=icon;btn.title=label;btn.setAttribute('aria-label',label);btn.classList.add('icon-btn');return btn}
+let refreshThemeTargets=()=>{};
 function renderDevices(){
+ refreshThemeTargets();
  desktopPreview?.refresh();
  const box=$('devices');box.replaceChildren();const entries=Object.entries(known);
  if(!entries.length){box.textContent='No saved projection screens';return}
@@ -3162,6 +3168,41 @@ if(!isSearcher){
   }
  }
 }
+if(isController&&window.GurbaniRoyalTheme){
+ const section=document.createElement('details');section.id='gbThemeHub';section.className='gb-menu-category';
+ section.innerHTML='<summary>ਸ਼ਾਹੀ ਦਰਬਾਰ · Granth / Projection Themes</summary><p class="small">Choose a view and screen. Defaults apply to new screens; individual themes override them. Select Enable golden corners to start.</p><label>Display view <select id="gbThemeMode"><option value="book">Granth View</option><option value="projection">Projection View</option></select></label><label>Screen <select id="gbThemeTarget"><option value="">Default theme / future screens</option></select></label><div id="gbThemeEditor"></div><button id="gbThemeApplySelected" type="button">Apply this theme to all selected screens</button><p id="gbThemeStatus" class="small" role="status"></p><a href="theme-preview.html" target="_blank" rel="noopener">Full screen theme test</a>';
+ $('menuOptions').prepend(section);
+ const mode=$('gbThemeMode'),target=$('gbThemeTarget'),editor=$('gbThemeEditor'),msg=$('gbThemeStatus');
+ let draft=GurbaniRoyalTheme.normalize(null);
+ function drawThemeEditor(){
+  const key=target.value,view=mode.value;
+  draft=GurbaniRoyalTheme.normalize(key?effectiveRoyalTheme(key,view):royalDefaults[view]);
+  editor.replaceChildren();
+  GurbaniRoyalTheme.controllerEditor(editor,draft,theme=>{
+   draft=theme;
+   if(key){const sent=saveDeviceRoyal(key,view,theme);msg.textContent=sent?'Theme sent to '+(known[key]?.name||key):'Saved for this screen; applies on reconnect.'}
+   else{saveRoyalDefault(view,theme);msg.textContent='Default saved. Use Apply to all selected screens for existing devices.'}
+  },{id:'gbThemeHubEditor',title:'Customize theme',note:'Choose colours, border, size and font. Original / no border keeps the existing look.',open:true});
+ }
+ mode.onchange=drawThemeEditor;target.onchange=drawThemeEditor;
+ refreshThemeTargets=()=>{
+  const value=target.value,items=Object.entries(known).filter(([key])=>themeCapable(key));
+  const signature=JSON.stringify(items.map(([key,info])=>[key,info.name,info.code]));
+  if(target.dataset.signature===signature)return;
+  target.dataset.signature=signature;target.replaceChildren(new Option('Default theme / future screens',''));
+  for(const [key,info] of items)target.add(new Option((info.name||'Screen')+' · '+info.code,key));
+  target.value=items.some(([key])=>key===value)?value:'';
+  if(target.value!==value)drawThemeEditor();
+ };
+ $('gbThemeApplySelected').onclick=()=>{
+  const keys=[...selected].filter(themeCapable);
+  if(!keys.length){msg.textContent='No selected display yet. Connect a TV or choose an individual screen.';return}
+  if(!confirm('Apply this '+(mode.value==='book'?'Granth View':'Projection View')+' theme to '+keys.length+' selected screen(s)?'))return;
+  let sent=0;for(const key of keys)if(saveDeviceRoyal(key,mode.value,draft))sent++;
+  msg.textContent='Saved for '+keys.length+' screen(s); sent to '+sent+' online screen(s).';
+ };
+ refreshThemeTargets();drawThemeEditor();
+}
 if(isController&&window.GurbaniControllerGroup){
  const panel=document.createElement('details');panel.id='controllerGroup';panel.className='gb-menu-category';
  panel.innerHTML='<summary>Link Controllers · Master / Linked</summary><p class="small">Connect each phone to its own TV. Enter the master phone’s Controller code on the other phones.</p><p id="groupOwnCode"></p><div class="row"><input id="groupMasterCode" inputmode="numeric" maxlength="5" placeholder="Master 5-digit code" aria-label="Master Controller code"><button id="groupJoin" type="button">Link</button><button id="groupLeave" type="button">Unlink</button></div><p id="groupState" role="status" class="small"></p><div id="groupFollowers"></div>';
@@ -3298,6 +3339,7 @@ if(isController){
 }
 renderDevices();start();
 if(new URLSearchParams(location.search).get('menu')==='1'){menu(true);}
+if(isController&&new URLSearchParams(location.search).get('theme')==='1'){menu(true);const hub=$('gbThemeHub');if(hub){hub.open=true;hub.scrollIntoView({block:'start'})}}
 if(isController&&new URLSearchParams(location.search).get('cast')==='1')$('wirelessCastShortcut').click();
 </script><script src="gurbani-desktop-fullscreen.js?v=5" defer></script></body></html>
 

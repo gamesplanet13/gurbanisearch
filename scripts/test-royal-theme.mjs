@@ -35,3 +35,5 @@ assert.match(read('gurbani-royal-theme.css'),/\.gb-royal-corner\.tl\{top:0;left:
 console.log('Ten distinct vector designs, thirty assets, zero-gap corner placement, size range and default preservation verified');
 
 assert.match(read('theme-preview.html'),/GurbaniRoyalTheme.controllerEditor/);for(const p of ['index.html','book.html','projection.html'])assert.match(read(p),/get\('menu'\)==='1'/);
+
+assert.match(read('index.html'),/id='gbThemeHub'/);assert.match(read('index.html'),/function effectiveRoyalTheme/);assert.match(read('index.html'),/get\('theme'\)==='1'/);assert.match(read('index.html'),/royalDefaults\[mode\]/);assert.match(read('gurbani-royal-theme.js'),/Enable golden corners/);

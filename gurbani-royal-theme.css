@@ -74,3 +74,11 @@ html body #stage.gb-royal-surface:not([data-royal-border="default"]),html body #
 .gb-royal-surface[data-royal-border="default"]{--gb-floral-inset:0px}
 
 .gb-royal-preview-frame .gb-royal-corner{width:var(--royal-preview-size,44px);height:var(--royal-preview-size,44px);aspect-ratio:auto}
+
+/* Keep theme controls discoverable and ornament fixed to the actual screen, including during Granth scrolling. */
+#gbThemeHub{width:100%;max-width:100%;min-width:0;margin:0 0 8px}
+#gbThemeHub select,#gbThemeHub button{max-width:100%}
+#gbThemeHub .gb-royal-field select{max-width:100%;width:100%}
+#gbThemeHub .gb-royal-preview{aspect-ratio:16/9;min-height:0}
+#gbThemeHub .gb-royal-preview>span{padding:8px}
+.gb-royal-frame{z-index:7}
