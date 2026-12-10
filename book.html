@@ -429,6 +429,18 @@ royalTheme=GurbaniRoyalTheme.install(displayMenu,'book',{book:$('book'),projecti
 displayReading=GurbaniDisplayReading.install(displayMenu,()=>setMenu(false),displayLocalReading,
  ()=>displayMode==='projection',visibleContent,$('singleProjection'));
 updateMainPairing();applyBookSettings(size,spacing,false);setBookLayout(bookLayout,false);render();advertiseWifi();start();
+const directControllerCode=new URLSearchParams(location.search).get('controller')||'';
+ if(/^\d{5}$/.test(directControllerCode)){
+  $('controllerCode').value=directControllerCode;
+  // Do not silently accept a controller from an untrusted shared URL.
+  // The viewer confirms once with a visible button; use ordinary pairing.
+  const directJoin=document.createElement('button');
+  directJoin.type='button';directJoin.id='gbDirectReceiverJoin';directJoin.textContent='Connect to Controller '+directControllerCode;
+  directJoin.onclick=()=>{connectController(directControllerCode);directJoin.disabled=true;setTimeout(()=>{directJoin.disabled=false},8000)};
+  $('mainPairing').append(directJoin);
+  const directMenu=document.createElement('button');directMenu.type='button';directMenu.textContent='Connect to Controller '+directControllerCode;directMenu.onclick=()=>connectController(directControllerCode);
+  displayMenu.prepend(directMenu);
+ }
 if(new URLSearchParams(location.search).get('menu')==='1'){setMenu(true);const themePanel=document.getElementById('gbRoyalTheme');if(themePanel){themePanel.open=true;setTimeout(()=>themePanel.scrollIntoView({block:'nearest'}),150)}}
 </script><script src="gurbani-desktop-fullscreen.js?v=5" defer></script></body></html>
 

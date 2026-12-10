@@ -3253,16 +3253,54 @@ if(isController){
  };
  disconnect.onclick=()=>{if(canNativeCast)nativeCast.disconnect()};
  row.append(mode,connect,disconnect);disconnect.hidden=!canNativeCast;
- area.append(title,row,note);$('connectCard').prepend(area);
+ const inventory=document.createElement('div');inventory.id='wirelessDisplayInventory';
+ const scanSupported=canNativeCast&&typeof nativeCast.scanDisplays==='function'&&typeof nativeCast.connectAllDisplays==='function'&&typeof nativeCast.openSystemCastSettings==='function';
+ const scanRow=document.createElement('div');scanRow.className='row';scanRow.hidden=!scanSupported;
+ function castButton(id,label,action){const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=action;return b}
+ const scan=castButton('wirelessScan','Scan displays',()=>nativeCast.scanDisplays());
+ const all=castButton('wirelessConnectAll','Connect all available',()=>nativeCast.connectAllDisplays());all.disabled=true;
+ const osSettings=castButton('wirelessSystemCast','Android Cast settings',()=>nativeCast.openSystemCastSettings());
+ scanRow.append(scan,all,osSettings);
+ const inventoryStatus=document.createElement('p');inventoryStatus.id='wirelessInventoryStatus';inventoryStatus.className='small';inventoryStatus.setAttribute('role','status');inventoryStatus.textContent='Scan for Android presentation displays.';
+ const list=document.createElement('div');list.id='wirelessInventoryList';
+ const help=document.createElement('p');help.className='small';help.textContent='Android controls how many Miracast / Smart View / DeX sessions are possible. Scan shows connected external outputs, not nearby TVs. For more TVs use Wi-Fi pairing, a compatible TV browser, or Link Controllers. Wired HDMI outputs can also appear here.';
+ inventory.append(inventoryStatus,list,help);inventory.hidden=!scanSupported;
+ const browserLink=document.createElement('details');browserLink.id='gbBrowserReceiver';browserLink.className='gb-menu-category';
+ browserLink.innerHTML='<summary>TV Browser · No APK required</summary><p class="small">Open the link on each compatible TV browser. Internet/WebRTC is needed for this method. Use Wi-Fi pairing for supported local receivers.</p><label>View <select id="gbReceiverView"><option value="projection">Projection View</option><option value="book">Granth View</option></select></label><input id="gbReceiverUrl" readonly aria-label="TV browser receiver link" style="width:100%"><button id="gbCopyReceiver" type="button">Copy TV link</button><p id="gbReceiverStatus" class="small" role="status"></p>';
+ area.append(title,row,note,scanRow,inventory,browserLink);$('connectCard').prepend(area);
+ const makeReceiverUrl=()=>new URL(($('gbReceiverView').value==='book'?'book':'projection')+'.html?controller='+myCode,location.href).href;
+ const refreshReceiverUrl=()=>$('gbReceiverUrl').value=makeReceiverUrl();
+ $('gbReceiverView').onchange=refreshReceiverUrl;browserLink.addEventListener('toggle',refreshReceiverUrl);refreshReceiverUrl();
+ $('gbCopyReceiver').onclick=async()=>{refreshReceiverUrl();try{await navigator.clipboard.writeText($('gbReceiverUrl').value);$('gbReceiverStatus').textContent='TV link copied.'}catch(_){$('gbReceiverUrl').focus();$('gbReceiverUrl').select();$('gbReceiverStatus').textContent='Copy selected link.'}};
  const shortcut=$('wirelessCastShortcut');shortcut.hidden=false;
- shortcut.onclick=()=>{menu(true);area.scrollIntoView({block:'nearest'});mode.focus({preventScroll:true})};
+ shortcut.onclick=()=>{menu(true);refreshReceiverUrl();area.scrollIntoView({block:'nearest'});mode.focus({preventScroll:true});if(scanSupported)nativeCast.scanDisplays()};
  if(canNativeCast){
  const count=()=>[...connections.keys()].filter(isWirelessKey).length;
  const keyFor=id=>Number.isInteger(id)&&id>=0?wirelessKey+':'+id:wirelessKey;
+ window.gbWirelessInventory=items=>{
+  if(!scanSupported||!Array.isArray(items))return;
+  const valid=items.filter(d=>Number.isInteger(d?.id)&&d.id>0&&typeof d.name==='string'&&['available','ready','loading'].includes(d.state));
+  const ready=valid.filter(d=>d.state==='ready').length,available=valid.filter(d=>d.state==='available').length;
+  inventoryStatus.textContent='Android exposes '+valid.length+' external display(s) · '+ready+' active · '+available+' available';
+  all.disabled=available===0;disconnect.disabled=!valid.some(d=>d.state==='ready'||d.state==='loading');
+  list.replaceChildren();
+  for(const d of valid){
+   const line=document.createElement('div');line.className='device';
+   const name=document.createElement('span');name.textContent=d.name+' · '+d.state;
+   line.append(name);
+   if(d.state==='available')line.append(castButton('wirelessDisplayAdd-'+d.id,'Connect',()=>nativeCast.connectDisplay(d.id)));
+   if(d.state==='ready'){
+    if(!connections.has(keyFor(d.id)))window.gbWirelessState('ready',d.name,d.id);
+    line.append(castButton('wirelessDisplayRemove-'+d.id,'Disconnect',()=>nativeCast.disconnectDisplay(d.id)));
+   }
+   list.append(line);
+  }
+  if(!valid.length){const empty=document.createElement('p');empty.className='small';empty.textContent='No external presentation display is exposed. Connect a TV using Android Cast settings, then scan.';list.append(empty)}
+ };
  window.gbWirelessState=(state,detail,id)=>{
   const key=keyFor(id);note.textContent=detail;
   if(state==='ready'){
-   if(connections.has(key))return;
+   if(connections.has(key)){const existing=connections.get(key);if(!authorizedDisplays.has(existing))announce(existing);return;}
    const c={open:true,nearby:true,send(m){if(key!==wirelessKey&&window.GurbaniWireless.sendTo)window.GurbaniWireless.sendTo(id,JSON.stringify(m));else window.GurbaniWireless.send(JSON.stringify(m))},close(){this.open=false;if(key!==wirelessKey&&window.GurbaniWireless.disconnectDisplay)window.GurbaniWireless.disconnectDisplay(id);else window.GurbaniWireless.disconnect()}};
    connections.set(key,c);health.set(c,Date.now());
    known[key]={code:key===wirelessKey?'Wireless':'Wireless '+id,name:detail,kind:'projection',viewLocked:false};
@@ -3290,6 +3328,7 @@ if(isController){
   else if(m.type==='poh-layout-changed'&&m.token===myToken&&['normal','top','bottom','left','right'].includes(m.layout)){deviceSettings(key).pohLayout=m.layout;if(typeof m.enabled==='boolean')deviceSettings(key).pohEnabled=m.enabled;persistDeviceSettings();renderDevices()}
   else if(m.type==='poh-only-changed'&&m.token===myToken&&typeof m.only==='boolean'){deviceSettings(key).pohOnly=m.only;persistDeviceSettings();renderDevices()}
  };
+ if(scanSupported){nativeCast.scanDisplays();document.addEventListener('visibilitychange',()=>{if(!document.hidden)nativeCast.scanDisplays()})}
  }
 }
 if(isController){

@@ -67,6 +67,10 @@ try{
     if(await page.locator('#gbRespectContinue').isVisible())await page.locator('#gbRespectContinue').click();
     if(role==='controller'){
      await page.locator('#menuButton').click();assert.ok(await page.locator('#functionsMenu').isVisible());
+     await page.locator('#gbBrowserReceiver summary').evaluate(el=>el.parentElement.open=true);
+     assert.match(await page.locator('#gbReceiverUrl').inputValue(),/projection\.html\?controller=\d{5}$/);
+     await page.locator('#gbReceiverView').selectOption('book');
+     assert.match(await page.locator('#gbReceiverUrl').inputValue(),/book\.html\?controller=\d{5}$/);
      await page.locator('#gbThemeHub summary').first().click();
      await page.locator('#gbThemeHubEditor button').filter({hasText:'Enable golden corners'}).click();
      assert.equal(await page.locator('#gbThemeHubEditor-border').inputValue(),'gold');

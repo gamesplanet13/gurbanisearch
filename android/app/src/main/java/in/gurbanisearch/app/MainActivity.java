@@ -205,8 +205,49 @@ public class MainActivity extends SessionActivity {
             if (manager != null) manager.registerDisplayListener(this,new android.os.Handler(android.os.Looper.getMainLooper()));
         }
         private void event(String state,String detail,int id) {
-            if(!closed && isNearbyPage()) web.evaluateJavascript("window.gbWirelessState&&window.gbWirelessState("
-                +org.json.JSONObject.quote(state)+","+org.json.JSONObject.quote(detail)+","+id+")",null);
+            if(!closed && isNearbyPage()) {
+                web.evaluateJavascript("window.gbWirelessState&&window.gbWirelessState("
+                    +org.json.JSONObject.quote(state)+","+org.json.JSONObject.quote(detail)+","+id+")",null);
+                reportDisplays();
+            }
+        }
+        // Android negotiates the actual Miracast/DeX session. Virtual displays
+        // are not additional physical receivers. Report real presentation outputs.
+        private android.view.Display[] presentationDisplays() {
+            if(manager==null)return new android.view.Display[0];
+            return manager.getDisplays(android.hardware.display.DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
+        }
+        private void reportDisplays() {
+            if(closed||!isNearbyPage())return;
+            org.json.JSONArray list=new org.json.JSONArray();
+            for(android.view.Display d:presentationDisplays()){
+                if(!d.isValid()||d.getDisplayId()==android.view.Display.DEFAULT_DISPLAY)continue;
+                Screen s=screens.get(d.getDisplayId());
+                try{
+                    org.json.JSONObject item=new org.json.JSONObject();
+                    item.put("id",d.getDisplayId());item.put("name",d.getName());
+                    item.put("state",s==null?"available":s.ready?"ready":"loading");
+                    list.put(item);
+                }catch(org.json.JSONException ignored){}
+            }
+            web.evaluateJavascript("window.gbWirelessInventory&&window.gbWirelessInventory("+list.toString()+")",null);
+        }
+        @android.webkit.JavascriptInterface public void scanDisplays() {
+            runOnUiThread(()->{if(isNearbyPage()&&!closed)reportDisplays();});
+        }
+        @android.webkit.JavascriptInterface public void connectAllDisplays() {
+            runOnUiThread(()->{
+                if(!isNearbyPage()||closed)return;
+                int added=0;
+                for(android.view.Display d:presentationDisplays()){
+                    if(d.isValid()&&d.getDisplayId()!=android.view.Display.DEFAULT_DISPLAY&&!screens.containsKey(d.getDisplayId())){show(d);added++;}
+                }
+                if(added==0)event("waiting","No additional presentation display exposed by Android. Existing outputs are retained.",-1);
+                reportDisplays();
+            });
+        }
+        @android.webkit.JavascriptInterface public void openSystemCastSettings() {
+            runOnUiThread(()->{if(isNearbyPage()&&!closed)openCast();});
         }
         @android.webkit.JavascriptInterface public void connect() {
             runOnUiThread(()->{if(isNearbyPage()&&!closed)choose(true);});
@@ -236,19 +277,19 @@ public class MainActivity extends SessionActivity {
             screen.webView.evaluateJavascript("window.gbWirelessReceive&&window.gbWirelessReceive(JSON.parse("
                     +org.json.JSONObject.quote(json)+"))",null);
         }
-        void resume() { if(pending&&isNearbyPage())choose(false); }
+        void resume() { if(isNearbyPage()){reportDisplays();if(pending)choose(false);} }
         private void openCast() {
             pending=true;
-            event("waiting","Add another display in Cast / Smart View / Wireless DeX, then return. Android must expose it separately.",-1);
+            event("waiting","Connect a TV in Android Cast / Smart View / DeX or attach a wired display. Samsung may allow only one wireless session. Scan after returning.",-1);
             try{startActivity(new Intent(android.provider.Settings.ACTION_CAST_SETTINGS));}
             catch(android.content.ActivityNotFoundException ex){event("waiting","Use Quick Settings to connect a display, then return.",-1);}
         }
         private void choose(boolean openSettings) {
             if(closed||manager==null){event("error","Android display service unavailable.",-1);return;}
             if(picker!=null&&picker.isShowing())return;
-            android.view.Display[] displays=manager.getDisplays(android.hardware.display.DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
+            android.view.Display[] displays=presentationDisplays();
             java.util.List<android.view.Display> available=new java.util.ArrayList<>();
-            for(android.view.Display d:displays)if(!screens.containsKey(d.getDisplayId()))available.add(d);
+            for(android.view.Display d:displays)if(d.isValid()&&d.getDisplayId()!=android.view.Display.DEFAULT_DISPLAY&&!screens.containsKey(d.getDisplayId()))available.add(d);
             if(available.isEmpty()){
                 if(openSettings)openCast();
                 else if(screens.isEmpty())event("waiting","Connect a separate Android wireless display first.",-1);
@@ -267,7 +308,7 @@ public class MainActivity extends SessionActivity {
         }
         private void show(android.view.Display display) {
             final int id=display.getDisplayId();
-            if(closed||!display.isValid())return;
+            if(closed||!display.isValid()||id==android.view.Display.DEFAULT_DISPLAY)return;
             Screen existing=screens.get(id);
             if(existing!=null){if(existing.ready)event("ready",display.getName(),id);return;}
             final Screen next;
@@ -325,9 +366,9 @@ public class MainActivity extends SessionActivity {
             event("offline",old.display.getName()+" disconnected",id);
         }
         private void stopAll(){for(Integer id:new java.util.ArrayList<>(screens.keySet()))stop(id);}
-        @Override public void onDisplayAdded(int id){if(pending&&isNearbyPage())choose(false);}
-        @Override public void onDisplayChanged(int id){}
-        @Override public void onDisplayRemoved(int id){stop(id);}
+        @Override public void onDisplayAdded(int id){reportDisplays();if(pending&&isNearbyPage())choose(false);}
+        @Override public void onDisplayChanged(int id){reportDisplays();}
+        @Override public void onDisplayRemoved(int id){stop(id);reportDisplays();}
         void close(){closed=true;pending=false;if(picker!=null)picker.dismiss();stopAll();if(manager!=null)manager.unregisterDisplayListener(this);}
     }
 
