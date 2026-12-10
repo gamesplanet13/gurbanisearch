@@ -67,3 +67,52 @@ html.gb-plain-controller #wirelessCastCard{display:block;scroll-margin:8px;borde
 html.gb-plain-controller #wirelessCastCard .row{display:flex;flex-wrap:wrap;gap:5px}
 html.gb-plain-controller #wirelessCastCard select{max-width:100%;flex:1 1 130px}
 html.gb-plain-controller #wirelessCastStatus{font-size:11px;line-height:1.45}
+
+/* Phone-sized viewport: the entire controller fits; only the Shabad list scrolls.
+   Do not use a fixed guessed reading height: flex distributes actual available space. */
+@media (orientation:portrait) and (max-width:767px), (orientation:landscape) and (max-height:550px){
+ html.gb-plain-controller{--controller-header:35px;height:100%;min-height:0;overflow:hidden}
+ html.gb-plain-controller body{height:100vh;height:100dvh;height:var(--gb-phone-viewport,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden;font-size:12px}
+ html.gb-plain-controller header{position:relative;flex:0 0 auto;min-height:35px;padding:2px 5px;gap:4px}
+ html.gb-plain-controller header h1{font-size:13px;line-height:1.15}
+ html.gb-plain-controller #menuButton,html.gb-plain-controller #wirelessCastShortcut{min-height:30px;min-width:30px;padding:3px 5px}
+ html.gb-plain-controller #menuButton{font-size:19px}
+ html.gb-plain-controller #wirelessCastShortcut{font-size:11px}
+ html.gb-plain-controller main{flex:1 1 0;min-height:0;height:auto;max-height:none;overflow:hidden;margin:2px 0;padding:0 3px;gap:3px;align-items:stretch}
+ html.gb-plain-controller #searchCard,html.gb-plain-controller #shabadCard{padding:4px;margin:0;border-radius:7px}
+ html.gb-plain-controller #searchCard h2{font-size:11px;margin:0 0 2px;line-height:1.2}
+ html.gb-plain-controller #searchCard :is(.controller-filters,.controller-query){gap:3px;margin:2px 0}
+ html.gb-plain-controller #searchCard :is(select,input,button){font-size:12px;min-height:30px;padding:3px 4px}
+ html.gb-plain-controller #searchCard #search{font-size:17px;min-width:30px}
+ html.gb-plain-controller #controllerReading{flex:1 1 0;min-height:0;height:100%;overflow:hidden;display:flex;flex-direction:column}
+ html.gb-plain-controller #shabadCard{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ html.gb-plain-controller #shabadCard>.row{flex:0 0 auto;gap:3px;margin:2px 0}
+ html.gb-plain-controller #shabadCard>div:first-child h2{font-size:11px;line-height:1.2}
+ html.gb-plain-controller #shabadCard .icon-btn{min-width:30px;min-height:28px;font-size:15px;padding:2px 4px}
+ html.gb-plain-controller #shabadCard #lines{flex:1 1 0;height:auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+ html.gb-plain-controller #lines .item{padding:2px;margin:1px 0;border-radius:4px}
+ html.gb-plain-controller #lines .item>button:first-child{width:calc(100% - 34px)!important;padding:2px!important}
+ html.gb-plain-controller #lines .verse{font-size:clamp(15px,4.05vw,19px);line-height:1.34}
+ html.gb-plain-controller #lines .markMain{min-height:26px;min-width:26px;font-size:15px;margin-left:2px;padding:2px 4px!important}
+ html.gb-plain-controller #readingNavigator{flex:0 0 auto;margin:1px 0;max-height:24%;overflow:auto}
+ html.gb-plain-controller #readingNavigator :is(.row,div){margin-top:1px;margin-bottom:1px}
+ html.gb-plain-controller #mainLabel{font-size:9px}
+ html.gb-plain-controller #controllerBottomControls{justify-content:space-between;flex-wrap:wrap}
+ html.gb-plain-controller #controllerBottomControls #mainLine{order:-2}
+ html.gb-plain-controller #controllerBottomControls #mainLabel{order:-1;flex:1 1 28px;min-width:0}
+ html.gb-plain-controller footer.gp-credit{flex:0 0 auto;margin:0;padding:1px 3px 2px;font-size:8px;line-height:1.1}
+ html.gb-plain-controller #functionsMenu{top:var(--gb-phone-header,35px)!important;max-height:calc(var(--gb-phone-viewport,100dvh) - var(--gb-phone-header,35px) - 5px)!important}
+ html.gb-plain-controller #onscreenKeyboard{max-height:32dvh;overflow:auto}
+}
+@media (orientation:portrait) and (max-width:767px){
+ html.gb-plain-controller main{display:flex;flex-direction:column}
+ html.gb-plain-controller #searchColumn{flex:0 0 auto;width:100%;min-height:0;max-height:48%;overflow:auto}
+ html.gb-plain-controller #controllerReading{height:auto;width:100%}
+}
+@media (orientation:landscape) and (max-height:550px){
+ html.gb-plain-controller main{display:grid;grid-template-columns:minmax(180px,39%) minmax(0,1fr)}
+ html.gb-plain-controller #searchColumn{height:100%;min-height:0;max-height:100%;overflow:auto}
+ html.gb-plain-controller #lines .verse{font-size:clamp(15px,2.3vw,19px)}
+}
+
+html.gb-plain-controller #shabadCard>.row[hidden]{display:none!important}

@@ -140,7 +140,7 @@ html.display-picker main{display:block;padding:0;margin:0}
 html.display-picker #searchColumn>section:not(#searchCard),html.display-picker #searchCard details{display:none!important}
 html.display-picker #searchCard{margin:0;border:0;border-radius:0}
 html.display-picker body{background:#101827}
-</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261252"><link rel="stylesheet" href="gurbani-royal-theme.css?v=20261258"><script src="gurbani-royal-theme.js?v=20261258"></script><link rel="icon" type="image/png" href="assets/brand/app-icons/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261255"><script src="gurbani-brand.js?v=20261259" defer></script><script src="gurbani-popup.js?v=20261259" defer></script><link rel="stylesheet" href="gurbani-controller-compact.css?v=20261260"></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
+</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261252"><link rel="stylesheet" href="gurbani-royal-theme.css?v=20261258"><script src="gurbani-royal-theme.js?v=20261258"></script><link rel="icon" type="image/png" href="assets/brand/app-icons/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261255"><script src="gurbani-brand.js?v=20261259" defer></script><script src="gurbani-popup.js?v=20261259" defer></script><link rel="stylesheet" href="gurbani-controller-compact.css?v=20261261"></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
   <div class="gb-respect-card">
     <div class="gb-respect-hands" aria-hidden="true">🙏</div>
     <h1 id="gbRespectTitle">ਸਤਿਕਾਰ ਸਹਿਤ ਬੇਨਤੀ</h1>
@@ -3109,6 +3109,25 @@ if(isController){
  $('keyboardToggle').addEventListener('click',()=>{menu(false);if(keyboardOpen)$('query').focus();});
  $('onscreenKeyboard').prepend($('keyboard'));modeRow.remove();
  $('shabadCard').parentElement.id='controllerReading';
+ const bottom=$('previous').parentElement;bottom.id='controllerBottomControls';
+ const mainRow=$('mainLine').parentElement,mainButton=$('mainLine'),mainLabel=$('mainLabel');
+ // Keep all existing handlers and desktop placement; move the same nodes on phone screens.
+ const mobileLayout=matchMedia('(orientation:portrait) and (max-width:767px), (orientation:landscape) and (max-height:550px)');
+ function fitControllerViewport(){
+  const phone=mobileLayout.matches;
+  if(phone){bottom.prepend(mainButton,mainLabel);mainRow.hidden=true;}
+  else{mainRow.append(mainButton,mainLabel);mainRow.hidden=false;}
+  const root=document.documentElement;
+  const vh=window.visualViewport?.height||innerHeight;
+  root.style.setProperty('--gb-phone-viewport',Math.round(vh)+'px');
+  root.style.setProperty('--gb-phone-header',Math.ceil(document.querySelector('header').getBoundingClientRect().height)+'px');
+ }
+ mobileLayout.addEventListener?.('change',fitControllerViewport);
+ window.addEventListener('resize',fitControllerViewport);
+ window.visualViewport?.addEventListener('resize',fitControllerViewport);
+ fitControllerViewport();
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{document.documentElement.style.setProperty('--gb-phone-header',Math.ceil(document.querySelector('header').getBoundingClientRect().height)+'px')}).observe(document.querySelector('header'));
+
  controllerPopup=document.createElement('dialog');controllerPopup.id='controllerPopup';controllerPopup.setAttribute('aria-labelledby','controllerPopupTitle');
  controllerPopup.innerHTML='<div class="controller-popup-head"><h2 id="controllerPopupTitle"></h2><button id="controllerPopupClose" type="button" aria-label="Close popup">✕</button></div><div id="controllerPopupBody"></div>';
  document.body.append(controllerPopup);
