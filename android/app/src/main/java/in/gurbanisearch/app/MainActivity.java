@@ -83,8 +83,22 @@ public class MainActivity extends SessionActivity {
         String startUrl = SITE + startPage + "?app=" + BuildConfig.VERSION_CODE
                 + (tvProjection && !displayControl ? "&display=tv" : "")
                 + (displayControl ? "&localControl=1" : "");
-        if ("controller".equals(BuildConfig.ROLE) || "book".equals(BuildConfig.ROLE)
-                || "projection".equals(BuildConfig.ROLE) || "camera".equals(BuildConfig.ROLE)) bundledPageUrl = startUrl;
+        if ("searcher".equals(BuildConfig.ROLE)) {
+            bundledPageUrl = SITE + "index.html?app=" + BuildConfig.VERSION_CODE + "&view=searcher";
+        } else if ("controller".equals(BuildConfig.ROLE) || "book".equals(BuildConfig.ROLE)
+                || "projection".equals(BuildConfig.ROLE) || "camera".equals(BuildConfig.ROLE)) {
+            bundledPageUrl = startUrl;
+        }
+        if (bundledPageUrl != null && Build.VERSION.SDK_INT >= 24) {
+            android.webkit.ServiceWorkerController.getInstance().setServiceWorkerClient(
+                    new android.webkit.ServiceWorkerClient() {
+                        @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                            Uri uri = request.getUrl();
+                            return isTrustedOrigin(uri) && "GET".equals(request.getMethod())
+                                    ? bundledResource(uri) : null;
+                        }
+                    });
+        }
         web.setWebViewClient(new WebViewClient() {
             private void showRetry() {
                 web.setVisibility(View.GONE);
@@ -160,7 +174,7 @@ public class MainActivity extends SessionActivity {
         });
         wifiDiscovery = new WifiDiscovery(this, web, launchRole);
         web.addJavascriptInterface(wifiDiscovery, "GurbaniWifi");
-        if (bundledPageUrl != null && !"camera".equals(BuildConfig.ROLE)) {
+        if (bundledPageUrl != null && !"camera".equals(BuildConfig.ROLE) && !"searcher".equals(BuildConfig.ROLE)) {
             nearby = new NearbyDisplays(this, web, launchRole);
             web.addJavascriptInterface(nearby, "GurbaniNearby");
         }
@@ -336,7 +350,8 @@ public class MainActivity extends SessionActivity {
             web.loadUrl(SITE + startPage + "?app=" + BuildConfig.VERSION_CODE);
             return;
         }
-        try (java.io.InputStream stream = getAssets().open("web/" + startPage);
+        String assetPage = "searcher".equals(BuildConfig.ROLE) ? "index.html" : startPage;
+        try (java.io.InputStream stream = getAssets().open("web/" + assetPage);
                 java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream()) {
             byte[] buffer = new byte[8192];
             int count;

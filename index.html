@@ -2289,7 +2289,14 @@ if(!isSearcher){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleDatabaseSync(400)});
 }
 $('offlineRefresh').addEventListener('click',refreshSourcesAvailability);
-if(!isDisplayPicker&&!window.GurbaniNearby&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(e=>console.warn('Offline app-shell cache unavailable',e))}
+if('serviceWorker' in navigator){
+ if(window.GurbaniDisplayTools){
+  // Older Searcher APKs registered the website worker, which can serve stale pages.
+  navigator.serviceWorker.getRegistration('./').then(registration=>registration?.unregister()).catch(()=>{});
+ }else if(!isDisplayPicker){
+  navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(e=>console.warn('Offline app-shell cache unavailable',e));
+ }
+}
 $('query').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('search').click()}};
 const KB_LAYOUT={
  en:['qwertyuiop','asdfghjkl','zxcvbnm'],
@@ -2646,6 +2653,24 @@ $('nitnem').onclick=async()=>{
 
 $('anandSix').onclick=()=>loadCanonicalBani('anand');$('sukhmani').onclick=()=>loadCanonicalBani('sukhmani');$('sehaj').onclick=()=>loadAng(stored('gb-sehaj-ang',1));$('angSearch').onclick=()=>loadAng($('angInput').value);$('prevAng').onclick=()=>loadAng((readingAng||Number($('angInput').value)||1)-1);$('nextAng').onclick=()=>loadAng((readingAng||Number($('angInput').value)||1)+1);
 const fullShabadOfflineMessage='ਪੂਰਾ ਸ਼ਬਦ ਹਾਲੇ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਇਆ। · Finish the one-time offline Shabad download in Gurbani Database.';
+async function bundledHistoryReading(entry){
+ const bundle=await bundledText.manifest;
+ const query=normalizeOfflineText(entry?.title);
+ if(!bundle||!query)return null;
+ const source=Object.keys(bundle.sources).find(key=>GurbaniLayout.sourceAbbreviation(key)===entry.sourceCode);
+ if(!source)return null;
+ const results=await searchBundledSource(source,query,'2',60);
+ const matches=results.filter(item=>normalizeOfflineText(verse(item.row))===query&&(!entry.matchAng||item.ang===entry.matchAng));
+ const groups=new Map();
+ for(const item of matches){
+  const record=item.kind==='ang'?await bundledText.ang(item.ang):await bundledText.pack(item.key);
+  const row=(record?.page||record?.lines)?.[item.index];
+  if(row?.shabadId)groups.set(row.shabadId,{row,item});
+ }
+ if(groups.size!==1)return null;
+ const {row,item}=groups.values().next().value;
+ return item.kind==='ang'?savedAngShabad(item.ang,row):bundledText.shabad(row.shabadId);
+}
 async function openShabad(x,fromHistory=false,savedEntry=null,loadSavedShabad=null){
  const n=sid(x);if(!n)return status('No shabad ID available');
  const nonce=++searchNonce,url='https://api.banidb.com/v2/shabads/'+encodeURIComponent(n);
@@ -2666,6 +2691,8 @@ async function openShabad(x,fromHistory=false,savedEntry=null,loadSavedShabad=nu
     if(row)d=await savedAngShabad(ang,row);
    }
   }
+  if(!d&&savedEntry)d=await bundledHistoryReading(savedEntry).catch(()=>null);
+  if(nonce!==searchNonce)return;
   if(!d)d=await loadJson(url);
   if(!Array.isArray(verses(d))||!verses(d).length)throw Error('No verses returned');
   if(nonce!==searchNonce)return;
