@@ -1,6 +1,7 @@
 /* Games Planet Gurbani — offline app shell. Search corpus stored in IndexedDB by Controller. */
-const VERSION='gurbani-shell-20261261-phone-fit';
+const VERSION='gurbani-shell-20261262-approved-welcome-loader';
 const CORE=[
+ './assets/brand/welcome/controller_portrait.png','./assets/brand/welcome/controller_landscape.png','./assets/brand/welcome/searcher_portrait.png','./assets/brand/welcome/searcher_landscape.png','./assets/brand/welcome/granth_view_portrait.png','./assets/brand/welcome/granth_view_landscape.png','./assets/brand/welcome/projection_portrait.png','./assets/brand/welcome/projection_landscape.png','./assets/brand/welcome/camera_portrait.png','./assets/brand/welcome/camera_landscape.png','./assets/brand/welcome/sangat_portrait.png','./assets/brand/welcome/sangat_landscape.png',
  './gurbani-controller-compact.css',
  './theme-preview.html',
  './assets/brand/floral/ref-vine-gold.svg','./assets/brand/floral/ref-vine-silver.svg','./assets/brand/floral/ref-vine-multi.svg','./assets/brand/floral/ref-rose-gold.svg','./assets/brand/floral/ref-rose-silver.svg','./assets/brand/floral/ref-rose-multi.svg','./assets/brand/floral/ref-scroll-gold.svg','./assets/brand/floral/ref-scroll-silver.svg','./assets/brand/floral/ref-scroll-multi.svg','./assets/brand/floral/ref-colour-gold.svg','./assets/brand/floral/ref-colour-silver.svg','./assets/brand/floral/ref-colour-multi.svg','./assets/brand/floral/ref-print-gold.svg','./assets/brand/floral/ref-print-silver.svg','./assets/brand/floral/ref-print-multi.svg',

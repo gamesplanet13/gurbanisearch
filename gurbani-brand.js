@@ -89,9 +89,9 @@ function showAppSplash(){
  if(!labels||window.parent!==window||params.has('displaySearch')||params.has('localControl')||params.has('wireless')||params.get('display')==='tv'&&params.has('wirelessId')||path==='searcher.html'){
   showRespectWelcome();return;
  }
- var key='gb-splash-20261249-'+splashRole;
+ var key='gb-splash-approved-v1-'+splashRole;
  try{if(sessionStorage.getItem(key)){showRespectWelcome();return;}sessionStorage.setItem(key,'shown');}catch(_){}
- var splash=document.createElement('div');splash.className='gb-app-splash';splash.setAttribute('role','status');
+ var splash=document.createElement('div');splash.className='gb-app-splash';splash.setAttribute('role','status');splash.setAttribute('aria-label','Welcome · '+labels[1]);
  var frame=document.createElement('div');frame.className='gb-splash-frame';
  var welcome=document.createElement('div');welcome.className='gb-splash-welcome';
  function txt(tag,klass,lang,value){var n=document.createElement(tag);n.className=klass;n.lang=lang;n.textContent=value;return n;}
@@ -108,7 +108,36 @@ function showAppSplash(){
  title.append(txt('h1','gb-splash-pa','pa',labels[0]),txt('p','gb-splash-en','en',labels[1]));
  details.append(title,txt('p','gb-splash-purpose-pa','pa',labels[2]),txt('p','gb-splash-purpose-en','en',labels[3]));
  frame.append(welcome,art,details);splash.append(frame);document.body.append(splash);
- window.setTimeout(function(){splash.remove();showRespectWelcome();},2100);
+ // The approved PNGs are full artwork, not launcher icons. Preserve every pixel and
+ // select the dedicated orientation, including rotation during the launch screen.
+ var artworkName=splashRole==='book'?'granth_view':splashRole;
+ var approved=document.createElement('div');approved.className='gb-approved-welcome';
+ var fullImage=document.createElement('img');fullImage.alt='';fullImage.decoding='async';
+ approved.append(fullImage);splash.append(approved);
+ var correction=null;
+ if(splashRole==='projection'){
+  correction=document.createElement('div');correction.className='gb-approved-projection-correction';correction.lang='pa';
+  for(var line of ['ੴ ਸਤਿ ਨਾਮੁ','ਕਰਤਾ ਪੁਰਖੁ','ਨਿਰਭਉ ਨਿਰਵੈਰੁ ॥']){var part=document.createElement('span');part.textContent=line;correction.append(part);}
+  approved.append(correction);
+ }
+ var orientation=window.matchMedia('(orientation: landscape)');
+ var generation=0,shown=false,closed=false,endTimer;
+ function finish(){if(closed)return;closed=true;clearTimeout(endTimer);orientation.removeEventListener?.('change',selectArtwork);splash.remove();showRespectWelcome();}
+ function selectArtwork(){
+  var stamp=++generation,landscape=orientation.matches,orientationName=landscape?'landscape':'portrait';
+  var image=new Image();image.onload=function(){
+   if(closed||stamp!==generation)return;
+   var valid=landscape?image.naturalWidth===1920&&image.naturalHeight===1080:image.naturalWidth===1080&&image.naturalHeight===1920;
+   if(!valid)return;
+   approved.dataset.orientation=orientationName;fullImage.src=image.src;
+   splash.classList.add('gb-approved-ready');
+   if(!shown){shown=true;clearTimeout(endTimer);endTimer=setTimeout(finish,2100);}
+  };
+  image.onerror=function(){if(stamp===generation)splash.classList.remove('gb-approved-ready');};
+  image.src='assets/brand/welcome/'+artworkName+'_'+orientationName+'.png';
+ }
+ orientation.addEventListener?.('change',selectArtwork);
+ endTimer=setTimeout(finish,2100);selectArtwork();
 }
 scan(document);
 showAppSplash();
