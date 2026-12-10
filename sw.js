@@ -1,5 +1,5 @@
 /* Games Planet Gurbani — offline app shell. Search corpus stored in IndexedDB by Controller. */
-const VERSION='gurbani-shell-20261259-controller-compact';
+const VERSION='gurbani-shell-20261260-cast-shortcut';
 const CORE=[
  './gurbani-controller-compact.css',
  './theme-preview.html',

@@ -59,3 +59,11 @@ html.gb-plain-controller #controllerPopup #historyCard .historyItem{font-size:15
  html.gb-plain-controller #shabadCard .icon-btn{min-width:40px;min-height:38px}
  html.gb-plain-controller #controllerPopup{width:min(82vw,900px)}
 }
+
+html.gb-plain-controller #wirelessCastShortcut{flex:0 0 auto;min-height:34px;font-size:12px;padding:4px 7px;white-space:nowrap;background:#28486b;color:#fff}
+#wirelessCastShortcut[hidden],#wirelessCastDisconnect[hidden]{display:none!important}
+html.gb-plain-controller header h1{flex:1;min-width:0}
+html.gb-plain-controller #wirelessCastCard{display:block;scroll-margin:8px;border:1px solid #59758e;padding:8px;margin:4px 0 9px;border-radius:8px}
+html.gb-plain-controller #wirelessCastCard .row{display:flex;flex-wrap:wrap;gap:5px}
+html.gb-plain-controller #wirelessCastCard select{max-width:100%;flex:1 1 130px}
+html.gb-plain-controller #wirelessCastStatus{font-size:11px;line-height:1.45}

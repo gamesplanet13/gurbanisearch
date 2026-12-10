@@ -140,7 +140,7 @@ html.display-picker main{display:block;padding:0;margin:0}
 html.display-picker #searchColumn>section:not(#searchCard),html.display-picker #searchCard details{display:none!important}
 html.display-picker #searchCard{margin:0;border:0;border-radius:0}
 html.display-picker body{background:#101827}
-</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261252"><link rel="stylesheet" href="gurbani-royal-theme.css?v=20261258"><script src="gurbani-royal-theme.js?v=20261258"></script><link rel="icon" type="image/png" href="assets/brand/app-icons/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261255"><script src="gurbani-brand.js?v=20261259" defer></script><script src="gurbani-popup.js?v=20261259" defer></script><link rel="stylesheet" href="gurbani-controller-compact.css?v=20261259"></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
+</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261252"><link rel="stylesheet" href="gurbani-royal-theme.css?v=20261258"><script src="gurbani-royal-theme.js?v=20261258"></script><link rel="icon" type="image/png" href="assets/brand/app-icons/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261255"><script src="gurbani-brand.js?v=20261259" defer></script><script src="gurbani-popup.js?v=20261259" defer></script><link rel="stylesheet" href="gurbani-controller-compact.css?v=20261260"></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
   <div class="gb-respect-card">
     <div class="gb-respect-hands" aria-hidden="true">🙏</div>
     <h1 id="gbRespectTitle">ਸਤਿਕਾਰ ਸਹਿਤ ਬੇਨਤੀ</h1>
@@ -163,7 +163,7 @@ html.display-picker body{background:#101827}
   <div class="row install-actions"><button id="installRetry" class="primary" hidden>↻ Retry / Resume</button><button id="installRefresh">↻ Recheck Storage</button></div>
   <p id="installOtherSources" class="small">Dasam Granth · Bhai Gurdas Ji · Bhai Nand Lal Ji: Checking GitHub source packs…</p>
  </div>
-</div><header><h1>ੴ Gurbani Searching Control</h1><button id="desktopPreviewToggle" aria-controls="desktopPreview" aria-expanded="false" hidden>Live Preview</button><button id="menuButton" class="icon-btn" title="Functions and connected devices" aria-label="Open functions" aria-expanded="false">☰</button></header>
+</div><header><h1>ੴ Gurbani Searching Control</h1><button id="desktopPreviewToggle" aria-controls="desktopPreview" aria-expanded="false" hidden>Live Preview</button><button id="wirelessCastShortcut" type="button" title="Screen Mirror / Cast" aria-label="Screen Mirror / Cast" hidden>▣ Cast</button><button id="menuButton" class="icon-btn" title="Functions and connected devices" aria-label="Open functions" aria-expanded="false">☰</button></header>
 <nav id="searcherToolbar" class="searcher-toolbar" aria-label="Gurbani Searcher" hidden>
  <div id="searcherActions">
   <button id="searcherScreenShortcut" type="button" aria-label="ਸਕ੍ਰੀਨ ਜੋੜੋ · Connect screens" title="ਸਕ੍ਰੀਨ ਜੋੜੋ · Connect screens">▣</button>
@@ -3041,18 +3041,30 @@ if(!isSearcher){
   }
  }
 }
-if(!isSearcher&&!isDisplayPicker&&window.GurbaniWireless){
- const area=document.createElement('div');area.className='device';
- const title=document.createElement('strong');title.textContent='Wireless TVs · Miracast / Smart View / DeX';
- const note=document.createElement('p');note.className='small';note.textContent='Connect multiple TVs if Android exposes separate displays. No TV app required for these displays.';
+if(isController){
+ const nativeCast=window.GurbaniWireless;
+ const canNativeCast=!!nativeCast&&typeof nativeCast.connect==='function';
+ const area=document.createElement('section');area.id='wirelessCastCard';area.className='device';area.setAttribute('aria-label','Screen Mirror / Cast');
+ const title=document.createElement('strong');title.textContent='Screen Mirror / Cast · Miracast / Smart View / DeX';
+ const note=document.createElement('p');note.className='small';note.id='wirelessCastStatus';note.setAttribute('role','status');note.textContent=canNativeCast?'Connect a wireless TV without installing a TV app. Android must expose a separate display.':'Browser mode: open the Android Controller app to connect a separate wireless TV. A browser cannot directly open Android Smart View / Miracast.';
  const row=document.createElement('div');row.className='row';
- const mode=document.createElement('select');mode.setAttribute('aria-label','Default view for new wireless TV');
+ const mode=document.createElement('select');mode.id='wirelessCastView';mode.setAttribute('aria-label','Default view for new wireless TV');
  for(const [value,label] of [['projection','Projection View'],['book','Granth View']])mode.append(new Option(label,value));
- const connect=document.createElement('button');connect.textContent='Add / Connect Wireless TV';
- const disconnect=document.createElement('button');disconnect.textContent='Disconnect All Wireless TVs';disconnect.disabled=true;
- connect.onclick=()=>window.GurbaniWireless.connect();
- disconnect.onclick=()=>window.GurbaniWireless.disconnect();
- row.append(mode,connect,disconnect);area.append(title,row,note);$('connectCard').append(area);
+ const connect=document.createElement('button');connect.id='wirelessCastConnect';connect.type='button';connect.className='primary';connect.textContent=canNativeCast?'Add / Connect Wireless TV':'Android Controller APK';
+ const disconnect=document.createElement('button');disconnect.id='wirelessCastDisconnect';disconnect.type='button';disconnect.textContent='Disconnect All Wireless TVs';disconnect.disabled=true;
+ mode.value=stored('gb-wireless-default-view','projection')==='book'?'book':'projection';
+ mode.onchange=()=>put('gb-wireless-default-view',mode.value);
+ connect.onclick=async()=>{
+  if(canNativeCast){try{nativeCast.connect()}catch(e){note.textContent='Could not open Android Cast settings. '+e.message}return}
+  try{const r=await fetch('android-updates.json',{cache:'no-store'});if(!r.ok)throw Error('Update lookup failed');const manifest=await r.json(),url=new URL(manifest.controller.apkUrl,location.href);if(url.origin!==location.origin||!url.pathname.endsWith('.apk'))throw Error('Invalid APK link');location.href=url.href;}
+  catch(e){note.textContent='Android Controller download unavailable. Open your installed Android Controller app.';}
+ };
+ disconnect.onclick=()=>{if(canNativeCast)nativeCast.disconnect()};
+ row.append(mode,connect,disconnect);disconnect.hidden=!canNativeCast;
+ area.append(title,row,note);$('connectCard').prepend(area);
+ const shortcut=$('wirelessCastShortcut');shortcut.hidden=false;
+ shortcut.onclick=()=>{menu(true);area.scrollIntoView({block:'nearest'});mode.focus({preventScroll:true})};
+ if(canNativeCast){
  const count=()=>[...connections.keys()].filter(isWirelessKey).length;
  const keyFor=id=>Number.isInteger(id)&&id>=0?wirelessKey+':'+id:wirelessKey;
  window.gbWirelessState=(state,detail,id)=>{
@@ -3086,6 +3098,7 @@ if(!isSearcher&&!isDisplayPicker&&window.GurbaniWireless){
   else if(m.type==='poh-layout-changed'&&m.token===myToken&&['normal','top','bottom','left','right'].includes(m.layout)){deviceSettings(key).pohLayout=m.layout;if(typeof m.enabled==='boolean')deviceSettings(key).pohEnabled=m.enabled;persistDeviceSettings();renderDevices()}
   else if(m.type==='poh-only-changed'&&m.token===myToken&&typeof m.only==='boolean'){deviceSettings(key).pohOnly=m.only;persistDeviceSettings();renderDevices()}
  };
+ }
 }
 if(isController){
  const source=$('corpusSource'),filters=source.parentElement,modeRow=$('searchType').parentElement,queryRow=$('query').parentElement;
@@ -3115,6 +3128,7 @@ if(isController){
 }
 renderDevices();start();
 if(new URLSearchParams(location.search).get('menu')==='1'){menu(true);}
+if(isController&&new URLSearchParams(location.search).get('cast')==='1')$('wirelessCastShortcut').click();
 </script><script src="gurbani-desktop-fullscreen.js?v=5" defer></script></body></html>
 
 
