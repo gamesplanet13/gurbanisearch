@@ -124,6 +124,6 @@ html.gb-book #panel[hidden],#functionsMenu[hidden],#sangatSettings[hidden]{displ
 @font-face{font-family:"Sant Lipi Gurbani";src:url("assets/fonts/SantLipi-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}
 .gb-splash-projection-art{position:relative;min-height:0;width:min(100%,48vh,480px);aspect-ratio:1;max-height:100%;align-self:center}
 .gb-splash-projection-art .gb-splash-art{width:100%;height:100%;max-height:none;display:block}
-.gb-splash-projection-screen{position:absolute;left:43%;top:32%;width:32%;height:18%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:linear-gradient(#fff8df,#f1dfaa);color:#071d4b;font-family:"Sant Lipi Gurbani","Noto Sans Gurmukhi",sans-serif;line-height:1.03;font-size:clamp(9px,2.5vh,24px);border:1px solid #bf9449}
+.gb-splash-projection-screen{position:absolute;left:46%;top:35%;width:32.5%;height:16.5%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:linear-gradient(#fff8df,#f1dfaa);color:#071d4b;font-family:"Sant Lipi Gurbani","Noto Sans Gurmukhi",sans-serif;line-height:1.03;font-size:clamp(9px,2.5vh,24px);border:1px solid #bf9449}
 .gb-splash-onkar{font-size:1.4em;font-weight:600}.gb-splash-projection-verse{font-size:.58em;white-space:nowrap}
 @media(orientation:landscape){.gb-splash-projection-art{width:min(100%,62vh,640px)}}

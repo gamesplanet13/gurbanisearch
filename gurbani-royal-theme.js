@@ -5,7 +5,7 @@ const choices={
  background:[['default','ਮੌਜੂਦਾ · Original'],['blue','Golden Blue'],['black','Golden Black'],['red','Golden Red'],['orange','Golden Orange'],['gold','Golden'],['silver','Silver']],
  text:[['default','Auto / Original'],['gold','Golden'],['white','White'],['black','Black'],['silver','Silver']],
  border:[['default','Original / No added border'],['gold','ਸੁਨਹਿਰੀ ਫੁੱਲਦਾਰ · Golden ornamental'],['silver','Silver ornamental']],
- font:[['default','ਮੌਜੂਦਾ · Original'],['sant','ਸੰਤ ਲਿਪੀ · Sant Lipi (traditional Gurbani)']]
+ font:[['default','ਮੌਜੂਦਾ · Original'],['sant','ਸੰਤ ਲਿਪੀ · Sant Lipi (traditional Gurbani)'],['tiro','ਪੁਰਾਤਨ ਛਪਾਈ · Tiro Gurmukhi (print style)']]
 };
 function normalize(raw){
  const result={...defaults};
@@ -59,7 +59,7 @@ function install(container, role, surfaces, rerender){
   if(el){el.classList.add('gb-royal-surface');paint(el,config);}
   paint(preview,config);for(const key of Object.keys(defaults))fields[key].value=config[key];
   schedule();
-  if(config.font==='sant'&&document.fonts){document.fonts.load('400 24px "Sant Lipi Gurbani"','ੴ ਸਤਿ ਨਾਮੁ').then(()=>{window.dispatchEvent(new Event('resize'));schedule()}).catch(()=>{});}
+  if(config.font!=='default'&&document.fonts){document.fonts.load('400 24px "'+(config.font==='tiro'?'Tiro Gurbani Print':'Sant Lipi Gurbani')+'"','ੴ ਸਤਿ ਨਾਮੁ').then(()=>{window.dispatchEvent(new Event('resize'));schedule()}).catch(()=>{});}
  }
  window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,{passive:true});
  for(const el of Object.values(surfaces))if(el)el.addEventListener('scroll',schedule,{passive:true});

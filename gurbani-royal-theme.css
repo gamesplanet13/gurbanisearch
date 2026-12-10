@@ -24,3 +24,6 @@
 html body #book.gb-royal-surface:not([data-royal-border="default"]),html body #bookAlternate.gb-royal-surface:not([data-royal-border="default"]){padding-left:max(24px,var(--gb-left,16px))!important;padding-right:max(24px,var(--gb-right,16px))!important;border-left-color:transparent;border-right-color:transparent}
 html body #stage.gb-royal-surface:not([data-royal-border="default"]),html body #singleProjection.gb-royal-surface:not([data-royal-border="default"]){padding-left:max(26px,5vw)!important;padding-right:max(26px,5vw)!important}
 @media(max-height:450px){.gb-royal-frame{box-shadow:inset 0 0 0 2px var(--royal-shadow),inset 0 0 0 4px var(--royal-shine)}.gb-royal-frame:after{inset:8px}.gb-royal-corner.tl,.gb-royal-corner.tr{top:4px}.gb-royal-corner.bl,.gb-royal-corner.br{bottom:4px}}
+
+@font-face{font-family:"Tiro Gurbani Print";src:url("assets/fonts/TiroGurmukhi-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0A00-0A7F,U+0964-0965}
+.gb-royal-surface[data-royal-font="tiro"] :is(#lines,#alternateLines,.heading,.alt-book-heading,#verse,#singleVerse,#punjabiMeaning,#singleGurmukhiMeaning),.gb-royal-preview[data-royal-font="tiro"]{font-family:"Tiro Gurbani Print",system-ui,"Noto Sans Gurmukhi",sans-serif!important}

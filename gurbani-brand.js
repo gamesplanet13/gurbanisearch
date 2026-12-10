@@ -69,7 +69,7 @@ var splashTitles={
  controller:['ਗੁਰਬਾਣੀ ਕੰਟਰੋਲਰ','Gurbani Controller','ਗੁਰਬਾਣੀ ਅਤੇ ਡਿਸਪਲੇ ਦਾ ਮੁੱਖ ਕੰਟਰੋਲ','Control Gurbani and connected displays'],
  searcher:['ਗੁਰਬਾਣੀ ਖੋਜ','Gurbani Searcher','ਗੁਰਬਾਣੀ ਵਿੱਚੋਂ ਸ਼ਬਦ ਲੱਭੋ ਅਤੇ ਪੜ੍ਹੋ','Search and read Gurbani'],
  book:['ਗ੍ਰੰਥ ਦਰਸ਼ਨ','Granth View','ਗੁਰਬਾਣੀ ਦੀਆਂ ਪੰਕਤੀਆਂ ਦਾ ਗ੍ਰੰਥ ਦਰਸ਼ਨ','Read and follow the selected Shabad'],
- projection:['ਗੁਰਬਾਣੀ ਪ੍ਰੋਜੈਕਸ਼ਨ','Gurbani Projection','ਸੰਗਤ ਲਈ ਗੁਰਬਾਣੀ ਅਤੇ ਸਮਾਗਮਾਂ ਦਾ ਪ੍ਰੋਜੈਕਸ਼ਨ','Display Gurbani and samagam information'],
+ projection:['ਗ੍ਰੰਥ ਪ੍ਰੋਜੈਕਸ਼ਨ','Granth Projection','ਸੰਗਤ ਲਈ ਗੁਰਬਾਣੀ ਅਤੇ ਸਮਾਗਮਾਂ ਦਾ ਪ੍ਰੋਜੈਕਸ਼ਨ','Display Gurbani and samagam information'],
  camera:['ਗੁਰਬਾਣੀ ਖੋਜ ਕੈਮਰਾ','Gurbani Searching Camera','ਕੀਰਤਨ ਦਾ ਲਾਈਵ ਕੈਮਰਾ ਦ੍ਰਿਸ਼ ਸਾਂਝਾ ਕਰੋ','Share a live camera feed'],
  sangat:['ਸੰਗਤ ਦਰਸ਼ਨ','Sangat View','ਆਪਣੇ ਫ਼ੋਨ ਉੱਤੇ ਚੱਲ ਰਿਹਾ ਸ਼ਬਦ ਪੜ੍ਹੋ','Follow the live Shabad on your phone']
 };

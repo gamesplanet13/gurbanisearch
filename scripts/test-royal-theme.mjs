@@ -12,3 +12,8 @@ assert.match(read('gurbani-brand.js'),/gb-splash-onkar','pa','ੴ'/);
 assert.equal(fs.readFileSync(new URL('../assets/fonts/SantLipi-VF.woff2',import.meta.url)).subarray(0,4).toString(),'wOF2');
 assert.match(read('assets/fonts/SantLipi-LICENSE.txt'),/SIL OPEN FONT LICENSE/);
 console.log('Royal theme options, default restoration, Unicode splash and offline font verified');
+
+assert.equal(T.normalize({font:'tiro'}).font,'tiro');
+assert.equal(T.choices.font.length,3);
+assert.ok(fs.existsSync(new URL('../assets/fonts/TiroGurmukhi-Regular.ttf',import.meta.url)));
+assert.match(read('assets/fonts/TiroGurmukhi-OFL.txt'),/SIL OPEN FONT LICENSE/);
