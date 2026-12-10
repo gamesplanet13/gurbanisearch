@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="suite_launcher_background">#081633</color>
+    <item name="suite_adaptive_launcher" type="drawable">@drawable/suite_launcher</item>
+</resources>
