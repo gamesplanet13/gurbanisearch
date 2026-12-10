@@ -18,7 +18,8 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
-        ApplicationConfiguration.Initialize();
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
         var initial = args.FirstOrDefault() ?? "controller";
         if (!Views.ContainsKey(initial)) initial = "controller";
 
