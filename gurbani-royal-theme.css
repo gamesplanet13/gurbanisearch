@@ -82,3 +82,13 @@ html body #stage.gb-royal-surface:not([data-royal-border="default"]),html body #
 #gbThemeHub .gb-royal-preview{aspect-ratio:16/9;min-height:0}
 #gbThemeHub .gb-royal-preview>span{padding:8px}
 .gb-royal-frame{z-index:7}
+
+/* Selection-test parity inside every Controller screen editor. */
+.gb-theme-orientation{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.gb-theme-orientation select,.gb-theme-orientation button{flex:1 1 120px;min-width:0;max-width:100%}
+.gb-royal-preview.gb-controller-theme-preview{box-sizing:border-box;width:100%;aspect-ratio:16/9;min-height:0;margin:10px auto;padding:0!important;border:0!important;container-type:inline-size;overflow:hidden;display:grid;place-items:center}
+#gbThemeHub .gb-controller-theme-preview[data-orientation="portrait"],.gb-controller-theme-preview[data-orientation="portrait"]{width:min(100%,260px);aspect-ratio:9/16}
+.gb-controller-theme-preview .gb-royal-sample{display:block;padding:10%!important;font-size:5.3cqw;line-height:1.55;position:relative;z-index:2;max-width:100%;overflow-wrap:normal}
+.gb-controller-theme-preview[data-orientation="portrait"] .gb-royal-sample{font-size:6.2cqw}
+.gb-controller-theme-preview .gb-royal-sample>span{display:block}.gb-controller-theme-preview .gb-royal-sample>span:first-child{font-size:1.4em}
+.gb-controller-theme-preview:fullscreen,.gb-controller-theme-preview:-webkit-full-screen{width:100vw!important;height:100vh!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important}
+.gb-controller-theme-preview:fullscreen .gb-royal-sample,.gb-controller-theme-preview:-webkit-full-screen .gb-royal-sample{font-size:5vmin}

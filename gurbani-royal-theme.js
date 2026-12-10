@@ -59,7 +59,9 @@ function install(container, role, surfaces, rerender){
   const left=split?Math.max(0,rect.left):0,top=split?Math.max(0,rect.top):0,right=split?Math.min(innerWidth,rect.right):innerWidth,bottom=split?Math.min(innerHeight,rect.bottom):innerHeight;
   if(right<=left||bottom<=top){frame.hidden=true;return;}
   frame.style.left=left+'px';frame.style.top=top+'px';frame.style.width=(right-left)+'px';frame.style.height=(bottom-top)+'px';
-  frame.style.setProperty('--royal-corner',Math.max(1,Math.min(right-left,bottom-top)*config.size/100)+'px');
+  const shortSide=Math.min(right-left,bottom-top);
+  frame.style.setProperty('--royal-corner',Math.max(1,shortSide*config.size/100)+'px');
+  frame.style.setProperty('--royal-tile',Math.max(8,shortSide*config.size/400)+'px');
   decorate(frame,config);frame.hidden=false;
  }
  function schedule(){if(!pending)pending=requestAnimationFrame(position);}
@@ -94,7 +96,7 @@ function decorate(frame,config){
  frame.dataset.royalBorder=config.border;frame.dataset.royalDesign=config.design;frame.dataset.royalScale=config.scale;
  frame.style.setProperty('--royal-size',config.size+'%');
  if(frame.classList.contains('gb-royal-preview-frame')){
-  const resize=()=>{const rect=frame.getBoundingClientRect();if(rect.width&&rect.height)frame.style.setProperty('--royal-preview-size',Math.min(rect.width,rect.height)*config.size/100+'px')};
+  const resize=()=>{const rect=frame.getBoundingClientRect();if(rect.width&&rect.height){const shortSide=Math.min(rect.width,rect.height);frame.style.setProperty('--royal-preview-size',shortSide*config.size/100+'px');frame.style.setProperty('--royal-tile',Math.max(8,shortSide*config.size/400)+'px')}};
   frame._royalResize=resize;resize();
   if(!frame._royalObserved&&typeof ResizeObserver!=='undefined'){frame._royalObserved=new ResizeObserver(()=>frame._royalResize?.());frame._royalObserved.observe(frame)}
   if(!frame._royalResizeListener){frame._royalResizeListener=true;window.addEventListener('resize',()=>{if(frame.isConnected)frame._royalResize?.()});frame.closest('details')?.addEventListener('toggle',()=>frame._royalResize?.())}
@@ -122,7 +124,16 @@ function controllerEditor(container,raw,onChange,options={}){
  const sizeWrap=document.createElement('label');sizeWrap.className='gb-royal-field';sizeWrap.textContent='Corner size % · ਆਕਾਰ ';
  const sizeLabel=document.createElement('output'),sizeSlider=document.createElement('input');sizeSlider.type='range';sizeSlider.min='10';sizeSlider.max='45';sizeSlider.step='1';sizeSlider.id=panel.id+'-size';
  sizeSlider.oninput=()=>{value=normalize({...value,size:Number(sizeSlider.value)});sync()};sizeSlider.onchange=()=>onChange(value);sizeWrap.append(sizeLabel,sizeSlider);panel.append(sizeWrap);
- const preview=document.createElement('div');preview.className='gb-royal-preview gb-controller-theme-preview';const text=document.createElement('span');text.lang='pa';text.textContent='ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ';const frame=makeDecoration('gb-royal-preview-frame');preview.append(text,frame);panel.append(preview);
+ const preview=document.createElement('div');preview.className='gb-royal-preview gb-controller-theme-preview';preview.dataset.orientation='landscape';
+ const text=document.createElement('span');text.lang='pa';text.className='gb-royal-sample';
+ for(const line of ['ੴ','ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ','ਨਿਰਭਉ ਨਿਰਵੈਰੁ','ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ','ਗੁਰ ਪ੍ਰਸਾਦਿ ॥']){const row=document.createElement('span');row.textContent=line;text.append(row)}
+ const frame=makeDecoration('gb-royal-preview-frame');preview.append(text,frame);
+ const toolbar=document.createElement('div');toolbar.className='gb-theme-orientation';
+ const orientation=document.createElement('select');orientation.id=panel.id+'-orientation';orientation.setAttribute('aria-label','Preview orientation');orientation.add(new Option('Landscape · ਆੜੀ','landscape'));orientation.add(new Option('Portrait · ਖੜ੍ਹੀ','portrait'));
+ orientation.onchange=()=>{preview.dataset.orientation=orientation.value;frame._royalResize?.()};
+ const full=document.createElement('button');full.type='button';full.textContent='Full screen preview';
+ full.onclick=async()=>{try{const fn=preview.requestFullscreen||preview.webkitRequestFullscreen;if(fn){await fn.call(preview);return}}catch(_){}const url=new URL('theme-preview.html',location.href);url.searchParams.set('theme',JSON.stringify(value));url.searchParams.set('orientation',orientation.value);location.href=url.href;};
+ toolbar.append(orientation,full);panel.append(toolbar,preview);
  const reset=document.createElement('button');reset.type='button';reset.textContent='Restore original theme';reset.onclick=()=>{value=normalize(null);sync();onChange(value)};panel.append(reset);
  function sync(){for(const key of Object.keys(choices)){fields[key].value=value[key];preview.dataset['royal'+key[0].toUpperCase()+key.slice(1)]=value[key]}sizeSlider.value=value.size;sizeLabel.textContent=value.size+'%';decorate(frame,value)}
  sync();container.append(panel);panel.open=!!options.open;return panel;
