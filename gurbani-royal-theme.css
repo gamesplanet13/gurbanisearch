@@ -72,3 +72,5 @@ html body #stage.gb-royal-surface:not([data-royal-border="default"]),html body #
 .gb-royal-preview{border-radius:0;min-height:150px}
 .gb-royal-field input[type="range"]{width:100%;display:block}
 .gb-royal-surface[data-royal-border="default"]{--gb-floral-inset:0px}
+
+.gb-royal-preview-frame .gb-royal-corner{width:var(--royal-preview-size,44px);height:var(--royal-preview-size,44px);aspect-ratio:auto}

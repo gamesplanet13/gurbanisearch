@@ -89,6 +89,12 @@ function decorate(frame,config){
  if(!frame)return;
  frame.dataset.royalBorder=config.border;frame.dataset.royalDesign=config.design;frame.dataset.royalScale=config.scale;
  frame.style.setProperty('--royal-size',config.size+'%');
+ if(frame.classList.contains('gb-royal-preview-frame')){
+  const resize=()=>{const rect=frame.getBoundingClientRect();if(rect.width&&rect.height)frame.style.setProperty('--royal-preview-size',Math.min(rect.width,rect.height)*config.size/100+'px')};
+  frame._royalResize=resize;resize();
+  if(!frame._royalObserved&&typeof ResizeObserver!=='undefined'){frame._royalObserved=new ResizeObserver(()=>frame._royalResize?.());frame._royalObserved.observe(frame)}
+  if(!frame._royalResizeListener){frame._royalResizeListener=true;window.addEventListener('resize',()=>{if(frame.isConnected)frame._royalResize?.()});frame.closest('details')?.addEventListener('toggle',()=>frame._royalResize?.())}
+ }
  frame.style.setProperty('--royal-art',config.border==='default'?'none':'url("assets/brand/floral/'+config.design+'-'+config.border+'.svg")');
  frame.style.setProperty('--royal-flower',config.border==='default'?'none':'url("assets/brand/floral/'+(config.design==='ref-print'?'ref-print':'print')+'-'+config.border+'.svg")');
  frame.dataset.royalPrinted=String(['print','ref-print'].includes(config.design));

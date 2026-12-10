@@ -33,3 +33,5 @@ assert.equal(T.normalize({design:'ref-rose'}).design,'ref-rose');assert.equal(T.
 for(const [design] of T.choices.design.filter(([x])=>x.startsWith('ref-')))for(const [metal] of T.choices.border.filter(([x])=>x!=='default')){const svg=read('assets/brand/floral/'+design+'-'+metal+'.svg');assert.match(svg,/<svg/);assert.doesNotMatch(svg,/NaN|undefined/);assert.doesNotMatch(svg,/<image/);}
 assert.match(read('gurbani-royal-theme.css'),/\.gb-royal-corner\.tl\{top:0;left:0\}/);
 console.log('Ten distinct vector designs, thirty assets, zero-gap corner placement, size range and default preservation verified');
+
+assert.match(read('theme-preview.html'),/GurbaniRoyalTheme.controllerEditor/);for(const p of ['index.html','book.html','projection.html'])assert.match(read(p),/get\('menu'\)==='1'/);
