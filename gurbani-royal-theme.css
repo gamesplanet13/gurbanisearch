@@ -27,3 +27,29 @@ html body #stage.gb-royal-surface:not([data-royal-border="default"]),html body #
 
 @font-face{font-family:"Tiro Gurbani Print";src:url("assets/fonts/TiroGurmukhi-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0A00-0A7F,U+0964-0965}
 .gb-royal-surface[data-royal-font="tiro"] :is(#lines,#alternateLines,.heading,.alt-book-heading,#verse,#singleVerse,#punjabiMeaning,#singleGurmukhiMeaning),.gb-royal-preview[data-royal-font="tiro"]{font-family:"Tiro Gurbani Print",system-ui,"Noto Sans Gurmukhi",sans-serif!important}
+
+/* Original floral scroll artwork based on the requested ornamental styles. */
+.gb-royal-frame[data-royal-border],.gb-royal-preview-frame{box-shadow:none!important}
+.gb-royal-frame[data-royal-border]:after{display:none}
+.gb-royal-frame[data-royal-border] .gb-royal-corner,.gb-royal-preview-frame .gb-royal-corner{background-image:var(--royal-art);filter:none}
+.gb-royal-frame[data-royal-border] .gb-royal-corner{background-size:contain}
+.gb-royal-frame[data-royal-design="print"] .gb-royal-corner,.gb-royal-preview-frame[data-royal-design="print"] .gb-royal-corner{display:none}
+.gb-royal-edge{display:none;position:absolute;pointer-events:none}
+[data-royal-design="print"]>.gb-royal-edge{display:block;background-image:var(--royal-flower);background-size:var(--royal-tile,22px) var(--royal-tile,22px)}
+.gb-royal-edge.top,.gb-royal-edge.bottom{left:4px;right:4px;height:var(--royal-tile,22px);background-repeat:repeat-x}
+.gb-royal-edge.top{top:4px}.gb-royal-edge.bottom{bottom:4px}
+.gb-royal-edge.left,.gb-royal-edge.right{top:calc(4px + var(--royal-tile,22px));bottom:calc(4px + var(--royal-tile,22px));width:var(--royal-tile,22px);background-repeat:repeat-y}
+.gb-royal-edge.left{left:4px}.gb-royal-edge.right{right:4px}
+[data-royal-scale="small"]{--royal-tile:14px}[data-royal-scale="large"]{--royal-tile:29px}
+.gb-royal-preview{position:relative;isolation:isolate;min-height:116px;overflow:hidden;padding:30px!important;font-size:clamp(16px,4vw,24px)}
+.gb-royal-preview[data-royal-border]{border:0}
+.gb-royal-preview-frame{position:absolute;inset:0;pointer-events:none;--royal-corner:44px;--royal-tile:13px}
+.gb-royal-preview-frame[data-royal-scale="small"]{--royal-corner:32px;--royal-tile:10px}
+.gb-royal-preview-frame[data-royal-scale="large"]{--royal-corner:58px;--royal-tile:16px}
+.gb-royal-preview-frame[data-royal-border="default"]{display:none!important}
+.gb-royal-preview>span{position:relative;z-index:2}
+html body .gb-royal-surface[data-royal-border]:not([data-royal-border="default"]){--gb-floral-inset:clamp(36px,10vmin,100px)}
+html body .gb-royal-surface[data-royal-scale="small"]{--gb-floral-inset:clamp(28px,7vmin,72px)}
+html body .gb-royal-surface[data-royal-scale="large"]{--gb-floral-inset:clamp(44px,14vmin,140px)}
+html body #book.gb-royal-surface:not([data-royal-border="default"]),html body #bookAlternate.gb-royal-surface:not([data-royal-border="default"]){padding-left:max(var(--gb-floral-inset),var(--gb-left,16px))!important;padding-right:max(var(--gb-floral-inset),var(--gb-right,16px))!important}
+html body #stage.gb-royal-surface:not([data-royal-border="default"]),html body #singleProjection.gb-royal-surface:not([data-royal-border="default"]){padding-left:max(var(--gb-floral-inset),5vw)!important;padding-right:max(var(--gb-floral-inset),5vw)!important}

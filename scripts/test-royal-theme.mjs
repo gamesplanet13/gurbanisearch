@@ -17,3 +17,13 @@ assert.equal(T.normalize({font:'tiro'}).font,'tiro');
 assert.equal(T.choices.font.length,3);
 assert.ok(fs.existsSync(new URL('../assets/fonts/TiroGurmukhi-Regular.ttf',import.meta.url)));
 assert.match(read('assets/fonts/TiroGurmukhi-OFL.txt'),/SIL OPEN FONT LICENSE/);
+
+assert.equal(T.choices.design.length,5);assert.equal(T.choices.border.length,4);assert.equal(T.choices.scale.length,3);
+for(const [design] of T.choices.design)for(const [metal] of T.choices.border.filter(([x])=>x!=='default'))assert.ok(fs.existsSync(new URL('../assets/brand/floral/'+design+'-'+metal+'.svg',import.meta.url)));
+assert.equal(T.normalize({design:'rose',border:'multi',scale:'large'}).design,'rose');
+assert.equal(T.normalize(null).border,'default');
+assert.match(read('index.html'),/GurbaniRoyalTheme\.controllerEditor/);
+assert.match(read('index.html'),/royalThemes\?\.\[mode\]/);
+assert.match(read('index.html'),/!authorizedDisplays\.has\(connection\)/);
+for(const page of ['book.html','projection.html'])assert.match(read(page),/m\.type==='reading-theme'&&authorized/);
+console.log('Five floral styles, fifteen assets, separate device and view preferences and authorized theme routing checked');

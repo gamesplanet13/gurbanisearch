@@ -1,6 +1,7 @@
 /* Games Planet Gurbani — offline app shell. Search corpus stored in IndexedDB by Controller. */
-const VERSION='gurbani-shell-20261255-royal-print';
+const VERSION='gurbani-shell-20261256-controller-floral';
 const CORE=[
+ './assets/brand/floral/vine-gold.svg','./assets/brand/floral/vine-silver.svg','./assets/brand/floral/vine-multi.svg','./assets/brand/floral/rose-gold.svg','./assets/brand/floral/rose-silver.svg','./assets/brand/floral/rose-multi.svg','./assets/brand/floral/scroll-gold.svg','./assets/brand/floral/scroll-silver.svg','./assets/brand/floral/scroll-multi.svg','./assets/brand/floral/colour-gold.svg','./assets/brand/floral/colour-silver.svg','./assets/brand/floral/colour-multi.svg','./assets/brand/floral/print-gold.svg','./assets/brand/floral/print-silver.svg','./assets/brand/floral/print-multi.svg',
  './assets/fonts/TiroGurmukhi-Regular.ttf',
  './gurbani-royal-theme.js','./gurbani-royal-theme.css','./assets/brand/royal-corner.svg','./assets/fonts/SantLipi-VF.woff2',
  './gurbani-popup.js',
