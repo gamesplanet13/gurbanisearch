@@ -1583,7 +1583,16 @@ async function offlineLoadJson(url){
 }
 async function loadJson(url){return offlineLoadJson(url)}
 function normalizeOfflineText(value){
- return String(value||'').normalize('NFC').toLocaleLowerCase().replace(/[।॥|,;:!?()[\]{}"'.]/g,' ').replace(/\s+/g,' ').trim()
+ return String(value||'').normalize('NFC').toLocaleLowerCase().replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[।॥|,;:!?()[\]{}"'.]/g,' ').replace(/\s+/g,' ').trim()
+}
+function searchInput(value, mode){
+ const query=String(value).normalize('NFC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim();
+ if(!/[\u0A00-\u0A7F\u0900-\u097F]/.test(query))return {query,type:mode};
+ // The corpus is in Gurmukhi. Devanagari and Gurmukhi share the same
+ // positions for the consonants and vowel signs used by the Hindi keyboard.
+ const gurmukhi=query.replace(/[\u0901-\u094D]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+0x100));
+ const isPhrase=/[\s\u0A3E-\u0A4D\u0A70-\u0A71]/.test(gurmukhi);
+ return {query:gurmukhi,type:mode==='2'||isPhrase?'2':'0'};
 }
 function firstLetters(value){
  return normalizeOfflineText(value).split(' ').filter(Boolean).map(w=>Array.from(w)[0]).join('')
@@ -1713,8 +1722,11 @@ async function offlineSearch(query,type,limit=40){
  const bundle=await bundledText.manifest;
  if(bundle){
   const available=Object.keys(bundle.sources).filter(key=>source==='all'||source===key);
-  const matches=await Promise.all(available.map(key=>searchBundledSource(key,query,type,limit)));
-  matches.forEach(rows=>rows.forEach(add));
+  const matches=await Promise.allSettled(available.map(key=>searchBundledSource(key,query,type,limit)));
+  for(const match of matches){
+   if(match.status==='fulfilled')match.value.forEach(add);
+   else console.warn('Bundled search source unavailable',match.reason);
+  }
  }
  if((!bundle||type==='4')&&(source==='all'||source==='G')){
   let fast=null;
@@ -1729,7 +1741,7 @@ async function offlineSearch(query,type,limit=40){
    }
   }
  }
- for(const corpus of await offlineSourceRecords()){
+ for(const corpus of await offlineSourceRecords().catch(error=>{console.warn('Installed search sources unavailable',error);return []})){
   if(source!=='all'&&source!==corpus.source)continue;
   if(bundle?.sources[corpus.source]&&type!=='4'&&corpus.key.startsWith(corpus.source+':shabados-'))continue;
   if((counts[corpus.source]||0)>=limit)continue;
@@ -2107,23 +2119,27 @@ async function downloadOfflineLibrary(){
 $('offlineStop').onclick=()=>{localStorage.setItem('gb-offline-autodownload-paused','yes');offlineStopRequested=true;$('offlineMessage').textContent='Pausing after the current Ang…'};
 $('offlineRefresh').onclick=refreshOfflineProgress;
 $('search').onclick=async()=>{
- const q=$('query').value.trim();if(!q)return;
+ const input=$('query').value.trim();if(!input)return;
  if(isSearcher){toggleVirtualKeyboard(false);$('query').blur()}
  else if(lineVisits.size){lineVisits.clear();renderLines()}
  status('Searching Gurbani…');$('results').hidden=false;$('results').replaceChildren();
  if(controllerPopup){toggleVirtualKeyboard(false);$('query').blur();$('results').textContent='Searching Gurbani…';openControllerPopup('ਸ਼ਬਦ ਖੋਜ · Search results',$('results'));}
- const type=$('searchType').value;
- if(isSearcher&&type==='ang')return loadAng(q.replace(/[੦-੯]/g,d=>String('੦੧੨੩੪੫੬੭੮੯'.indexOf(d))));
+ const mode=$('searchType').value;
+ if(isSearcher&&mode==='ang')return loadAng(input.replace(/[੦-੯]/g,d=>String('੦੧੨੩੪੫੬੭੮੯'.indexOf(d))));
+ const {query:q,type}=searchInput(input,mode);
  ++searchNonce;
  const nonce=searchNonce,source=corpusSource();
  let local=[];
- try{local=await offlineSearch(q,type)}
+ try{
+  local=await offlineSearch(q,type);
+  if(!local.length&&type==='0')local=await offlineSearch(q,'2');
+ }
  catch(e){console.warn('Local search unavailable',e)}
  if(nonce!==searchNonce)return;
  renderSearchResults(local,true);
  const bundle=await bundledText.manifest;
  if(nonce!==searchNonce)return;
- if(navigator.onLine===false||bundle&&type!=='4'&&(source==='all'||bundle.sources[source])){
+ if(navigator.onLine===false||local.length&&bundle&&type!=='4'&&(source==='all'||bundle.sources[source])){
   status(local.length+' offline matches');return;
  }
  const wanted=source==='all'?['G','D','B','N','A','S','R']:[source];
@@ -2133,7 +2149,7 @@ $('search').onclick=async()=>{
  const missing=[];
  for(const k of wanted){
   const complete=k==='G'?offlineIndexedCount===1430:!!manifest&&await sourcePackInstalled(k,manifest).catch(()=>false);
-  if(!complete||type==='4')missing.push(k)
+  if(!local.length||!complete||type==='4')missing.push(k)
  }
  if(nonce!==searchNonce)return;
  if(!missing.length){status(local.length+' matches from installed sources');return}
@@ -3098,15 +3114,17 @@ if(isSearcher){
   if(!text){$('results').replaceChildren();$('results').hidden=true;$('searcherMessage').textContent='';return}
   if(text.length<2||$('searchType').value==='ang')return;
   liveSearchTimer=setTimeout(async()=>{
-   const type=$('searchType').value, source=corpusSource();
+   const mode=$('searchType').value, source=corpusSource();
+   const {query,type}=searchInput(text,mode);
    try{
-    const matches=await offlineSearch(text,type).catch(()=>[]);
-    if(revision!==liveSearchRevision||!keyboardOpen||type!==$('searchType').value||source!==corpusSource())return;
+    let matches=await offlineSearch(query,type).catch(()=>[]);
+    if(!matches.length&&type==='0')matches=await offlineSearch(query,'2').catch(()=>[]);
+    if(revision!==liveSearchRevision||!keyboardOpen||mode!==$('searchType').value||source!==corpusSource())return;
     if(matches.length||navigator.onLine===false||(source==='G'&&offlineIndexedCount===1430)){
      renderSearchResults(matches,true);return;
     }
-    const response=await loadJson('https://api.banidb.com/v2/search/'+encodeURIComponent(text)+'?searchtype='+type+'&source='+encodeURIComponent(source)+'&results=40');
-    if(revision===liveSearchRevision&&keyboardOpen&&type===$('searchType').value&&source===corpusSource())renderSearchResults(verses(response));
+    const response=await loadJson('https://api.banidb.com/v2/search/'+encodeURIComponent(query)+'?searchtype='+type+'&source='+encodeURIComponent(source)+'&results=40');
+    if(revision===liveSearchRevision&&keyboardOpen&&mode===$('searchType').value&&source===corpusSource())renderSearchResults(verses(response));
    }catch(_){}
   },275);
  });
