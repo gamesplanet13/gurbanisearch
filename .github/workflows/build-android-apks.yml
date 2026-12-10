@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'index.html'
       - 'android/**'
       - 'scripts/build_android_gurbani.py'
       - 'scripts/export_shabados_offline.py'
