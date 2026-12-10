@@ -109,3 +109,14 @@ button[data-gb-icon="trash"]{--gb-symbol:url("assets/brand/functions/trash.svg")
  .gb-splash-purpose-pa{font-size:clamp(12px,3.4vh,24px)}
  .gb-splash-purpose-en{font-size:clamp(11px,2.7vh,19px)}
 }
+
+/* Popup-only corrections; do not recolor the Gurbani reading surfaces. */
+.gb-app-splash{pointer-events:auto}
+#functionsMenu,#panel,#setup,#sangatSettings,.searcher-settings-panel,.gb-search-mode-popup{box-sizing:border-box;overscroll-behavior:contain;overflow-wrap:anywhere;touch-action:pan-y}
+#functionsMenu,#panel,#setup,#sangatSettings{max-width:calc(100vw - 16px)!important;min-width:0!important;max-height:calc(100vh - 66px);max-height:calc(100dvh - 66px);overflow:auto}
+html.gb-book #menuButton{z-index:2147482000!important;pointer-events:auto!important}
+html.gb-book #panel{z-index:2147481999!important;pointer-events:auto!important}
+html.gb-book #panel[hidden],#functionsMenu[hidden],#sangatSettings[hidden]{display:none!important}
+#gbMultiViewPopup iframe{min-height:0}
+#desktopPreview{min-width:0;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto}
+@media(max-height:480px){#functionsMenu,#panel,#setup,#sangatSettings{top:44px!important;max-height:calc(100vh - 50px)!important;max-height:calc(100dvh - 50px)!important;padding:9px}}

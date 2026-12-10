@@ -136,3 +136,10 @@ body[data-poh-split] .gp-credit{display:none}
 body[data-poh-split] #lines.centered-reading,body[data-poh-split] #alternateLines.centered-reading{padding-top:calc(var(--gb-h) / 2);padding-bottom:calc(var(--gb-h) / 2)}
 body[data-poh-split] #menuButton{z-index:2147482000!important}
 body[data-poh-split] #panel,body[data-poh-split] #setup{z-index:2147481999!important}
+
+/* Keep the close button visible even in a narrow TV or phone WebView. */
+.gb-display-search{box-sizing:border-box;top:8px;right:8px;width:min(580px,calc(100vw - 16px));height:calc(100vh - 16px);height:calc(100dvh - 16px);max-height:none}
+.gb-display-search>div{flex:0 0 auto;gap:8px}
+.gb-display-search>div button{flex:0 0 auto;min-width:44px;min-height:40px}
+.gb-display-search iframe{min-height:0;flex:1 1 0}
+@media(orientation:landscape) and (max-height:500px){.gb-display-search{width:calc(100vw - 16px)}}

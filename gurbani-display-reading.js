@@ -20,6 +20,8 @@ window.GurbaniDisplayReading = (() => {
     const panel = document.createElement('aside');
     panel.className = 'gb-display-search';
     panel.setAttribute('aria-label', 'Search Gurbani');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
     panel.hidden = true;
     const heading = document.createElement('div');
     const close = document.createElement('button');
@@ -63,10 +65,11 @@ window.GurbaniDisplayReading = (() => {
       visibility.textContent = hidden ? 'Show selected Gurbani' : 'Hide selected Gurbani';
       visibility.setAttribute('aria-pressed', String(hidden));
     }
-    function closeSearch() { panel.hidden = true; search.focus(); }
+    function closeSearch() { panel.hidden = true; document.getElementById('menuButton')?.focus(); }
     search.onclick = () => {
       closeMenu();
       panel.hidden = false;
+      close.focus();
       try { frame.contentDocument.getElementById('query')?.focus(); } catch (_) {}
     };
     close.onclick = closeSearch;

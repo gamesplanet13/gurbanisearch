@@ -484,6 +484,18 @@ public class MainActivity extends SessionActivity {
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
+    private boolean popupBackPending;
+    @Override protected void handleBackRequest() {
+        if (popupBackPending || isFinishing()) return;
+        if (web == null || web.getUrl() == null || !isTrustedOrigin(Uri.parse(web.getUrl()))) {
+            showExitConfirmation(); return;
+        }
+        popupBackPending = true;
+        web.evaluateJavascript("(function(){try{return !!(window.gbPopupBack&&window.gbPopupBack());}catch(e){return false;}})()", result -> {
+            popupBackPending = false;
+            if (!isFinishing() && !"true".equals(result)) showExitConfirmation();
+        });
+    }
     @Override protected void onResume() {
         super.onResume();
         if (updater != null) updater.resume();

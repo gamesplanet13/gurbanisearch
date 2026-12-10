@@ -32,6 +32,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Check popup regressions
+        run: node scripts/test-popup-regression.mjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

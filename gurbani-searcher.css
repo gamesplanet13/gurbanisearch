@@ -183,3 +183,13 @@
 .searcher #searcherWaheguru { position:fixed; inset:0; z-index:40; background:#10091e; }
 .searcher #searcherWaheguruArt { position:absolute; inset:0; }
 .searcher #searcherWaheguruClose { position:absolute; top:max(12px,env(safe-area-inset-top)); right:12px; z-index:1; min-height:44px; }
+
+/* One scrollable dropdown replaces the overlapping absolutely positioned rows. */
+.searcher #searcherSettings[open] .searcher-settings-panel,.searcher #searcherSearchOptions[open]>.gb-search-mode-popup{position:fixed!important;left:auto!important;right:8px!important;top:var(--gb-popup-top,48px)!important;bottom:auto!important;width:min(350px,calc(100vw - 16px))!important;max-height:calc(100vh - var(--gb-popup-top,48px) - 8px);max-height:calc(100dvh - var(--gb-popup-top,48px) - 8px);overflow:auto;overscroll-behavior:contain;background:#24221d!important;color:#fff;border:1px solid #76694b;border-radius:8px;padding:8px;box-sizing:border-box;z-index:30!important}
+.searcher #searcherSearchOptions .gb-search-mode-popup>.row{position:static!important;width:auto!important;flex-wrap:wrap;background:transparent;color:#fff}
+.searcher #searcherSearchOptions .gb-search-mode-popup .row label{color:#fff}
+.searcher #searcherSearchOptions .gb-search-mode-popup .row select{max-width:100%;flex:1 1 130px}
+.searcher #searcherSearchOptions .searcher-search-modes{position:static!important;display:flex;flex-wrap:wrap;gap:4px;width:100%;background:transparent}
+.searcher #searcherSearchOptions .searcher-search-modes button{flex:1 1 80px}
+.searcher #searcherSettings[open]{z-index:30}
+.searcher #searcherToolbar:has(#searcherSettings[open]){z-index:35}

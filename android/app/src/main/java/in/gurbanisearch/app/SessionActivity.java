@@ -18,6 +18,13 @@ public abstract class SessionActivity extends Activity {
 
     @Override public final void onBackPressed() {
         if (isFinishing() || (exitDialog != null && exitDialog.isShowing())) return;
+        handleBackRequest();
+    }
+
+    protected void handleBackRequest() { showExitConfirmation(); }
+
+    protected final void showExitConfirmation() {
+        if (isFinishing() || (exitDialog != null && exitDialog.isShowing())) return;
         exitDialog = new AlertDialog.Builder(this)
             .setTitle("Exit")
             .setMessage("Close this app and end its active connections?")
