@@ -229,14 +229,14 @@ html.display-picker body{background:#101827}
  <div class="row"><button id="cameraProject" class="primary">▶ Show on selected displays</button><button id="cameraHide">■ Hide Camera</button></div>
  <div class="row"><button id="cameraRecord">● Record on Camera Phone</button><button id="cameraRecordStop">■ Stop &amp; Save</button></div>
  <p class="small">Remote recordings save on the Camera Phone. Select screens in Connected Projections above.</p>
- </details><hr><h2>Pictures · Controller</h2><p class="small">Send photos to selected Projection screens; order and fade controlled here.</p><input id="picFiles" type="file" accept="image/*" multiple><div id="picList"></div><label><input id="picFade" type="checkbox" checked> Fade</label><label>Duration <span id="picSeconds">5</span>s<input id="picInterval" type="range" min="2" max="30" value="5"></label><div class="row"><button id="picSend">Send Slideshow</button><button id="picStop">Close Pictures</button></div><div class="row"><button id="sahibzaadeSend" class="primary">Show Sahibzaade Picture · Full Screen</button><button id="sahibzaadeClose">Close Sahibzaade Picture</button></div><p class="small">Sends the built-in picture to the selected online Projection devices, without uploading it again.</p><hr><h2>Day / Night</h2><label><input id="controlDay" type="checkbox"> Control · Day mode</label><label><input id="projectionDay" type="checkbox"> Projection · Day mode</label><label><input id="bookNight" type="checkbox"> Granth View · Night mode</label><details><summary>Default languages and Arth</summary><p class="small">Gurbani Shabad</p><label><input type="checkbox" id="gurmukhiCheck" checked> Gurmukhi</label><label><input type="checkbox" id="hindiShabadCheck"> Hindi</label><label><input type="checkbox" id="englishShabadCheck"> English</label><p class="small">Gurbani Arth</p><label><input type="checkbox" id="paCheck"> Punjabi</label><label><input type="checkbox" id="hiCheck"> Hindi</label><label><input type="checkbox" id="enCheck"> English</label></details><hr><a href="projection.html" target="_blank">Open Projection Browser</a><p><a href="book.html" target="_blank">Open Granth View</a></p><hr><details><summary>OBS Live Text</summary><h2>OBS Live Text</h2><p class="small">Open this link as an OBS Browser Source, then press Connect OBS.</p><input id="obsUrl" readonly aria-label="OBS link"><div class="row"><button id="copyObs">Copy OBS link</button><button id="connectObs">Connect OBS</button></div><p class="small">Choose Top or Bottom for each line. Use ↑ / ↓ to change the order within that position.</p><div id="obsOptions"></div></details><hr><details id="customTools"><summary>Custom Text & Scroll</summary><p class="small">Type or paste text. Online translation is optional and may contain errors; review before projecting.</p><textarea id="customText" rows="4" style="width:100%;font:inherit" placeholder="Gurmukhi, Hindi or English text"></textarea><label>Translate online to <select id="customTarget"><option value="pa">Punjabi (Gurmukhi)</option><option value="hi">Hindi</option><option value="en">English</option></select></label><button id="convertCustom">Translate text online</button><textarea id="customConverted" rows="3" style="width:100%;font:inherit" placeholder="Editable translated text"></textarea><button id="useConverted">Use translated text</button><label><input type="checkbox" id="customScroll"> Scroll text on Projection</label><div class="row"><button id="sendCustom">Project custom text</button></div><p class="small" id="customStatus" aria-live="polite">Online translation is sent to a third-party service; avoid private text.</p></details><hr><details id="menuDatabasePanel" class="menu-db-panel"><summary>▸ Database · Download / Storage / Version</summary><div id="menuDatabaseHost"></div><div class="row"><button id="dbDelete" class="icon-danger" title="Delete offline scripture database from this device">🗑 Delete Database</button><button id="dbReload" title="Refresh storage status">↻ Status</button></div><div class="row"><label class="small">App Version</label><strong id="appVersionNumber">2026.11.12.6 · Database v2</strong></div><p class="small">Download runs while this app remains open. If Android stops the app, it automatically resumes the next time you open it. Missing text still uses online search when internet is available.</p></details><div class="developer-menu-foot"><strong>Developed by Rajinder Singh</strong><a href="mailto:harjas.info@gmail.com">✉ harjas.info@gmail.com</a><a href="https://www.youtube.com/results?search_query=HarjasTV" target="_blank" rel="noopener noreferrer">▶ HarjasTV · YouTube</a></div><div class="app-update-menu"><hr><button type="button" id="checkAppUpdate">Check for App Update</button><p id="appUpdateStatus" role="status"></p></div></div></aside>
+ </details><hr><h2>Pictures · Controller</h2><p class="small">Send photos to selected Projection screens; order and fade controlled here.</p><input id="picFiles" type="file" accept="image/*" multiple><div id="picList"></div><label><input id="picFade" type="checkbox" checked> Fade</label><label>Duration <span id="picSeconds">5</span>s<input id="picInterval" type="range" min="2" max="30" value="5"></label><div class="row"><button id="picSend">Send Slideshow</button><button id="picStop">Close Pictures</button></div><div class="row"><button id="sahibzaadeSend" class="primary">Show Sahibzaade Picture · Full Screen</button><button id="sahibzaadeClose">Close Sahibzaade Picture</button></div><p class="small">Sends the built-in picture to the selected online Projection devices, without uploading it again.</p><hr><h2>Day / Night</h2><label><input id="controlDay" type="checkbox"> Control · Day mode</label><label><input id="projectionDay" type="checkbox"> Projection · Day mode</label><label><input id="bookNight" type="checkbox"> Granth View · Night mode</label><details><summary>Default languages and Arth</summary><p class="small">Gurbani Shabad</p><label><input type="checkbox" id="gurmukhiCheck" checked> Gurmukhi</label><label><input type="checkbox" id="hindiShabadCheck"> Hindi</label><label><input type="checkbox" id="englishShabadCheck"> English</label><p class="small">Gurbani Arth</p><label><input type="checkbox" id="paCheck"> Punjabi</label><label><input type="checkbox" id="hiCheck"> Hindi</label><label><input type="checkbox" id="enCheck"> English</label></details><hr><a href="projection.html" target="_blank">Open Projection Browser</a><p><a href="book.html" target="_blank">Open Granth View</a></p><hr><details><summary>OBS Live Text</summary><h2>OBS Live Text</h2><p class="small">Use this link in an OBS Browser Source. It connects automatically using this Controller code.</p><input id="obsUrl" readonly aria-label="OBS link"><div class="row"><button id="copyObs">Copy OBS link</button><button id="connectObs" type="button">Open OBS preview</button></div><p class="small">Choose Top or Bottom for each line. Use ↑ / ↓ to change the order within that position.</p><div id="obsOptions"></div></details><hr><details id="customTools"><summary>Custom Text & Scroll</summary><p class="small">Type or paste text. Online translation is optional and may contain errors; review before projecting.</p><textarea id="customText" rows="4" style="width:100%;font:inherit" placeholder="Gurmukhi, Hindi or English text"></textarea><label>Translate online to <select id="customTarget"><option value="pa">Punjabi (Gurmukhi)</option><option value="hi">Hindi</option><option value="en">English</option></select></label><button id="convertCustom">Translate text online</button><textarea id="customConverted" rows="3" style="width:100%;font:inherit" placeholder="Editable translated text"></textarea><button id="useConverted">Use translated text</button><label><input type="checkbox" id="customScroll"> Scroll text on Projection</label><div class="row"><button id="sendCustom">Project custom text</button></div><p class="small" id="customStatus" aria-live="polite">Online translation is sent to a third-party service; avoid private text.</p></details><hr><details id="menuDatabasePanel" class="menu-db-panel"><summary>▸ Database · Download / Storage / Version</summary><div id="menuDatabaseHost"></div><div class="row"><button id="dbDelete" class="icon-danger" title="Delete offline scripture database from this device">🗑 Delete Database</button><button id="dbReload" title="Refresh storage status">↻ Status</button></div><div class="row"><label class="small">App Version</label><strong id="appVersionNumber">2026.11.12.6 · Database v2</strong></div><p class="small">Download runs while this app remains open. If Android stops the app, it automatically resumes the next time you open it. Missing text still uses online search when internet is available.</p></details><div class="developer-menu-foot"><strong>Developed by Rajinder Singh</strong><a href="mailto:harjas.info@gmail.com">✉ harjas.info@gmail.com</a><a href="https://www.youtube.com/results?search_query=HarjasTV" target="_blank" rel="noopener noreferrer">▶ HarjasTV · YouTube</a></div><div class="app-update-menu"><hr><button type="button" id="checkAppUpdate">Check for App Update</button><p id="appUpdateStatus" role="status"></p></div></div></aside>
 <aside id="desktopPreview" aria-label="Live Preview" hidden>
  <select id="desktopPreviewSource" aria-label="Preview source"></select>
  <img id="desktopPreviewImage" alt="Paired display preview" hidden>
  <video id="desktopPreviewVideo" aria-label="Camera preview" autoplay muted playsinline hidden></video>
  <p id="desktopPreviewStatus" class="small" role="status"></p>
 </aside>
-<script src="gurbani-layout.js?v=20261266"></script><script src="gurbani-bundled-text.js?v=20261266"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
+<script src="gurbani-layout.js?v=20261266"></script><script src="gurbani-bundled-text.js?v=20261266"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-controller-group.js?v=20261267"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
 <script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=3"></script><script src="gurbani-peer-manager.js?v=20261133"></script><script src="gurbani-camera.js?v=20261252"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -273,6 +273,10 @@ const isWirelessKey=key=>key===wirelessKey||String(key).startsWith(wirelessKey+'
 const wirelessId=key=>Number(String(key).split(':')[1]);
 for(const key of new Set([...Object.keys(known),...selected,...Object.keys(autoReconnect)])){if(isWirelessKey(key)){delete known[key];selected.delete(key);delete autoReconnect[key]}}
  let lastSelection=stored('gb-last-selection-v1',null);
+ let controllerGroup=null,groupContent=null,groupHasContent=false;
+ function followingMaster(){return !!controllerGroup?.isFollower()}
+ function currentGroupContent(){return followingMaster()?(groupHasContent?groupContent:null):(projectionIsOn?lastContent:null)}
+ function relayGroupContent(content){return controllerGroup?.send(content)||0}
 put(isSearcher?'gb-searcher-code':'gb-controller-code',myCode);put('gb-controller-token',myToken);$('code').textContent=myCode;
 const status=s=>{if(isDisplayPicker){$('pickerStatus').textContent=s;return}$('status').textContent=s;$('pairStatus').textContent=s;if(isSearcher)$('searcherMessage').textContent=/^(Ready to connect|Connecting…)$/.test(s)?'':s};
 const extract=v=>typeof v==='string'?v:(v?.unicode||v?.gurmukhi||v?.text||v?.translation||'');
@@ -1089,8 +1093,9 @@ function start(){
  if(typeof GurbaniPeer==='undefined'){ $('connStatus').textContent='Connection library unavailable';return }
  GurbaniPeer.start({id:()=>controlPrefix+myCode,onPeer:p=>{peer=p;p.on('call',showCameraStream)},
  onStatus:message=>{$('connStatus').textContent=message;status(message)},
- onOpen:()=>{searcherSync.connect();retryUnpairs();$('connStatus').textContent='Online';status('Ready to connect');if(pendingCameraCode){const code=pendingCameraCode;pendingCameraCode='';connectCamera(code)}if(pendingPair){const p=pendingPair;pendingPair=null;connectProjection(p.key,p.codeValue)}Object.entries(known).forEach(([key,d])=>{if(autoReconnect[key]!==false&&!connections.has(key))connectProjection(key,d.code)});},
+ onOpen:()=>{searcherSync.connect();controllerGroup?.connect();retryUnpairs();$('connStatus').textContent='Online';status('Ready to connect');if(pendingCameraCode){const code=pendingCameraCode;pendingCameraCode='';connectCamera(code)}if(pendingPair){const p=pendingPair;pendingPair=null;connectProjection(p.key,p.codeValue)}Object.entries(known).forEach(([key,d])=>{if(autoReconnect[key]!==false&&!connections.has(key))connectProjection(key,d.code)});},
  onConnection:c=>{
+  if(controllerGroup?.accept(c))return;
   if(searcherSync.accept(c))return;
   if(c.peer.startsWith(cameraPrefix)){handleCameraConnection(c,c.peer.slice(cameraPrefix.length));return}
   const peerCode=String(c.metadata?.code||c.peer.replace(peerPrefix,''));
@@ -1107,9 +1112,11 @@ function start(){
   myCode=code();
   put(isSearcher?'gb-searcher-code':'gb-controller-code',myCode);
   $('code').textContent=myCode;
+  updateObsUrl();controllerGroup?.changed();
   status('This control is reconnecting with its own code.');
  },
  onTargetUnavailable:error=>{
+  controllerGroup?.unavailable(error);
   const match=error.message?.match(/gurbani-camera-v1-(\d{5})/);
   if(!match){
    const unavailable=error.message?.match(/gurbani-projection-v1-(\d{5})/)?.[1];
@@ -1173,7 +1180,7 @@ $('searchWifi').onclick=()=>{
 $('pair').onclick=()=>{const c=$('pairCode').value.trim();if(!/^\d{5}$/.test(c))return status('ਪੰਜ ਅੰਕ ਪਾਓ। · Enter five digits.');connectProjection(c,c)};
 function reconnectSaved(){searcherSync.connect();retryUnpairs();if(peer&&peer.open&&!peer.disconnected){for(const [key,d] of Object.entries(known))if(autoReconnect[key]!==false&&!connections.has(key))connectProjection(key,d.code)}}
 function probeAfterResume(){
- searcherSync.probe();
+ searcherSync.probe();controllerGroup?.tick();
  reconnectSaved();
  const sentAt=Date.now();
  for(const [key,c] of connections){
@@ -1198,6 +1205,7 @@ function refreshProjectionSwitch(){
  b.setAttribute('aria-label',projectionIsOn?'Projection ON':'Projection OFF');b.setAttribute('aria-pressed',String(projectionIsOn))
 }
 $('projectionSwitch').onclick=()=>{
+ if(followingMaster())return status('Projection is controlled by the linked Master Controller.');
  projectionIsOn=!projectionIsOn;put('gb-projection-switch-on',projectionIsOn);refreshProjectionSwitch();
  if(!projectionIsOn)publish({content:null},false,true,false,false);
  else if(lastContent)publish({content:lastContent},false,true,false,false);
@@ -1310,6 +1318,7 @@ if(!isSearcher){
  $('menuOptions').prepend(button);
 }
 function receiveControlSelection(selection,content,source){
+ if(followingMaster()&&source!=='master-controller')return;
  if(GurbaniLayout.compareSelections(selection,lastSelection)<=0) return;
  if(content!==null&&(!content||typeof content.verse!=='string'))return;
  lastSelection=selection;
@@ -1344,8 +1353,11 @@ function receiveControlSelection(selection,content,source){
  }else if(!content){
   active=-1;renderReadingNavigator();renderLines();status('Projection cleared on linked Control');
  }
+ if(Array.isArray(content?.bookLines))lastReadingContent=content;
+ else if(content===null)lastReadingContent=null;
  if(sangatPublisher)sangatPublisher.send(content);
- if(projectionIsOn||content===null){
+ if(source!=='master-controller'&&projectionIsOn)relayGroupContent(content);
+ if(projectionIsOn||content===null||source==='master-controller'){
   for(const key of selected){
    if(key===source)continue;
    const link=connections.get(key);
@@ -1360,6 +1372,10 @@ function receiveControlSelection(selection,content,source){
  }
 }
 function publish(payload,projectionOnly=false,force=false,fromSync=false,publicBroadcast=true){
+ if(followingMaster()&&Object.prototype.hasOwnProperty.call(payload,'content')){
+  lastContent=groupHasContent?groupContent:null;put('gb-last-content',lastContent);
+  status('Linked to Master Controller. Shabad selection is controlled by the master.');return 0;
+ }
  // Public Sangat broadcast follows the Controller's current selection independently
  // of the private Projection ON/OFF switch. Viewers never need pairing.
  if(Object.prototype.hasOwnProperty.call(payload,'content')){
@@ -1375,6 +1391,7 @@ function publish(payload,projectionOnly=false,force=false,fromSync=false,publicB
   lastSelection={time:Math.max(Date.now(),(lastSelection?.time||0)+1),id:randomId()};
   put('gb-last-selection-v1',lastSelection);
  }
+ const linkedSent=syncSelection?relayGroupContent(payload.content):0;
  let sent=0;const rev=++deliveryCounter;
  for(const id of (isSearcher?connections.keys():selected)){
   if(projectionOnly&&['book','obs'].includes(known[id]?.kind))continue;
@@ -1390,8 +1407,8 @@ function publish(payload,projectionOnly=false,force=false,fromSync=false,publicB
   if(send(c,update)){sent++;pendingDelivery.set(c,{rev,time:Date.now()})}
  }
  if(isSearcher)$('searcherMessage').textContent=sent?sent+' ਸਕ੍ਰੀਨਾਂ · Screens updated':synced?'ਕੰਟਰੋਲ ਨੂੰ ਭੇਜਿਆ · Sent to Control':'ਸਕ੍ਰੀਨ ਜੋੜੋ · Connect a display';
- else status(sent+' projection screen(s) updated');
- if(sent===0&&!isSearcher)status(sangatPublisher?.active() ? 'Sangat View live' : 'No selected online projection. Reconnect or select a screen first.');
+ else status(sent+' local screen(s), '+linkedSent+' linked controller/OBS connection(s) updated');
+ if(sent===0&&linkedSent===0&&!isSearcher)status(sangatPublisher?.active() ? 'Sangat View live' : 'No selected online projection. Reconnect or select a screen first.');
  return sent
 }
 function settings(){return{alignment:'center',lineSpacing:Number($('projectionSpacing').value)||135,verseSize:+$('vs').value,hindiVerseSize:+$('hsv').value,englishVerseSize:+$('esv').value,meaningSize:+$('enSize').value,englishSize:+$('enSize').value,punjabiSize:+$('paSize').value,hindiSize:+$('hiSize').value,clock:$('clock').checked,autoFit:$('projectionFit').checked,larrivaar:$('projectionLari').checked,flow:$('projectionFlow').checked,pause:$('projectionPause').checked}}
@@ -2738,6 +2755,7 @@ function renderLines(){
  })
 }
 function show(i,mark=true){
+ if(followingMaster())return status('Linked Controller: select the Shabad on your master phone.');
  if(!lines[i])return;
  const scripts=selectedScripts(lines[i]);
  active=i;renderReadingNavigator();if(mark&&!isSearcher)lineVisits.set(i,Date.now());
@@ -2779,7 +2797,7 @@ const obsLabels={sg:'Gurmukhi Shabad',sh:'Hindi Shabad',se:'English Shabad',mp:'
 let obsConfig=stored('gb-obs-options',{order:Object.keys(obsLabels),enabled:['sg','mh'],slots:{sg:'top',sh:'top',se:'top',mp:'bottom',mh:'bottom',me:'bottom'},sizes:{sg:70,sh:62,se:62,mp:38,mh:38,me:38}}),obsCode=stored('gb-obs-code',null)||code();
 obsConfig.slots??={sg:'top',sh:'top',se:'top',mp:'bottom',mh:'bottom',me:'bottom'};obsConfig.sizes??={sg:70,sh:62,se:62,mp:38,mh:38,me:38};put('gb-obs-code',obsCode);
 function obsValues(){return {order:obsConfig.order.slice(),enabled:obsConfig.enabled.slice(),slots:{...obsConfig.slots},sizes:{...obsConfig.sizes}}}
-function sendObsOptions(){put('gb-obs-options',obsValues());for(const id of selected)if(known[id]?.kind==='obs')send(connections.get(id),{type:'project',token:myToken,obsSettings:obsValues()})}
+function sendObsOptions(){put('gb-obs-options',obsValues());controllerGroup?.refreshObs();for(const id of selected)if(known[id]?.kind==='obs')send(connections.get(id),{type:'project',token:myToken,obsSettings:obsValues()})}
 function renderObs(){
  const box=$('obsOptions');box.replaceChildren();
  for(const [i,key] of obsConfig.order.entries()){
@@ -2794,8 +2812,9 @@ function renderObs(){
   row.append(cb,label,select,up,down,font,px);box.append(row)
  }
 }
-$('obsUrl').value=new URL('obs.html?code='+obsCode+'&v=4',location.href).href;$('copyObs').onclick=async()=>{try{await navigator.clipboard.writeText($('obsUrl').value);status('OBS link copied')}catch(e){$('obsUrl').select();status('Select and copy the OBS link')}};
-$('connectObs').onclick=()=>connectProjection(obsCode,obsCode);renderObs();
+function updateObsUrl(){$('obsUrl').value=new URL('obs.html?code='+myCode,location.href).href}
+updateObsUrl();$('copyObs').onclick=async()=>{try{await navigator.clipboard.writeText($('obsUrl').value);status('OBS link copied')}catch(e){$('obsUrl').select();status('Select and copy the OBS link')}};
+$('connectObs').onclick=()=>window.open($('obsUrl').value,'_blank','noopener');renderObs();
 
 function detectTextLanguage(t){if(/[\u0A00-\u0A7F]/.test(t))return 'pa';if(/[\u0900-\u097F]/.test(t))return 'hi';return 'en'}
 $('convertCustom').onclick=async()=>{
@@ -3142,6 +3161,36 @@ if(!isSearcher){
    if(label)item.previousElementSibling.append(item);
   }
  }
+}
+if(isController&&window.GurbaniControllerGroup){
+ const panel=document.createElement('details');panel.id='controllerGroup';panel.className='gb-menu-category';
+ panel.innerHTML='<summary>Link Controllers · Master / Linked</summary><p class="small">Connect each phone to its own TV. Enter the master phone’s Controller code on the other phones.</p><p id="groupOwnCode"></p><div class="row"><input id="groupMasterCode" inputmode="numeric" maxlength="5" placeholder="Master 5-digit code" aria-label="Master Controller code"><button id="groupJoin" type="button">Link</button><button id="groupLeave" type="button">Unlink</button></div><p id="groupState" role="status" class="small"></p><div id="groupFollowers"></div>';
+ $('connectCard').prepend(panel);
+ const identity=stored('gb-group-identity','')||randomId();put('gb-group-identity',identity);
+ const stateChanged=state=>{
+  $('groupOwnCode').textContent='My Controller code: '+myCode;
+  $('groupState').textContent=state.target?(state.linked?'● Linked to master '+state.target:'Connecting to master '+state.target+'…'):'Master · '+state.followers.length+' linked Controller(s) · '+state.obs+' OBS source(s)';
+  $('groupLeave').disabled=!state.target;
+  $('groupJoin').disabled=!!state.target;
+  const list=$('groupFollowers');list.replaceChildren();
+  for(const code of state.followers){const row=document.createElement('div');row.className='row';const name=document.createElement('span');name.textContent='● Controller '+code;const remove=document.createElement('button');remove.type='button';remove.textContent='Unlink';remove.onclick=()=>controllerGroup.remove(code);row.append(name,remove);list.append(row)}
+  $('projectionSwitch').disabled=!!state.target;
+ };
+ controllerGroup=GurbaniControllerGroup.create({
+  code:()=>myCode,peer:()=>peer,identity,savedTarget:stored('gb-group-master',''),save:value=>put('gb-group-master',value),
+  current:currentGroupContent,obsSettings:obsValues,status,changed:stateChanged,
+  approve:(code,id)=>{const list=stored('gb-group-approved',[]);if(list.includes(id))return true;if(!confirm('Allow Controller '+code+' to follow your Shabad selection?'))return false;put('gb-group-approved',[...list,id].slice(-30));return true},
+  receive:content=>{
+   groupContent=content;groupHasContent=true;
+   if(!projectionIsOn){projectionIsOn=true;put('gb-projection-switch-on',true);refreshProjectionSwitch()}
+   const selection={time:Math.max(Date.now(),(lastSelection?.time||0)+1),id:randomId()};
+   receiveControlSelection(selection,content,'master-controller');
+  }
+ });
+ $('groupMasterCode').value=stored('gb-group-master','');
+ $('groupJoin').onclick=()=>{if(controllerGroup.follow($('groupMasterCode').value.trim())){groupHasContent=false;groupContent=null}};
+ $('groupLeave').onclick=()=>{controllerGroup.leave();$('groupMasterCode').value='';groupHasContent=false;groupContent=null};
+ controllerGroup.changed();
 }
 if(isController){
  const nativeCast=window.GurbaniWireless;

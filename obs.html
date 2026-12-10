@@ -1,9 +1,10 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gurbani OBS</title><style>
 html,body{margin:0;width:100%;height:100%;background:transparent;color:#fff;font-family:system-ui,"Noto Sans Gurmukhi",sans-serif}#text{box-sizing:border-box;width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2%;gap:.15em;overflow-wrap:anywhere;text-shadow:2px 2px 3px #000}.line{font-size:clamp(22px,4.2vw,85px);line-height:1.2}.meaning{font-size:clamp(16px,2.4vw,46px);color:#ffdf9b;line-height:1.25}
-#topArea,#bottomArea{position:fixed;left:0;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;pointer-events:none;padding:0 2%;box-sizing:border-box;text-shadow:2px 2px 3px #000}#topArea{top:0}#bottomArea{bottom:0}#topArea .line,#bottomArea .line{max-width:100%;line-height:1.16;overflow-wrap:anywhere}#text{display:none} </style><link rel="icon" type="image/svg+xml" href="assets/brand/obs.svg"><link rel="stylesheet" href="gurbani-brand.css?v=20261231"><script src="gurbani-brand.js?v=20261231" defer></script></head><body><main id="text"></main><section id="topArea"></section><section id="bottomArea"></section><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-peer-manager.js?v=20261118"></script><script>
+#topArea,#bottomArea{position:fixed;left:0;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;pointer-events:none;padding:0 2%;box-sizing:border-box;text-shadow:2px 2px 3px #000}#topArea{top:0}#bottomArea{bottom:0}#topArea .line,#bottomArea .line{max-width:100%;line-height:1.16;overflow-wrap:anywhere}#text{display:none} @font-face{font-family:"Sant Lipi Gurbani";src:url("assets/fonts/SantLipi-VF.woff2") format("woff2");font-display:swap}#topArea,#bottomArea{font-family:"Sant Lipi Gurbani","Noto Sans Gurmukhi",system-ui,sans-serif}
+</style><link rel="icon" type="image/svg+xml" href="assets/brand/obs.svg"><link rel="stylesheet" href="gurbani-brand.css?v=20261231"><script src="gurbani-brand.js?v=20261231" defer></script></head><body><main id="text"></main><section id="topArea"></section><section id="bottomArea"></section><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-peer-manager.js?v=20261118"></script><script src="gurbani-controller-group.js?v=20261267"></script><script>
 'use strict';
-const code=new URLSearchParams(location.search).get('code')||'',root=document.getElementById('text'),key='gb-obs-owner-'+code;
-let owner=localStorage.getItem(key),peer,connections=new Set(),data=null,options={order:['sg','sh','se','mp','mh','me'],enabled:['sg']};
+const code=new URLSearchParams(location.search).get('code')||'',root=document.getElementById('text');
+let peer,link=null,lastTraffic=0,attempt=0,data=null,options={order:['sg','sh','se','mp','mh','me'],enabled:['sg']};
 function fitTextArea(area,maxHeight){
  for(let attempt=0;attempt<3&&maxHeight>0&&area.offsetHeight>maxHeight;attempt++){
   const scale=maxHeight/area.offsetHeight;
@@ -18,6 +19,7 @@ function draw(){
  if(!data)return;
  const selectedLine=data.lineData?.[data.activeIndex];
  const values={...data.obsData};
+ for(const [key,language] of [['mp','punjabi'],['mh','hindi'],['me','english']])values[key]=values[key]||data.meanings?.[language]||selectedLine?.meanings?.[language];
  for(const [key,language] of [['sg','gurmukhi'],['sh','hindi'],['se','english']]){
   values[key]=values[key]||data.scripts?.[language]||selectedLine?.scripts?.[language];
  }
@@ -43,7 +45,29 @@ function draw(){
  fitTextArea(top,maxHeight);fitTextArea(bottom,maxHeight);
 }
 window.addEventListener('resize',draw);
-function send(c,m){try{if(c.open)c.send(m)}catch(_){}}
-function attach(c){connections.add(c);c.on('open',()=>send(c,{type:'hello',code,deviceId:code,name:'OBS Text',kind:'obs',owner}));c.on('data',m=>{if(!m||typeof m!=='object')return;if(m.type==='ping'){send(c,{type:'pong',id:m.id});return}if(m.type==='auth'&&typeof m.token==='string'){if(owner&&owner!==m.token){send(c,{type:'rejected'});return}owner=m.token;localStorage.setItem(key,owner);send(c,{type:'accepted',code,deviceId:code,name:'OBS Text',kind:'obs'})}if(m.type==='remove-pairing'&&owner&&m.token===owner){owner=null;localStorage.removeItem(key);send(c,{type:'unpaired'});try{c.close()}catch(_){}return}if(m.type==='project'&&owner&&m.token===owner){if(Object.prototype.hasOwnProperty.call(m,'content'))data=m.content;if(m.obsSettings&&Array.isArray(m.obsSettings.order)&&Array.isArray(m.obsSettings.enabled))options=m.obsSettings;draw();if(m.rev!==undefined)send(c,{type:'applied',rev:m.rev})}});c.on('close',()=>connections.delete(c));c.on('error',()=>connections.delete(c))}
-if(/^\d{5}$/.test(code)&&window.GurbaniPeer)GurbaniPeer.start({id:()=> 'gurbani-projection-v1-'+code,onPeer:p=>{peer=p},onStatus:()=>{},onOpen:()=>{},onConnection:attach,onCollision:()=>{},onTargetUnavailable:()=>{}});
+function send(m){try{if(link?.open)link.send(m)}catch(_){}}
+function drop(c){if(link!==c)return;link=null;try{c.close()}catch(_){}}
+function connect(){
+ if(!peer?.open||peer.disconnected||link)return;
+ const c=peer.connect(GurbaniControllerGroup.PREFIX+code,{reliable:true,metadata:{type:GurbaniControllerGroup.OBS}});link=c;attempt=Date.now();lastTraffic=0;
+ const join=()=>send({type:'obs-join'});c.on('open',join);if(c.open)join();
+ c.on('close',()=>drop(c));c.on('error',()=>drop(c));
+ c.on('data',m=>{
+  if(c!==link||!m||typeof m!=='object')return;
+  lastTraffic=Date.now();
+  if(m.type!=='obs-content'||!GurbaniControllerGroup.validContent(m.content))return;
+  data=m.content;if(Array.isArray(m.settings?.order)&&Array.isArray(m.settings?.enabled))options=m.settings;draw();
+ });
+}
+function tick(){
+ if(link&&Date.now()-(lastTraffic||attempt)>25000)drop(link);
+ if(link?.open&&lastTraffic)send({type:'obs-ping'});
+ if(!link)connect();
+}
+const randomPeer=()=> 'gurbani-obs-reader-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('');
+let id=randomPeer();
+if(GurbaniControllerGroup.validCode(code)&&window.GurbaniPeer){
+ GurbaniPeer.start({id:()=>id,onPeer:p=>{if(link)drop(link);peer=p},onStatus:()=>{},onOpen:connect,onConnection:c=>c.close(),onCollision:()=>{id=randomPeer()},onTargetUnavailable:()=>{if(link)drop(link)}});
+ setInterval(tick,7000);window.addEventListener('online',tick);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+}
 </script></body></html>

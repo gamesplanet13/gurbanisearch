@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const ctx={console,setTimeout:()=>0,Date};ctx.globalThis=ctx;vm.runInNewContext(read('gurbani-controller-group.js'),ctx);
+const G=ctx.GurbaniControllerGroup;
+class Channel{constructor(peer,metadata){this.peer=peer;this.metadata=metadata;this.open=true;this.events={};this.sent=[]}on(k,fn){(this.events[k]??=[]).push(fn)}emit(k,v){for(const fn of this.events[k]||[])fn(v)}send(v){this.sent.push(v)}close(){this.open=false;this.emit('close')}}
+let content={verse:'ਸਤਿ ਨਾਮੁ'},recv=[],allowed=true,save='';
+const opts={code:()=>'12345',peer:()=>null,identity:'a'.repeat(24),savedTarget:'',save:v=>save=v,current:()=>content,obsSettings:()=>({enabled:['sg'],order:['sg']}),approve:()=>allowed,receive:v=>recv.push(v)};
+const master=G.create(opts),a=new Channel(G.PREFIX+'23456',{type:G.GROUP}),b=new Channel(G.PREFIX+'34567',{type:G.GROUP}),obs=new Channel('obs',{type:G.OBS});
+assert.equal(master.accept(a),true);assert.equal(master.accept(b),true);assert.equal(master.accept(obs),true);
+a.emit('data',{type:'group-join',identity:'b'.repeat(24)});b.emit('data',{type:'group-join',identity:'c'.repeat(24)});obs.emit('data',{type:'obs-join'});
+assert.equal(a.sent[0].type,'group-accepted');assert.equal(a.sent[1].content.verse,content.verse);assert.equal(obs.sent[0].type,'obs-content');
+content={verse:'ਵਾਹਿਗੁਰੂ'};assert.equal(master.send(content),3);assert.equal(b.sent.at(-1).content.verse,content.verse);assert.equal(obs.sent.at(-1).content.verse,content.verse);
+a.emit('data',{type:'group-content',content:{verse:'unauthorized'}});obs.emit('data',{type:'project',content:null});assert.equal(recv.length,0);
+assert.equal(master.follow('99999'),false);assert.equal(master.send(null),3);assert.equal(obs.sent.at(-1).content,null);
+allowed=false;const rejected=new Channel(G.PREFIX+'45678',{type:G.GROUP});master.accept(rejected);rejected.emit('data',{type:'group-join',identity:'d'.repeat(24)});assert.equal(rejected.sent[0].type,'group-rejected');
+const upstream=new Channel(G.PREFIX+'12345',{type:G.GROUP});
+const follower=G.create({...opts,code:()=>'23456',peer:()=>({open:true,connect:(id,config)=>{assert.equal(id,G.PREFIX+'12345');assert.equal(config.metadata.type,G.GROUP);return upstream}})});
+assert.equal(follower.follow('12345'),true);assert.equal(save,'12345');assert.equal(upstream.sent[0].type,'group-join');
+upstream.emit('data',{type:'group-content',content});assert.equal(recv.length,0);upstream.emit('data',{type:'group-accepted'});upstream.emit('data',{type:'group-content',content});assert.equal(recv[0].verse,content.verse);assert.equal(follower.send(content),0);
+const chain=new Channel(G.PREFIX+'34567',{type:G.GROUP});follower.accept(chain);chain.emit('data',{type:'group-join',identity:'c'.repeat(24)});assert.equal(chain.sent[0].type,'group-rejected');
+follower.leave();assert.equal(follower.isFollower(),false);assert.equal(save,'');
+assert.match(read('index.html'),/obs\.html\?code='\+myCode/);assert.match(read('index.html'),/receiveControlSelection\(selection,content,'master-controller'\)/);assert.match(read('obs.html'),/GurbaniControllerGroup.PREFIX\+code/);
+for(const p of ['index.html','obs.html'])for(const m of read(p).matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1],{filename:p});
+console.log('Controller group: two follower broadcasts, initial snapshot, clear, approval, read-only OBS, no feedback loops, and HTML syntax passed');

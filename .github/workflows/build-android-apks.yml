@@ -57,6 +57,8 @@ jobs:
         run: node scripts/test-royal-theme.mjs
       - name: Check compact Controller layout
         run: node scripts/test-controller-compact.mjs
+      - name: Check linked Controllers and OBS
+        run: node scripts/test-controller-group.mjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
