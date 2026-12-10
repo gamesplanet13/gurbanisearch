@@ -36,6 +36,8 @@ jobs:
         run: node scripts/test-popup-regression.mjs
       - name: Check cross-app functions and Poh schedule
         run: node scripts/test-suite-regression.mjs
+      - name: Check optional royal themes
+        run: node scripts/test-royal-theme.mjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

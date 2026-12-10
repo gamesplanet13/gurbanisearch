@@ -92,6 +92,12 @@ function showAppSplash(){
  function txt(tag,klass,lang,value){var n=document.createElement(tag);n.className=klass;n.lang=lang;n.textContent=value;return n;}
  welcome.append(txt('p','gb-splash-welcome-pa','pa','ਜੀ ਆਇਆਂ ਨੂੰ ਜੀ'),txt('p','gb-splash-welcome-en','en','WELCOME'));
  var art=document.createElement('img');art.className='gb-splash-art';art.src='assets/brand/app-icons/'+splashRole+'.png';art.alt='';
+ if(splashRole==='projection'){
+  var projectionArt=document.createElement('div');projectionArt.className='gb-splash-projection-art';
+  var screen=document.createElement('div');screen.className='gb-splash-projection-screen';
+  screen.lang='pa';screen.append(txt('span','gb-splash-onkar','pa','ੴ'),txt('span','gb-splash-projection-verse','pa','ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ'));
+  projectionArt.append(art,screen);art=projectionArt;
+ }
  var details=document.createElement('div');details.className='gb-splash-details';
  var title=document.createElement('div');title.className='gb-splash-name';
  title.append(txt('h1','gb-splash-pa','pa',labels[0]),txt('p','gb-splash-en','en',labels[1]));
