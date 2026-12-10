@@ -1,7 +1,6 @@
 package in.gurbanisearch.app;
 
 import android.Manifest;
-import android.app.AlertDialog;
 import android.bluetooth.BluetoothManager;
 import android.net.wifi.WifiManager;
 import android.content.Context;
@@ -57,7 +56,6 @@ final class NearbyDisplays {
     private final Map<String, String> endpoints = new HashMap<>();
     private final Map<String, String> pending = new HashMap<>();
     private final Set<String> connected = new HashSet<>();
-    private final Map<String, AlertDialog> dialogs = new HashMap<>();
     private final Map<String, Map<Long, Incoming>> receiving = new HashMap<>();
     private boolean closed;
     private boolean requesting;
@@ -75,6 +73,13 @@ final class NearbyDisplays {
     };
     private boolean permissionDeclined;
     private String advertisement;
+    private String controllerRequestName = "Gurbani Control";
+
+    @JavascriptInterface public void setControllerCode(String code) {
+        if (controller && code != null && code.matches("[0-9]{5}")) {
+            activity.runOnUiThread(() -> controllerRequestName = "controller|" + code + "|Gurbani Controller");
+        }
+    }
     private String advertised;
     private boolean advertisingStarting;
     private boolean advertisingRestarting;
@@ -151,12 +156,12 @@ final class NearbyDisplays {
             permissionDeclined = true;
             return;
         }
-        if (controller) startDiscovery();
+        if (controller && advertisement == null) startDiscovery();
         else startAdvertising();
     }
 
     @JavascriptInterface public void advertise(String code, String name, boolean retry) {
-        if (controller || code == null || !code.matches("[0-9]{5}")) return;
+        if (code == null || !code.matches("[0-9]{5}")) return;
         activity.runOnUiThread(() -> {
             String label = name == null || name.trim().isEmpty() ? role : name.trim();
             String model = Build.MODEL == null ? "" : Build.MODEL;
@@ -316,11 +321,11 @@ final class NearbyDisplays {
     private final EndpointDiscoveryCallback discovery = new EndpointDiscoveryCallback() {
         @Override public void onEndpointFound(String id, DiscoveredEndpointInfo info) {
             String name = info.getEndpointName();
-            if (!SERVICE.equals(info.getServiceId()) || !name.matches("(projection|book)\\|[0-9]{5}\\|.{1,80}")) return;
+            if (!SERVICE.equals(info.getServiceId()) || !name.matches("(projection|book|controller)\\|[0-9]{5}\\|.{1,80}")) return;
             if (closed) return;
             endpoints.put(id, name);
             event("found", id, name);
-            status("Select a TV to connect.");
+            status("Select a nearby TV or Controller.");
         }
         @Override public void onEndpointLost(String id) {
             endpoints.remove(id);
@@ -335,40 +340,28 @@ final class NearbyDisplays {
             if (!ready(false) || display == null || connected.contains(id) || pending.containsKey(id)) return;
             pending.put(id, display);
             status("Connecting to nearby display…");
-            client.requestConnection("Gurbani Control", id, lifecycle)
+            String name = display.startsWith("controller|") ? controllerRequestName : "Gurbani Control";
+            client.requestConnection(name, id, lifecycle)
                     .addOnFailureListener(e -> connectionFailed(id));
         });
     }
 
     private final ConnectionLifecycleCallback lifecycle = new ConnectionLifecycleCallback() {
         @Override public void onConnectionInitiated(String id, ConnectionInfo info) {
-            if (closed || !activity.isNearbyPage() || (controller && (!pending.containsKey(id) || info.isIncomingConnection()))
-                    || (!controller && !info.isIncomingConnection())) {
+            boolean incoming = info.isIncomingConnection();
+            String name = info.getEndpointName();
+            boolean incomingController = controller && incoming && advertised != null
+                    && name != null && name.matches("controller\\|[0-9]{5}\\|.{1,80}");
+            if (closed || !activity.isNearbyPage() || (controller && incoming && !incomingController)
+                    || (!incoming && (!controller || !pending.containsKey(id)))) {
                 client.rejectConnection(id);
                 return;
             }
-            AlertDialog.Builder pairing = new AlertDialog.Builder(activity)
-                    .setTitle("ਨੇੜਲੀ ਸਕ੍ਰੀਨ ਜੋੜੋ · Nearby pairing")
-                    .setNegativeButton("Cancel", (d, w) -> client.rejectConnection(id))
-                    .setOnCancelListener(d -> client.rejectConnection(id));
-            String digits = info.getAuthenticationDigits();
-            if (controller) {
-                pairing.setMessage("ਦੂਜੀ ਸਕ੍ਰੀਨ ’ਤੇ ਵੀ ਇਹੋ ਕੋਡ ਹੋਵੇ ਤਾਂ ਹੀ ਜੋੜੋ।\n"
-                                + "Confirm only if the other screen shows the same code.\n\n" + digits)
-                        .setPositiveButton("ਜੋੜੋ · Confirm", (d, w) -> acceptNearby(id));
-            } else {
-                pairing.setMessage("ਕੰਟਰੋਲ ਐਪ ’ਤੇ ਇਹ ਕੋਡ ਮਿਲਾਓ।\n"
-                        + "Match this code in the Control app.\n\n" + digits);
-            }
-            AlertDialog dialog = pairing.create();
-            dialogs.put(id, dialog);
-            dialog.show();
-            if (!controller) acceptNearby(id);
+            if (incomingController) pending.put(id, "incoming:" + name);
+            acceptNearby(id);
         }
 
         @Override public void onConnectionResult(String id, ConnectionResolution result) {
-            AlertDialog dialog = dialogs.remove(id);
-            if (dialog != null) dialog.dismiss();
             if (closed) return;
             String display = pending.remove(id);
             if (!result.getStatus().isSuccess()) {
@@ -383,8 +376,6 @@ final class NearbyDisplays {
             pending.remove(id);
             connected.remove(id);
             receiving.remove(id);
-            AlertDialog dialog = dialogs.remove(id);
-            if (dialog != null) dialog.dismiss();
             event("close", id, "");
         }
     };
@@ -394,8 +385,6 @@ final class NearbyDisplays {
     }
 
     private void connectionFailed(String id) {
-        AlertDialog dialog = dialogs.remove(id);
-        if (dialog != null) dialog.dismiss();
         pending.remove(id);
         event("close", id, "");
         status("Nearby pairing did not complete. Try the display again.");
@@ -475,8 +464,6 @@ final class NearbyDisplays {
     void close() {
         closed = true;
         handler.removeCallbacksAndMessages(null);
-        for (AlertDialog dialog : dialogs.values()) dialog.dismiss();
-        dialogs.clear();
         client.stopDiscovery();
         client.stopAdvertising();
         client.stopAllEndpoints();

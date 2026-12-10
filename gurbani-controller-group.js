@@ -48,7 +48,10 @@ function create(o){
  function connect(){
   if(!target||target===o.code()||up)return;
   const p=o.peer();if(!p?.open||p.disconnected||p.destroyed)return;
-  const c=p.connect(PREFIX+target,{reliable:true,metadata:{type:GROUP}});up=c;openedAt=Date.now();state();
+  attachUp(p.connect(PREFIX+target,{reliable:true,metadata:{type:GROUP}}));
+ }
+ function attachUp(c){
+  up=c;openedAt=Date.now();state();
   const lost=()=>{if(up===c)dropUp()};
   c.on('close',lost);c.on('error',lost);
   const join=()=>safeSend(c,{type:'group-join',identity:o.identity});
@@ -78,10 +81,15 @@ function create(o){
    if(target===code){connect();return true}
    target=code;o.save(target);dropUp();connect();return true
   },
+  nearby(c,code,incoming){
+   if(incoming){attachInbound(c,GROUP);return}
+   if(!validCode(code)||code===o.code()||followers.size){close(c);return}
+   target=code;o.save(code);dropUp();attachUp(c);
+  },
   leave(){target='';o.save('');dropUp()},
   remove(code){const c=followers.get(code);if(c){safeSend(c,{type:'group-rejected'});followers.delete(code);setTimeout(()=>close(c),150);state()}},
   changed:state,
-  unavailable(error){if(up&&String(error?.message||'').includes(PREFIX+target))dropUp()},
+  unavailable(error){if(up&&!up.nearby&&String(error?.message||'').includes(PREFIX+target))dropUp()},
   counts:()=>({followers:followers.size,obs:readers.size})
  };
 }

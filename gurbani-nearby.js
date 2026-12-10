@@ -46,6 +46,7 @@
   let refresh = () => {};
   let attach = () => {};
   let advertisement;
+  let attachController = () => {};
 
   function makeLink(id) {
     const handlers = new Map();
@@ -68,7 +69,7 @@
 
   function target(value) {
     const [kind, code, ...name] = value.split('|');
-    if (!['projection', 'book'].includes(kind) || !/^\d{5}$/.test(code)) return null;
+    if (!['projection', 'book', 'controller'].includes(kind) || !/^\d{5}$/.test(code)) return null;
     return {kind, code, name: name.join('|')};
   }
 
@@ -87,7 +88,12 @@
         if (connections.has(id)) break;
         const link = makeLink(id);
         connections.set(id, link);
-        attach(link, target(value) || found.get(id));
+        const incoming = value.startsWith('incoming:');
+        const endpoint = target(incoming ? value.slice(9) : value) || found.get(id);
+        if (endpoint?.kind === 'controller') {
+          link.peer = 'gurbani-control-v1-' + endpoint.code;
+          attachController(link, endpoint, incoming);
+        } else attach(link, endpoint);
         link.open = true;
         link.emit('open');
         refresh();
@@ -128,12 +134,13 @@
   }
 
   window.GurbaniNearbyLink = {
-    controller(after, connect, searchWifi) {
+    controller(after, connect, searchWifi, connectController) {
       if (!after) return;
+      attachController = connectController;
       const group = document.createElement('section');
       const results = document.createElement('div');
       const message = notice();
-      group.append(action('TV ਜੋੜੋ · Connect TV', () => {
+      group.append(action('Nearby · TV / Controller', () => {
         searchWifi?.();
         status('Starting Nearby scan…');
         bridge.search();
@@ -147,7 +154,7 @@
       refresh = () => {
         results.replaceChildren();
         for (const [id, display] of found) {
-          const label = display.name + ' · ' + display.code;
+          const label = (display.kind === 'controller' ? 'Link Controller · ' : '') + display.name + ' · ' + display.code;
           const button = action(label, () => bridge.connect(id));
           button.disabled = connections.has(id);
           results.append(button);

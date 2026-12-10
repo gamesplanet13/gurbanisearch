@@ -1,0 +1,44 @@
+name: Build Gurbani for Windows
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - 'assets/**'
+      - 'data/**'
+      - '.github/workflows/build-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Package Windows app and offline database
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream=d0f2ef368aed7337adb7eecd116cb87733aeb2c5
+          mkdir -p upstream
+          curl -fLsS --retry 3 "https://codeload.github.com/shabados/shabados/tar.gz/$upstream" |
+            tar -xz -C upstream --strip-components=1 --wildcards '*/database/collections/*'
+          python scripts/build_android_gurbani.py upstream/database/collections data/bundled-gurbani
+          dotnet publish windows/Gurbani.csproj -c Release -r win-x64 --self-contained true -o dist
+          mkdir dist/web
+          cp *.html *.js *.css *.json dist/web/
+          cp -R assets data vendor dist/web/
+          test -s dist/web/data/bundled-gurbani/index.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gurbani-Windows-x64
+          path: dist/

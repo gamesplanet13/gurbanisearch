@@ -4,9 +4,7 @@ var path=location.pathname.split('/').pop()||'index.html';
 var roles={'index.html':'controller','searcher.html':'controller','projection.html':'projection','book.html':'book','camera.html':'camera','sangat.html':'sangat','monitor.html':'monitor','obs.html':'obs'};
 document.documentElement.classList.add('gb-'+(roles[path]||'controller'));
 function decorate(button){
- // Controller uses the original functional symbols and flat button styling.
- // Do not decorate Searcher, TV or other apps differently.
- if(document.documentElement.classList.contains('gb-plain-controller')){
+ if(path!=='index.html'||new URLSearchParams(location.search).get('view')==='searcher'||document.documentElement.classList.contains('gb-plain-controller')){
   delete button.dataset.gbTone;delete button.dataset.gbIcon;delete button.dataset.gbIconOnly;return;
  }
  if(button.id==='gbRespectContinue'||button.classList.contains('item')||button.classList.contains('historyItem')||(button.closest('#lines,#results,#historyList,#alternateLines,.searcher-continuous')&&!button.classList.contains('markMain')))return;
