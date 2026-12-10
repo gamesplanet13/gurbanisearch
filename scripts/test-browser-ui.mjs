@@ -60,7 +60,8 @@ try{
     await artwork.waitFor({state:'visible'});
     const orientation=width>height?'landscape':'portrait';
     const imageName=(role==='book'?'granth_view':role)+'_'+orientation+'.png';
-    assert.equal(await artwork.getAttribute('src'),'assets/brand/welcome/'+imageName);
+    assert.equal(await artwork.getAttribute('src'),base+'/assets/brand/welcome/'+imageName);
+    await artwork.evaluate(img=>img.decode());
     assert.deepEqual(await artwork.evaluate(img=>[img.naturalWidth,img.naturalHeight]),width>height?[1920,1080]:[1080,1920]);
     await page.locator('.gb-app-splash').waitFor({state:'hidden'});
     if(await page.locator('#gbRespectContinue').isVisible())await page.locator('#gbRespectContinue').click();
