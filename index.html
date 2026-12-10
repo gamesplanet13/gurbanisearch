@@ -1591,7 +1591,8 @@ function searchInput(value, mode){
  // The corpus is in Gurmukhi. Devanagari and Gurmukhi share the same
  // positions for the consonants and vowel signs used by the Hindi keyboard.
  const gurmukhi=query.replace(/[\u0901-\u094D]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+0x100));
- const isPhrase=/[\s\u0A3E-\u0A4D\u0A70-\u0A71]/.test(gurmukhi);
+ const words=gurmukhi.split(/\s+/);
+ const isPhrase=/[\u0A3E-\u0A4D\u0A70-\u0A71]/.test(gurmukhi)||words.length>1&&words.some(word=>Array.from(word).length>1);
  return {query:gurmukhi,type:mode==='2'||isPhrase?'2':'0'};
 }
 function firstLetters(value){
