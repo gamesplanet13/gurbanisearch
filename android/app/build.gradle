@@ -14,8 +14,8 @@ android {
     productFlavors {
         controller {
             dimension 'role'
-            versionCode 20261265
-            versionName '2026.12.10.icons1'
+            versionCode 20261266
+            versionName '2026.12.10.offline1'
             applicationIdSuffix '.controller'
             resValue 'string', 'app_name', 'Gurbani Searching Control'
             buildConfigField 'String', 'START_PAGE', '"index.html"'
@@ -23,8 +23,8 @@ android {
         }
         searcher {
             dimension 'role'
-            versionCode 20261265
-            versionName '2026.12.10.icons1'
+            versionCode 20261266
+            versionName '2026.12.10.offline1'
             applicationIdSuffix '.searcher'
             resValue 'string', 'app_name', 'Gurbani Searcher'
             buildConfigField 'String', 'START_PAGE', '"searcher.html"'
@@ -32,8 +32,8 @@ android {
         }
         sangat {
             dimension 'role'
-            versionCode 20261265
-            versionName '2026.12.10.icons1'
+            versionCode 20261266
+            versionName '2026.12.10.offline1'
             applicationIdSuffix '.sangat'
             resValue 'string', 'app_name', 'Sangat View'
             buildConfigField 'String', 'START_PAGE', '"sangat.html"'
@@ -41,8 +41,8 @@ android {
         }
         projection {
             dimension 'role'
-            versionCode 20261265
-            versionName '2026.12.10.icons1'
+            versionCode 20261266
+            versionName '2026.12.10.offline1'
             applicationIdSuffix '.projection'
             resValue 'string', 'app_name', 'Gurbani Granth Projection'
             buildConfigField 'String', 'START_PAGE', '"projection.html"'
@@ -50,8 +50,8 @@ android {
         }
         camera {
             dimension 'role'
-            versionCode 20261265
-            versionName '2026.12.10.icons1'
+            versionCode 20261266
+            versionName '2026.12.10.offline1'
             applicationIdSuffix '.camera'
             resValue 'string', 'app_name', 'Gurbani Searching Camera'
             buildConfigField 'String', 'START_PAGE', '"camera.html"'
@@ -59,8 +59,8 @@ android {
         }
         book {
             dimension 'role'
-            versionCode 20261265
-            versionName '2026.12.10.icons1'
+            versionCode 20261266
+            versionName '2026.12.10.offline1'
             applicationIdSuffix '.book'
             resValue 'string', 'app_name', 'Gurbani Granth View'
             buildConfigField 'String', 'START_PAGE', '"book.html"'
@@ -82,7 +82,7 @@ def bundledWeb = layout.buildDirectory.dir('generated/gurbaniAssets')
 tasks.register('bundleGurbaniWeb', Sync) {
     from(rootProject.projectDir.parentFile) {
         include '*.html', '*.js', '*.css', 'assets/**', 'vendor/html2canvas*', 'vendor/fflate*'
-        include 'data/banis/**', 'data/anand-ending-salok.json', 'data/offline-packs/**'
+        include 'data/banis/**', 'data/anand-ending-salok.json', 'data/offline-packs/**', 'data/bundled-gurbani/**'
         into 'web'
     }
     into bundledWeb

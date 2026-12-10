@@ -1,5 +1,27 @@
 /* Text presentation only: original Gurbani characters are never rewritten. */
 window.GurbaniLayout = {
+  sourceAbbreviation(code, name) {
+    const key = String(code || '').toUpperCase();
+    const codes = {
+      G:'SGGS', SGGS:'SGGS', D:'DG', DG:'DG', SDGR:'DG', DASAM:'DG',
+      B:'BGV', BGV:'BGV', VBGJ:'BGV', VGRG:'BGV', KSBG:'BGV',
+      N:'BNL', BNL:'BNL', GJNL:'BNL', GZNL:'BNL', JBNL:'BNL', ZNNL:'BNL',
+      A:'AK', AK:'AK', S:'BGS', BGS:'BGS', R:'REH', REH:'REH',
+      P:'ARD', ARD:'ARD', ARDS:'ARD', L:'SRBL', SRBL:'SRBL', OTHER:'OTH', OTH:'OTH'
+    };
+    if (Object.prototype.hasOwnProperty.call(codes, key)) return codes[key];
+    const source = String(name?.english || name || key).toLowerCase();
+    if (source.includes('granth sahib') || source.includes('guru granth')) return 'SGGS';
+    if (source.includes('dasam')) return 'DG';
+    if (source.includes('gurdas singh')) return 'BGS';
+    if (source.includes('gurdas') || source.includes('gurdaas')) return 'BGV';
+    if (source.includes('nand lal') || source.includes('nand laal')) return 'BNL';
+    if (source.includes('sarbloh') || source.includes('sarabloh')) return 'SRBL';
+    if (source.includes('ardas') || source.includes('ardaas')) return 'ARD';
+    if (source.includes('amrit keertan') || source.includes('amrit kirtan')) return 'AK';
+    if (source.includes('rehat')) return 'REH';
+    return key ? 'OTH' : '';
+  },
   fitProjection(lines, sizes, auto, width, height) {
     const apply = scale => lines.forEach((line, index) => {
       line.style.fontSize = Math.max(10, sizes[index] * scale) + 'px';

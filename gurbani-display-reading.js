@@ -108,7 +108,7 @@ window.GurbaniDisplayReading = (() => {
       const next = lineAt(content, (Number(content.activeIndex) || 0) + (dx < 0 ? 1 : -1));
       if (next) apply(next, true);
     }, {passive:true});
-    // Preload the local search shell so downloads start as soon as internet is available.
+    // Preload the local search shell while the display is open.
     frame.src = frameUrl.href;
     frame.addEventListener('load', () => {
       if (!panel.hidden) {

@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'android/**'
+      - 'scripts/build_android_gurbani.py'
+      - 'scripts/export_shabados_offline.py'
+      - 'gurbani-bundled-text.js'
+      - 'gurbani-layout.js'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/prepare-android-displays.mjs'
@@ -11,6 +15,10 @@ on:
   pull_request:
     paths:
       - 'android/**'
+      - 'scripts/build_android_gurbani.py'
+      - 'scripts/export_shabados_offline.py'
+      - 'gurbani-bundled-text.js'
+      - 'gurbani-layout.js'
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/prepare-android-displays.mjs'
@@ -32,6 +40,15 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Build the bundled Gurbani database
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream=d0f2ef368aed7337adb7eecd116cb87733aeb2c5
+          mkdir -p "$RUNNER_TEMP/shabados"
+          curl -fLsS --retry 3 "https://codeload.github.com/shabados/shabados/tar.gz/$upstream" |
+            tar -xz -C "$RUNNER_TEMP/shabados" --strip-components=1 --wildcards '*/database/collections/*'
+          python3 scripts/build_android_gurbani.py "$RUNNER_TEMP/shabados/database/collections" data/bundled-gurbani
       - name: Check popup regressions
         run: node scripts/test-popup-regression.mjs
       - name: Check cross-app functions and Poh schedule
