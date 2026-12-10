@@ -140,7 +140,7 @@ html.display-picker main{display:block;padding:0;margin:0}
 html.display-picker #searchColumn>section:not(#searchCard),html.display-picker #searchCard details{display:none!important}
 html.display-picker #searchCard{margin:0;border:0;border-radius:0}
 html.display-picker body{background:#101827}
-</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261252"><link rel="stylesheet" href="gurbani-royal-theme.css?v=20261258"><script src="gurbani-royal-theme.js?v=20261258"></script><link rel="icon" type="image/png" href="assets/brand/app-icons/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261255"><script src="gurbani-brand.js?v=20261255" defer></script><script src="gurbani-popup.js?v=20261251" defer></script></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
+</style><link rel="stylesheet" href="gurbani-display-menu.css?v=20261252"><link rel="stylesheet" href="gurbani-royal-theme.css?v=20261258"><script src="gurbani-royal-theme.js?v=20261258"></script><link rel="icon" type="image/png" href="assets/brand/app-icons/controller.png"><link rel="stylesheet" href="gurbani-brand.css?v=20261255"><script src="gurbani-brand.js?v=20261259" defer></script><script src="gurbani-popup.js?v=20261259" defer></script><link rel="stylesheet" href="gurbani-controller-compact.css?v=20261259"></head><body><section id="gbRespectWelcome" class="gb-respect-welcome" role="dialog" aria-modal="true" aria-labelledby="gbRespectTitle" lang="pa" hidden>
   <div class="gb-respect-card">
     <div class="gb-respect-hands" aria-hidden="true">🙏</div>
     <h1 id="gbRespectTitle">ਸਤਿਕਾਰ ਸਹਿਤ ਬੇਨਤੀ</h1>
@@ -242,6 +242,19 @@ html.display-picker body{background:#101827}
 const $=id=>document.getElementById(id);
 const isSearcher=document.documentElement.classList.contains('searcher');
 const isDisplayPicker=window.parent!==window && new URLSearchParams(location.search).has('displaySearch');
+const isController=!isSearcher&&!isDisplayPicker;
+let controllerPopup=null,controllerPopupView=null,controllerPopupOpener=null;
+function openControllerPopup(title,view){
+ if(!controllerPopup)return false;
+ const body=$('controllerPopupBody');$('controllerPopupTitle').textContent=title;
+ for(const el of body.children)el.hidden=el!==view;
+ controllerPopupView=view;
+ if(!controllerPopup.open){controllerPopupOpener=document.activeElement;controllerPopup.showModal();}
+ $('controllerPopupClose').focus();
+ return true;
+}
+function closeControllerPopup(){if(controllerPopup?.open)controllerPopup.close();}
+if(isController)document.documentElement.classList.add('gb-plain-controller');
 if(isDisplayPicker){
  document.documentElement.classList.add('display-picker');
  document.addEventListener('keydown',event=>{
@@ -332,12 +345,17 @@ function rememberShabad(entry){
 }
 refreshShabadNavigation();
 function toggleHistory(open){
+ if(controllerPopup){
+  if(open){renderHistory();openControllerPopup('Recent Shabads · ਇਤਿਹਾਸ',$('historyCard'));$('historyToggle').setAttribute('aria-expanded','true');}
+  else if(controllerPopupView===$('historyCard'))closeControllerPopup();
+  return;
+ }
  $('historyCard').hidden=!open;$('historyToggle').setAttribute('aria-expanded',String(open));
  if(isSearcher)document.documentElement.classList.toggle('searcher-history-open',open);
 }
 $('historyToggle').onclick=()=>toggleHistory($('historyCard').hidden);
 $('historyClose').onclick=()=>toggleHistory(false);
-document.addEventListener('pointerdown',e=>{if(!isSearcher&&!$('historyCard').hidden&&!e.target.closest('#historyCard,#historyToggle'))toggleHistory(false)});
+document.addEventListener('pointerdown',e=>{if(!isSearcher&&!controllerPopup&&!$('historyCard').hidden&&!e.target.closest('#historyCard,#historyToggle'))toggleHistory(false)});
 function favoriteButton(item){
  const button=document.createElement('button');
  button.type='button';button.className='searcher-favorite';button.dataset.shabadId=String(item.id);
@@ -1808,7 +1826,7 @@ function shortGurbaniSource(row,item,offline){
  return '—'
 }
 function renderSearchResults(data,offline=false,mixed=false){
- const box=$('results');box.replaceChildren();box.hidden=false;
+ const box=$('results');box.replaceChildren();if(!controllerPopup||controllerPopup.open&&controllerPopupView===box)box.hidden=false;
  for(const item of data){
   const local=mixed?!item.online:offline;
   const record=mixed||local?item.row:item,b=document.createElement('button');
@@ -1820,7 +1838,7 @@ function renderSearchResults(data,offline=false,mixed=false){
    if(mixed&&item.online&&badge.textContent==='—')badge.textContent=shortGurbaniSource(record,item,true);
   badge.title={'SGGS':'Sri Guru Granth Sahib Ji','DG':'Sri Dasam Granth','BGV':'Bhai Gurdas Ji Vaaran','BNL':'Bhai Nand Lal Ji','AK':'Amrit Keertan','BGS':'Bhai Gurdas Singh Ji Vaaran','REH':'Rehatnamas / Panthic Sources','OTH':'Other Gurbani sources','—':'Source not specified'}[badge.textContent]||'Source not specified';
   b.append(verseName,badge);
-  b.onclick=local?()=>openOfflineSearchResult(item):()=>openShabad(record);
+  b.onclick=()=>{closeControllerPopup();return local?openOfflineSearchResult(item):openShabad(record);};
   if(isSearcher&&!local&&sid(record)){
    const row=document.createElement('div');row.className='searcher-result-row';
    row.append(b,favoriteButton({id:sid(record),title:verse(record),matchId:searchVerseId(record),sourceCode:badge.textContent}));
@@ -2013,6 +2031,7 @@ $('search').onclick=async()=>{
  if(isSearcher){toggleVirtualKeyboard(false);$('query').blur()}
  else if(lineVisits.size){lineVisits.clear();renderLines()}
  status('Searching Gurbani…');$('results').hidden=false;$('results').replaceChildren();
+ if(controllerPopup){toggleVirtualKeyboard(false);$('query').blur();$('results').textContent='Searching Gurbani…';openControllerPopup('ਸ਼ਬਦ ਖੋਜ · Search results',$('results'));}
  const type=$('searchType').value;
  if(isSearcher&&type==='ang')return loadAng(q.replace(/[੦-੯]/g,d=>String('੦੧੨੩੪੫੬੭੮੯'.indexOf(d))));
  ++searchNonce;
@@ -2541,7 +2560,7 @@ function scrollOpenedReading(toLine){
    if(top>available)box.style.paddingBottom=Math.ceil(top-available)+'px';
    box.scrollTop=top;
   }
-  card.scrollIntoView({behavior:'smooth',block:'start'});
+  if(!isController)card.scrollIntoView({behavior:'smooth',block:'start'});
  });
 }
 function setMain(i){if(!currentShabad||!lines[i])return;currentShabad.mainIndex=i;saveHistory();renderHistory();renderLines();status('Main Line set to '+(i+1))}
@@ -3067,6 +3086,32 @@ if(!isSearcher&&!isDisplayPicker&&window.GurbaniWireless){
   else if(m.type==='poh-layout-changed'&&m.token===myToken&&['normal','top','bottom','left','right'].includes(m.layout)){deviceSettings(key).pohLayout=m.layout;if(typeof m.enabled==='boolean')deviceSettings(key).pohEnabled=m.enabled;persistDeviceSettings();renderDevices()}
   else if(m.type==='poh-only-changed'&&m.token===myToken&&typeof m.only==='boolean'){deviceSettings(key).pohOnly=m.only;persistDeviceSettings();renderDevices()}
  };
+}
+if(isController){
+ const source=$('corpusSource'),filters=source.parentElement,modeRow=$('searchType').parentElement,queryRow=$('query').parentElement;
+ filters.querySelector('label')?.remove();source.setAttribute('aria-label','Gurbani source');$('searchType').setAttribute('aria-label','Search type');
+ filters.classList.add('controller-filters');filters.append($('searchType'));
+ queryRow.classList.add('controller-query');
+ $('keyboardToggle').textContent='⌨ Keyboard · ਕੀਬੋਰਡ';$('menuOptions').prepend($('keyboardToggle'));
+ $('keyboardToggle').addEventListener('click',()=>{menu(false);if(keyboardOpen)$('query').focus();});
+ $('onscreenKeyboard').prepend($('keyboard'));modeRow.remove();
+ $('shabadCard').parentElement.id='controllerReading';
+ controllerPopup=document.createElement('dialog');controllerPopup.id='controllerPopup';controllerPopup.setAttribute('aria-labelledby','controllerPopupTitle');
+ controllerPopup.innerHTML='<div class="controller-popup-head"><h2 id="controllerPopupTitle"></h2><button id="controllerPopupClose" type="button" aria-label="Close popup">✕</button></div><div id="controllerPopupBody"></div>';
+ document.body.append(controllerPopup);
+ const body=$('controllerPopupBody'),bar=$('baniQuickActions');
+ for(const view of [$('results'),$('historyCard'),bar]){view.hidden=true;body.append(view)}
+ $('controllerPopupClose').onclick=closeControllerPopup;
+ controllerPopup.addEventListener('click',e=>{if(e.target===controllerPopup)closeControllerPopup()});
+ controllerPopup.addEventListener('close',()=>{
+  if(controllerPopup.open)return;
+  for(const view of body.children)view.hidden=true;
+  controllerPopupView=null;$('historyToggle').setAttribute('aria-expanded','false');
+  if(controllerPopupOpener?.isConnected)controllerPopupOpener.focus({preventScroll:true});
+ });
+ const bani=document.createElement('button');bani.id='controllerOpenBani';bani.type='button';bani.textContent='ਬਾਣੀਆਂ';bani.setAttribute('aria-label','ਵਾਹਿਗੁਰੂ ਅਤੇ ਬਾਣੀਆਂ · Open Bani shortcuts');bani.setAttribute('aria-haspopup','dialog');
+ bani.onclick=()=>openControllerPopup('ਵਾਹਿਗੁਰੂ ਅਤੇ ਬਾਣੀਆਂ',bar);queryRow.append(bani);
+ bar.addEventListener('click',e=>{if(e.target.closest('button'))closeControllerPopup()},{capture:true});
 }
 renderDevices();start();
 if(new URLSearchParams(location.search).get('menu')==='1'){menu(true);}

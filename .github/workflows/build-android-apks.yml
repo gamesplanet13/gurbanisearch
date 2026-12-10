@@ -38,6 +38,8 @@ jobs:
         run: node scripts/test-suite-regression.mjs
       - name: Check optional royal themes
         run: node scripts/test-royal-theme.mjs
+      - name: Check compact Controller layout
+        run: node scripts/test-controller-compact.mjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

@@ -1,0 +1,61 @@
+/* Restore the original plain Controller symbols and compact 20261242 search layout.
+   Scoped to real Controller only: never modify Searcher, TV, or embedded display search. */
+html.gb-plain-controller{--controller-header:46px}
+html.gb-plain-controller body{font-size:13px}
+html.gb-plain-controller header{min-height:var(--controller-header);padding:5px 9px}
+html.gb-plain-controller header h1{font-size:16px}
+html.gb-plain-controller #menuButton{font-size:23px;min-width:38px;min-height:34px}
+html.gb-plain-controller main{width:100%;max-width:none;gap:6px;margin:4px auto;padding:0 5px}
+html.gb-plain-controller #searchCard,html.gb-plain-controller #shabadCard{padding:8px;margin:0;min-width:0}
+html.gb-plain-controller #searchCard h2{font-size:14px;margin:0 0 5px}
+html.gb-plain-controller #searchCard .controller-filters,html.gb-plain-controller #searchCard .controller-query{display:grid;gap:5px;margin:5px 0}
+html.gb-plain-controller #searchCard .controller-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.gb-plain-controller #searchCard .controller-query{grid-template-columns:minmax(0,1fr) auto auto}
+html.gb-plain-controller #searchCard :is(.controller-filters select,.controller-query input){width:100%;min-width:0}
+html.gb-plain-controller #searchCard :is(select,input,button){font-size:13px;min-height:34px;padding:5px 7px}
+html.gb-plain-controller #searchCard #search{font-size:19px;min-width:35px}
+html.gb-plain-controller #searchCard #controllerOpenBani{white-space:nowrap;background:#28486b;color:#fff}
+html.gb-plain-controller #shabadCard>div:first-child h2{font-size:13px}
+html.gb-plain-controller #shabadCard .icon-btn{min-width:34px;min-height:32px;font-size:17px;padding:4px 6px}
+html.gb-plain-controller #lines .verse{font-size:clamp(17px,4.4vw,26px);line-height:1.45}
+html.gb-plain-controller #lines .markMain{font-size:17px;min-width:30px;min-height:30px}
+html.gb-plain-controller #functionsMenu{top:var(--controller-header)!important;max-height:calc(100dvh - var(--controller-header) - 8px)!important}
+html.gb-plain-controller #controllerReading{min-width:0;min-height:0;width:100%}
+html.gb-plain-controller #controllerPopup{width:min(94vw,650px);max-height:84vh;max-height:84dvh;border:1px solid #596779;border-radius:12px;background:#141414;color:#eef5ff;padding:12px;overflow:auto;overscroll-behavior:contain}
+html.gb-plain-controller #controllerPopup::backdrop{background:#000a}
+html.gb-plain-controller body.day-mode #controllerPopup{background:#fffaf0;color:#211d18}
+html.gb-plain-controller #controllerPopup .controller-popup-head{display:flex;align-items:center;gap:8px;justify-content:space-between;position:sticky;top:0;background:inherit;z-index:2;margin-bottom:8px}
+html.gb-plain-controller #controllerPopupTitle{font-size:16px;margin:0;flex:1}
+html.gb-plain-controller #controllerPopupClose{font-size:20px;min-width:36px;min-height:36px}
+html.gb-plain-controller #controllerPopupBody>[hidden]{display:none!important}
+html.gb-plain-controller #controllerPopup #baniQuickActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+html.gb-plain-controller #controllerPopup #baniQuickActions[hidden]{display:none!important}
+html.gb-plain-controller #controllerPopup #baniQuickActions button{min-height:38px;white-space:normal;font-size:14px;padding:7px;overflow-wrap:anywhere}
+html.gb-plain-controller #controllerPopup #results{max-height:64dvh;overflow:auto}
+html.gb-plain-controller #controllerPopup #results .item{font-size:16px;min-height:38px;padding:7px}
+html.gb-plain-controller #controllerPopup #historyCard{position:static;width:100%;max-height:64dvh;box-shadow:none;margin:0;padding:0;border:0;background:transparent!important}
+html.gb-plain-controller #controllerPopup #historyCard>div:first-child{display:none}
+html.gb-plain-controller #controllerPopup #historyCard .historyItem{font-size:15px;min-height:38px}
+@media (orientation:portrait) and (max-width:767px){
+ html.gb-plain-controller main{display:flex;flex-direction:column;min-height:calc(100dvh - var(--controller-header));height:auto;overflow:visible}
+ html.gb-plain-controller #searchColumn{width:100%;position:static;max-height:none;overflow:visible}
+ html.gb-plain-controller #controllerReading{flex:1;display:flex;flex-direction:column}
+ html.gb-plain-controller #shabadCard{display:flex;flex-direction:column;flex:1}
+ html.gb-plain-controller #shabadCard #lines{height:calc(100dvh - 225px);min-height:170px;max-height:none;overflow:auto}
+}
+@media (orientation:landscape) and (min-width:480px),(min-width:768px){
+ html.gb-plain-controller main{display:grid;grid-template-columns:minmax(210px,39%) minmax(0,1fr);height:calc(100dvh - var(--controller-header) - 8px);min-height:0;overflow:hidden;align-items:stretch}
+ html.gb-plain-controller #searchColumn{position:static;width:100%;min-height:0;max-height:100%;overflow:auto}
+ html.gb-plain-controller #controllerReading{height:100%;display:flex;flex-direction:column;overflow:hidden}
+ html.gb-plain-controller #shabadCard{flex:1;min-height:0;display:flex;flex-direction:column}
+ html.gb-plain-controller #shabadCard #lines{height:auto;flex:1;min-height:0;max-height:none;overflow:auto}
+ html.gb-plain-controller #lines .verse{font-size:clamp(18px,2.6vw,30px)}
+ html.gb-plain-controller #controllerPopup #baniQuickActions{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:1100px){
+ html.gb-plain-controller main{grid-template-columns:minmax(310px,32%) minmax(0,1fr);gap:12px;padding:0 12px}
+ html.gb-plain-controller #searchCard,html.gb-plain-controller #shabadCard{padding:12px}
+ html.gb-plain-controller #searchCard :is(input,select,button){font-size:15px;min-height:40px}
+ html.gb-plain-controller #shabadCard .icon-btn{min-width:40px;min-height:38px}
+ html.gb-plain-controller #controllerPopup{width:min(82vw,900px)}
+}

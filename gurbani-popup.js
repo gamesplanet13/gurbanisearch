@@ -13,6 +13,7 @@
    const close=search.querySelector('button');if(close){close.click();return true;}
   }
   if(closeByClick('gbMultiViewPopup','gbMultiViewClose'))return true;
+  if(byId('controllerPopup')?.open){byId('controllerPopupClose')?.click();return true;}
   if(closeByClick('searcherWaheguru','searcherWaheguruClose'))return true;
   if(closeDetails('searcherSettings')||closeDetails('searcherSearchOptions'))return true;
   if(closeByClick('onscreenKeyboard','keyboardHide')){byId('query')?.blur();return true;}
