@@ -50,7 +50,8 @@ def export(collections, root):
         line = load("lines", identifier)
         return next(entry for entry in line["content"] if entry["type"] == "primary" and entry.get("lang", "pa") != "en")
 
-    for identifier, (source, title) in SOURCES.items():
+    for identifier, default in SOURCES.items():
+        source, title = default
         pending = []
 
         def flush():
@@ -68,8 +69,15 @@ def export(collections, root):
         for section_id in load("sources", identifier)["sections"]:
             section = load("sections", section_id)
             for group_id in section.get("lineGroups", []):
+                composition = load("line-groups", group_id)
+                classification = ("S", "Bhai Gurdas Singh Ji Vaaran") if (
+                    identifier == "VBGJ" and composition.get("author") == "BGSJ"
+                ) else default
+                if classification != (source, title):
+                    flush()
+                    source, title = classification
                 group = []
-                for line_id in load("line-groups", group_id).get("lines", []):
+                for line_id in composition.get("lines", []):
                     content = primary(line_id)
                     text = content["data"]
                     if not isinstance(text, str) or not text.strip():
