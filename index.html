@@ -2249,7 +2249,7 @@ if(!isSearcher){
 }
 $('offlineRefresh').addEventListener('click',refreshSourcesAvailability);
 if(!isDisplayPicker&&!window.GurbaniNearby&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(e=>console.warn('Offline app-shell cache unavailable',e))}
-$('query').onkeydown=e=>{if(e.key==='Enter')$('search').click()};
+$('query').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('search').click()}};
 const KB_LAYOUT={
  en:['qwertyuiop','asdfghjkl','zxcvbnm'],
  pa:['ੌੈਾੀੂਬਹਗਦਜਡ਼ੋੇ੍ਿੁਪ','ਰਕਤਚਟੰਮਨਵਲਸਯ','ਸ਼ਖਗ਼ਜਜ਼ਫ਼ੜ'],
@@ -2539,7 +2539,7 @@ bundledText.manifest.then(bundle=>{
  const credit=document.createElement('small');
  credit.textContent=bundle.attribution.split(' · ').slice(0,2).join(' · ');
  credit.title=bundle.attribution;
- $('offlineToolsDetails').append(credit);
+ $('menuDatabasePanel').append(credit);
 });
 const baniReadings=new Map();
 async function fetchNitnemReading(id,title,sourceCode){
@@ -2748,8 +2748,9 @@ function show(i,mark=true){
  const end=asaStarts[activePauri()]??lines.length;
  const obsData={sg:getScript(lines[i],'gurmukhi'),sh:getScript(lines[i],'hindi'),se:getScript(lines[i],'english'),mp:meaning(lines[i],'punjabi'),mh:meaning(lines[i],'hindi'),me:meaning(lines[i],'english')};
  const readingRows=lines.slice(start,end);
- const lineData=readingRows.map(row=>({
+ const lineData=readingRows.map((row,index)=>({
   ang:getAng(row),
+  sourceMeta:sourceLabelForLine(row,start+index,getAng(row)),
   scripts:{gurmukhi:getScript(row,'gurmukhi')||verse(row),hindi:getScript(row,'hindi')||'',english:getScript(row,'english')||''},
   meanings:{punjabi:meaning(row,'punjabi')||'',hindi:meaning(row,'hindi')||'',english:meaning(row,'english')||''}
  }));

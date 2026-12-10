@@ -11,7 +11,7 @@ window.GurbaniDisplayReading = (() => {
     const row = content.lineData?.[index];
     const scripts = {gurmukhi:verse, ...row?.scripts};
     const meanings = row?.meanings || {};
-    return {...content, verse, activeIndex:index, ang:row?.ang??content.ang, scripts, meanings, meaning:meanings.english || '',
+    return {...content, verse, activeIndex:index, ang:row?.ang??content.ang, sourceMeta:row?.sourceMeta??content.sourceMeta, scripts, meanings, meaning:meanings.english || '',
       obsData:{sg:scripts.gurmukhi, sh:scripts.hindi, se:scripts.english,
         mp:meanings.punjabi, mh:meanings.hindi, me:meanings.english}};
   }

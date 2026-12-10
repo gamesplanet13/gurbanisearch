@@ -89,6 +89,9 @@ tasks.register('bundleGurbaniWeb', Sync) {
     inputs.files rootProject.file('../scripts/prepare-android-displays.mjs'),
         rootProject.file('../package-lock.json')
     doLast {
+        if (!bundledWeb.get().file('web/data/bundled-gurbani/index.json').asFile.isFile()) {
+            throw new GradleException('Generate data/bundled-gurbani with scripts/build_android_gurbani.py before building the APK.')
+        }
         project.exec {
             workingDir rootProject.projectDir.parentFile
             commandLine 'node', 'scripts/prepare-android-displays.mjs',
