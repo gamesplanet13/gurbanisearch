@@ -1587,6 +1587,7 @@ function normalizeOfflineText(value){
 }
 function searchInput(value, mode){
  const query=String(value).normalize('NFC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim();
+ if(/^[a-z]+(?:\s+[a-z]+)*$/i.test(query)&&mode!=='4')return {query,type:'7'};
  if(!/[\u0A00-\u0A7F\u0900-\u097F]/.test(query))return {query,type:mode};
  // The corpus is in Gurmukhi. Devanagari and Gurmukhi share the same
  // positions for the consonants and vowel signs used by the Hindi keyboard.
