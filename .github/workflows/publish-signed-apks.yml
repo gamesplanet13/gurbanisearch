@@ -1,0 +1,49 @@
+name: Publish verified Gurbani APKs
+on:
+  push:
+    branches: [publish/gurbani-20261274]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48876592243
+          github-token: ${{ github.token }}
+          pattern: Gurbani-*-APK
+          merge-multiple: true
+          path: ${{ runner.temp }}/original-apks
+      - name: Assemble and verify signed APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=a5940c28125bc556f129cabe3dedcae7ad2e1dc5
+          git fetch --depth=1 origin main
+          test "$(git rev-parse FETCH_HEAD)" = "$base"
+          destination="$RUNNER_TEMP/gurbani-release"
+          git worktree add --detach "$destination" "$base"
+          python3 - "$destination" "$RUNNER_TEMP/original-apks" <<'PY'
+          import gzip
+          import json
+          from pathlib import Path
+          import sys
+
+          destination, original = map(Path, sys.argv[1:])
+          staging = Path('.release-files')
+          patches = json.loads(gzip.decompress((staging / 'signatures.json.gz').read_bytes()))
+          for role, sections in patches.items():
+              source = (original / f'app-{role}-debug.apk').read_bytes()
+              apk = b''.join(bytes.fromhex(literal) + source[start:stop] for literal, start, stop in sections)
+              (destination / 'apk' / f'Gurbani_{role}_20261274.apk').write_bytes(apk)
+          (destination / 'android-updates.json').write_bytes((staging / 'android-updates.json').read_bytes())
+          PY
+          (cd "$destination/apk" && sha256sum --check "$GITHUB_WORKSPACE/.release-files/SHA256SUMS")
+          cd "$destination"
+          git ls-files -z 'apk/*.apk' | xargs -0 -r git rm --
+          git add android-updates.json apk/Gurbani_*_20261274.apk
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish six signed Gurbani APK updates (20261274)'
+          git push origin HEAD:refs/tags/gurbani-20261274
