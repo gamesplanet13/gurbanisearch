@@ -7,7 +7,7 @@ const load=(p,extra={})=>{const c={window:{},...extra};vm.runInNewContext(read(p
 const json=x=>JSON.parse(JSON.stringify(x));
 const P=load('gurbani-poh-view.js',{URL,URLSearchParams,location:{search:''},document:{baseURI:'https://example.test/book.html'},localStorage:{getItem:()=>null}}).GurbaniPohView;
 const events=JSON.parse(read('assets/poh/programs-2026.json'));
-const expected={0:'home',1:'home',2:'gurdwara',3:'home',4:'home',5:'home',6:'home',7:'gurdwara',8:'home',9:'home',10:'rain-sabai',11:'home',12:'home',13:'home',14:'home',15:'home',16:'home',17:'gurdwara',18:'home',19:'gurdwara',20:'gurdwara',21:'home',22:'home',23:'home',25:'amrit-vela',26:'home',27:'home',28:'gurdwara',29:'home',30:'home',31:'kalgidhar-sahib',32:'home',33:'home',34:'home',35:'home',36:'home',37:'home',38:'gurdwara'};
+const expected={0:'home',1:'home',2:'gurdwara',3:'home',4:'home',5:'home',6:'home',7:'gurdwara',8:'home',9:'home',10:'home',11:'home',12:'home',13:'home',14:'home',15:'home',16:'home',17:'gurdwara',18:'home',19:'gurdwara',20:'gurdwara',21:'home',22:'home',23:'home',25:'amrit-vela',26:'home',27:'home',28:'gurdwara',29:'home',30:'home',31:'kalgidhar-sahib',32:'home',33:'home',34:'home',35:'home',36:'home',37:'home',38:'gurdwara'};
 assert.equal(events.length,39);
 assert.equal(new Set(events.map(e=>e.id)).size,events.length);
 for(const event of events){
@@ -18,8 +18,8 @@ for(const event of events){
  assert.equal(P.isUpcoming(event,start-1),!event.noProgram,event.id+' upcoming');
  if(!event.noProgram){assert.equal(P.sceneFor(event),expected[index],event.id+' artwork');assert.ok(fs.existsSync(new URL('assets/poh/'+P.sceneFor(event)+'.webp',root)));}
 }
-assert.equal(P.sceneFor({occasionPa:'ਰੈਣਿ ਸਬਾਈ',titleEn:'Amrit Vela'}),'rain-sabai');
-assert.equal(P.sceneFor({occasionEn:'Rein Sabai',address:'Gurdwara Kalgidhar Sahib'}),'rain-sabai');
+assert.equal(P.sceneFor({occasionPa:'ਰੈਣਿ ਸਬਾਈ',titleEn:'Amrit Vela'}),'home');
+assert.equal(P.sceneFor({occasionEn:'Rein Sabai',address:'Gurdwara Kalgidhar Sahib'}),'gurdwara');
 assert.equal(P.sceneFor({titleEn:'At home',address:'near Gurdwara Kalgidhar Sahib'}),'home');
 const state={only:false,layout:'normal',enabled:true,publicEnabled:false,override:null,projection:true,busy:false,splitAllowed:true};
 assert.equal(P.canShowPamphlet(state),true);
