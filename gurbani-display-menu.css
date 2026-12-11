@@ -42,33 +42,34 @@
   object-fit: contain;
 }
 .gb-poh-copy {
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-gap: .45em;
-  align-items: center;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: .55em;
   position: absolute;
+  padding: .22em .45em;
+  border: 1px solid #d9b871;
+  border-top-width: 2px;
+  background: linear-gradient(105deg,#14100aee,#161317e6);
+  color: #fff8e9;
   overflow: hidden;
-  text-align: left;
-  overflow-wrap: break-word;
-  text-shadow: 0 .06em .12em #000, 0 0 .35em #000;
+  overflow-wrap: anywhere;
+  text-shadow: 0 .05em .12em #000;
 }
-.gb-poh-event, .gb-poh-details { min-width: 0; }
-.gb-poh-details { font-weight: 680; }
-.gb-poh-series, .gb-poh-details > p:last-child { color: #ffe0a2; font-size: .85em; }
-.gb-poh-copy h1 { font-size: 1.12em; line-height: 1.2; margin: .15em 0 0; }
-.gb-poh-copy p { margin: .15em 0 0; }
+.gb-poh-event, .gb-poh-details {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .1em;
+}
+.gb-poh-details { border-left: 1px solid #d9b87199; padding-left: .48em; }
+.gb-poh-copy h1 { font-size: 1.18em; line-height: 1.14; margin: 0; color: #fff2cb; }
+.gb-poh-copy p { margin: 0; line-height: 1.2; font-weight: 650; }
+.gb-poh-copy .gb-poh-series, .gb-poh-details > p:last-child { color: #f5d894; font-size: .63em; }
+.gb-poh-details > p:first-child { font-size: 1.1em; font-weight: 800; }
 .gb-poh-copy [hidden] { display: none; }
-.gb-poh-ink { position: absolute; pointer-events: none; overflow: hidden; }
-.gb-poh-ink i {
-  position: absolute;
-  display: block;
-  background: #000;
-  color: #000;
-  border-radius: .2em;
-  box-shadow: 0 0 .19em .07em #000;
-  filter: blur(.11em);
-  opacity: .86;
-}
 @media (orientation: portrait) {
   .gb-poh-pamphlet {
     width: 100vh;
@@ -144,6 +145,3 @@ body[data-poh-split] #panel,body[data-poh-split] #setup{z-index:2147481999!impor
 .gb-display-search iframe{min-height:0;flex:1 1 0}
 @media(orientation:landscape) and (max-height:500px){.gb-display-search{width:calc(100vw - 16px)}}
 
-/* Balanced type size across the two text columns, irrespective of script. */
-.gb-poh-copy h1,.gb-poh-copy .gb-poh-series,.gb-poh-copy .gb-poh-details>p:last-child{font-size:1em;line-height:inherit}
-.gb-poh-copy{align-items:center}
