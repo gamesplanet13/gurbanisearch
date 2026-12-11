@@ -1,0 +1,26 @@
+{
+  "controller": {
+    "versionCode": 20261273,
+    "apkUrl": "https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_controller_20261273.apk"
+  },
+  "searcher": {
+    "versionCode": 20261273,
+    "apkUrl": "https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_searcher_20261273.apk"
+  },
+  "projection": {
+    "versionCode": 20261273,
+    "apkUrl": "https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_projection_20261273.apk"
+  },
+  "book": {
+    "versionCode": 20261273,
+    "apkUrl": "https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_book_20261273.apk"
+  },
+  "camera": {
+    "versionCode": 20261273,
+    "apkUrl": "https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_camera_20261273.apk"
+  },
+  "sangat": {
+    "versionCode": 20261273,
+    "apkUrl": "https://gamesplanet13.github.io/gurbanisearch/apk/Gurbani_sangat_20261273.apk"
+  }
+}
