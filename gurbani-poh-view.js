@@ -13,7 +13,6 @@
   const languageDuration = 30000;
   // Venue and occasion are explicit for programs whose names or directions overlap.
   const approvedArtwork = new Map([
-    ['poster2026-1205-10', 'rain-sabai'],
     ['poster2026-1214-19', 'gurdwara'],
     ['poster2026-1215-20', 'gurdwara'],
     ['poster2026-1220-25', 'amrit-vela'],
@@ -163,7 +162,11 @@
     const venueNames = nameAndVenue.filter(value => !landmark.test(value));
     const rainSabai = /ਰੈਣਿ?\s*ਸਬਾਈ|r(?:ai|ei|e)ni?[\s-]*sa(?:bai|bāī)|रैनि?\s*सबाई/i;
     const eventKind = occasions.concat(titles);
-    if (eventKind.some(value => rainSabai.test(value))) return 'rain-sabai';
+    if (eventKind.some(value => rainSabai.test(value))) {
+      if (home) return 'home';
+      if (venueNames.some(value => gurdwara.test(value))) return 'gurdwara';
+      return 'home';
+    }
     if (eventKind.some(value => amrit.test(value))) {
       return !home && (approved === 'kalgidhar-sahib' || venueNames.some(value => kalgidhar.test(value))) ? 'kalgidhar-sahib' : 'amrit-vela';
     }
