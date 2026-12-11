@@ -3,6 +3,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'gurbani-poh-view.js'
+      - 'gurbani-display-menu.css'
+      - 'assets/poh/**'
+      - 'scripts/test-suite-regression.mjs'
       - 'index.html'
       - 'android/**'
       - 'scripts/build_android_gurbani.py'
