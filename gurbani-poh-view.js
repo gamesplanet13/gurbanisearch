@@ -14,8 +14,6 @@
   // Venue and occasion are explicit for programs whose names or directions overlap.
   const approvedArtwork = new Map([
     ['poster2026-1205-10', 'rain-sabai'],
-    ['poster2026-1212-17', 'rain-sabai'],
-    ['poster2026-1213-18', 'gurdwara'],
     ['poster2026-1214-19', 'gurdwara'],
     ['poster2026-1215-20', 'gurdwara'],
     ['poster2026-1220-25', 'amrit-vela'],
@@ -25,13 +23,13 @@
     ['poster2026-1225-32', 'home'],
     ['poster2026-1230-38', 'gurdwara']
   ]);
-  // Percent bounds for the clear carpet or sheet in each supplied image.
+  // Lower carpet bounds in the 16:9 artwork. Keep the Sangat and dais visible above.
   const textArea = {
-    home: [10, 75, 79, 22],
-    gurdwara: [11, 69, 79, 26],
-    'amrit-vela': [43, 83, 52, 14],
-    'kalgidhar-sahib': [44, 86, 51, 12],
-    'rain-sabai': [31, 81, 61, 15]
+    home: [2, 72, 96, 27],
+    gurdwara: [2, 66, 96, 33],
+    'amrit-vela': [2, 78, 96, 21],
+    'kalgidhar-sahib': [2, 83, 96, 16],
+    'rain-sabai': [2, 78, 96, 21]
   };
   // Some WebViews fall back to numeric month codes for Punjabi Intl dates.
   const gurmukhiMonths = [
@@ -231,9 +229,7 @@
     details.className = 'gb-poh-details';
     details.append(time, venue, organizer, footer);
     copy.append(header, details);
-    const ink = document.createElement('div');
-    ink.className = 'gb-poh-ink';
-    artwork.append(image, ink, copy);
+    artwork.append(image, copy);
     const empty = document.createElement('p');
     empty.className = 'gb-poh-empty';
     empty.textContent = 'ਆਉਣ ਵਾਲੇ ਪੋਹ ਸਮਾਗਮ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ · Upcoming Poh programs are currently unavailable';
@@ -290,9 +286,9 @@
       const fit = size => {
         copy.style.fontSize = size + 'px';
         return columns.every(column => column.scrollWidth <= column.clientWidth &&
-          column.offsetHeight <= copy.clientHeight);
+          column.scrollHeight <= column.clientHeight);
       };
-      let low = 2, high = artwork.clientHeight * .09;
+      let low = 2, high = artwork.clientHeight * .105;
       for (let trial = 0; trial < 12; trial++) {
         const middle = (low + high) / 2;
         if (fit(middle)) low = middle;
@@ -300,23 +296,6 @@
       }
       fit(low);
 
-      // An inline span yields one rectangle per wrapped line, including in RTL scripts.
-      ink.textContent = '';
-      ink.style.fontSize = low + 'px';
-      const bounds = ink.getBoundingClientRect();
-      const portrait = !document.body.dataset.pohSplit && window.matchMedia('(orientation: portrait)').matches;
-      for (const span of lineText.values()) {
-        for (const rect of span.getClientRects()) {
-          if (!rect.width || !rect.height) continue;
-          const line = document.createElement('i');
-          const x = portrait ? rect.top - bounds.top : rect.left - bounds.left;
-          const y = portrait ? bounds.right - rect.right : rect.top - bounds.top;
-          const width = portrait ? rect.height : rect.width;
-          const height = portrait ? rect.width : rect.height;
-          line.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + width + 'px;height:' + height + 'px';
-          ink.append(line);
-        }
-      }
     }
 
     function showProgram(program, language) {
@@ -329,9 +308,7 @@
         if(image.complete && image.naturalWidth) image.style.visibility='visible';
         artwork.dataset.scene = scene;
         const [x, y, width, height] = textArea[scene];
-        for (const layer of [copy, ink]) {
-          Object.assign(layer.style, {left:x+'%', top:y+'%', width:width+'%', height:height+'%'});
-        }
+        Object.assign(copy.style, {left:x+'%', top:y+'%', width:width+'%', height:height+'%'});
       }
       copy.lang = language.lang;
       lineText.get(series).textContent = language.series;
