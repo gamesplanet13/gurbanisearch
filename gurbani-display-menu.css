@@ -47,8 +47,10 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: .55em;
   position: absolute;
-  inset: 50% 0 0;
-  text-align: center;
+  top: 50%;
+  right: 0;
+  bottom: 0;
+  left: 0;
   padding: .22em .45em;
   border: 1px solid #d9b871;
   border-top-width: 2px;
