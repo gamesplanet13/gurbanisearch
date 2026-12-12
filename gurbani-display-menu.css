@@ -38,7 +38,7 @@
 .gb-poh-art {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 50%;
   object-fit: contain;
 }
 .gb-poh-copy {
@@ -47,6 +47,8 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: .55em;
   position: absolute;
+  inset: 50% 0 0;
+  text-align: center;
   padding: .22em .45em;
   border: 1px solid #d9b871;
   border-top-width: 2px;
@@ -67,7 +69,6 @@
 .gb-poh-details { border-left: 1px solid #d9b87199; padding-left: .48em; }
 .gb-poh-copy h1 { font-size: 1.18em; line-height: 1.14; margin: 0; color: #fff2cb; }
 .gb-poh-copy p { margin: 0; line-height: 1.2; font-weight: 650; }
-.gb-poh-copy .gb-poh-series, .gb-poh-details > p:last-child { color: #f5d894; font-size: .63em; }
 .gb-poh-details > p:first-child { font-size: 1.1em; font-weight: 800; }
 .gb-poh-copy [hidden] { display: none; }
 @media (orientation: portrait) {
