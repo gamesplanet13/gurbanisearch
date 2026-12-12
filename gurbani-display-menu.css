@@ -38,9 +38,12 @@
 .gb-poh-art {
   display: block;
   width: 100%;
-  height: 50%;
-  object-fit: contain;
+  height: 96%;
+  object-fit: fill;
 }
+.gb-poh-scene[data-scene="home"] .gb-poh-art { height: 94.86%; }
+.gb-poh-scene[data-scene="amrit-vela"] .gb-poh-art { height: 97.21%; }
+.gb-poh-scene[data-scene="kalgidhar-sahib"] .gb-poh-art { height: 89.45%; }
 .gb-poh-copy {
   box-sizing: border-box;
   display: grid;

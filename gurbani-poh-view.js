@@ -334,7 +334,7 @@
       const programs = events.filter(event => isUpcoming(event, now))
         .sort((a,b) => clock(a.date,a.time)-clock(b.date,b.time)).map(event => {
           const scene = sceneFor(event);
-          return {event, scene, src: new URL('assets/poh/' + scene + '.webp', document.baseURI).href};
+          return {event, scene, src: new URL('assets/poh/projection-' + scene + '.webp', document.baseURI).href};
         });
       if (!programs.length) {
         hide();
