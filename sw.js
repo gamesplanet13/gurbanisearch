@@ -1,5 +1,5 @@
 /* Games Planet Gurbani — offline app shell. Search corpus stored in IndexedDB by Controller. */
-const VERSION='gurbani-shell-20261274-approved';
+const VERSION='gurbani-shell-20261274-approved-cache';
 const CORE=[
  './gurbani-controller-group.js',
  './assets/brand/welcome/controller_portrait.png','./assets/brand/welcome/controller_landscape.png','./assets/brand/welcome/searcher_portrait.png','./assets/brand/welcome/searcher_landscape.png','./assets/brand/welcome/granth_view_portrait.png','./assets/brand/welcome/granth_view_landscape.png','./assets/brand/welcome/projection_portrait.png','./assets/brand/welcome/projection_landscape.png','./assets/brand/welcome/camera_portrait.png','./assets/brand/welcome/camera_landscape.png','./assets/brand/welcome/sangat_portrait.png','./assets/brand/welcome/sangat_landscape.png',
@@ -19,7 +19,7 @@ const CORE=[
  './data/banis/anand-six.json','./data/banis/sukhmani-sahib.json',
  './data/anand-ending-salok.json','./assets/sahibzaade-family.webp',
  './assets/searcher/ang.png','./assets/searcher/favorites.png','./assets/searcher/history.png','./assets/searcher/initials.png','./assets/searcher/brand.svg','./assets/searcher/next-off.png','./assets/searcher/next.png','./assets/searcher/previous.png','./assets/searcher/search-mode.png','./assets/searcher/search.png','./assets/searcher/settings.png','./assets/searcher/waheguru.png','./assets/searcher/word.png',
- './assets/poh/programs-2026.json','./assets/poh/gurdwara.webp','./assets/poh/home.webp','./assets/poh/amrit-vela.webp','./assets/poh/kalgidhar-sahib.webp','./assets/poh/rain-sabai.webp',
+ './assets/poh/programs-2026.json','./assets/poh/projection-gurdwara.webp','./assets/poh/projection-home.webp','./assets/poh/projection-amrit-vela.webp','./assets/poh/projection-kalgidhar-sahib.webp','./assets/poh/gurdwara.webp','./assets/poh/home.webp','./assets/poh/amrit-vela.webp','./assets/poh/kalgidhar-sahib.webp','./assets/poh/rain-sabai.webp',
  './assets/splash-portrait.svg','./assets/splash-landscape.svg'
 ];
 self.addEventListener('install',event=>{
