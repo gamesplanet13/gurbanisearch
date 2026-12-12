@@ -22,14 +22,6 @@
     ['poster2026-1225-32', 'home'],
     ['poster2026-1230-38', 'gurdwara']
   ]);
-  // Lower carpet bounds in the 16:9 artwork. Keep the Sangat and dais visible above.
-  const textArea = {
-    home: [2, 72, 96, 27],
-    gurdwara: [2, 66, 96, 33],
-    'amrit-vela': [2, 78, 96, 21],
-    'kalgidhar-sahib': [2, 83, 96, 16],
-    'rain-sabai': [2, 78, 96, 21]
-  };
   // Some WebViews fall back to numeric month codes for Punjabi Intl dates.
   const gurmukhiMonths = [
     'ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ',
@@ -212,14 +204,11 @@
     image.addEventListener('error',()=>{image.style.visibility='hidden';});
     const copy = document.createElement('div');
     copy.className = 'gb-poh-copy';
-    const series = document.createElement('p');
-    series.className = 'gb-poh-series';
     const title = document.createElement('h1');
     const time = document.createElement('p');
     const venue = document.createElement('p');
     const organizer = document.createElement('p');
-    const footer = document.createElement('p');
-    const fields = [series, title, time, venue, organizer, footer];
+    const fields = [title, time, venue, organizer];
     const lineText = new Map(fields.map(field => {
       const span = document.createElement('span');
       field.append(span);
@@ -227,10 +216,10 @@
     }));
     const header = document.createElement('div');
     header.className = 'gb-poh-event';
-    header.append(series, title);
+    header.append(title);
     const details = document.createElement('div');
     details.className = 'gb-poh-details';
-    details.append(time, venue, organizer, footer);
+    details.append(time, venue, organizer);
     copy.append(header, details);
     artwork.append(image, copy);
     const empty = document.createElement('p');
@@ -291,7 +280,7 @@
         return columns.every(column => column.scrollWidth <= column.clientWidth &&
           column.scrollHeight <= column.clientHeight);
       };
-      let low = 2, high = artwork.clientHeight * .105;
+      let low = 2, high = artwork.clientHeight * .17;
       for (let trial = 0; trial < 12; trial++) {
         const middle = (low + high) / 2;
         if (fit(middle)) low = middle;
@@ -310,11 +299,8 @@
         image.src = src;
         if(image.complete && image.naturalWidth) image.style.visibility='visible';
         artwork.dataset.scene = scene;
-        const [x, y, width, height] = textArea[scene];
-        Object.assign(copy.style, {left:x+'%', top:y+'%', width:width+'%', height:height+'%'});
       }
       copy.lang = language.lang;
-      lineText.get(series).textContent = language.series;
       lineText.get(title).textContent = event['title' + suffix] || event['gurdwaraName' + suffix] || event.titleEn || event.titlePa || '';
       const date = language.formatDate(new Date(event.date + 'T00:00:00Z'));
       const note = event['timeNote' + suffix] || event.timeNote || event.time || '';
@@ -323,7 +309,6 @@
       lineText.get(time).textContent = [date, programTime].filter(Boolean).join(' · ');
       lineText.get(venue).textContent = event['address' + suffix] || address[suffix] || event.address || '';
       lineText.get(organizer).textContent = event['organizerLine' + suffix] || event.organizerLineEn || event.organizerLinePa || '';
-      lineText.get(footer).textContent = language.footer;
       for (const field of fields) field.hidden = !lineText.get(field).textContent;
       artwork.hidden = false;
       empty.hidden = true;
