@@ -7,8 +7,8 @@ const load=(p,extra={})=>{const c={window:{},...extra};vm.runInNewContext(read(p
 const json=x=>JSON.parse(JSON.stringify(x));
 const P=load('gurbani-poh-view.js',{URL,URLSearchParams,location:{search:''},document:{baseURI:'https://example.test/book.html'},localStorage:{getItem:()=>null}}).GurbaniPohView;
 const events=JSON.parse(read('assets/poh/programs-2026.json'));
-const expected={0:'home',1:'home',2:'gurdwara',3:'home',4:'home',5:'home',6:'home',7:'gurdwara',8:'home',9:'home',10:'home',11:'home',12:'home',13:'home',14:'home',15:'home',16:'home',17:'gurdwara',18:'home',19:'gurdwara',20:'gurdwara',21:'home',22:'home',23:'home',25:'amrit-vela',26:'home',27:'home',28:'gurdwara',29:'home',30:'home',31:'kalgidhar-sahib',32:'home',33:'home',34:'home',35:'home',36:'home',37:'home',38:'gurdwara'};
-assert.equal(events.length,39);
+const expected={0:'home',1:'home',2:'gurdwara',3:'home',4:'home',5:'home',6:'home',7:'gurdwara',8:'home',9:'home',10:'home',11:'home',12:'home',13:'home',14:'home',15:'home',16:'home',17:'gurdwara',18:'home',19:'gurdwara',20:'gurdwara',21:'home',22:'home',23:'home',25:'amrit-vela',26:'home',27:'home',28:'gurdwara',29:'home',30:'home',31:'kalgidhar-sahib',32:'home',33:'home',34:'home',35:'home',36:'home',37:'home',38:'gurdwara',39:'gurdwara',40:'gurdwara',41:'gurdwara',42:'gurdwara',43:'gurdwara'};
+assert.equal(events.length,44);
 assert.equal(new Set(events.map(e=>e.id)).size,events.length);
 for(const event of events){
  const index=Number(event.id.split('-').at(-1));
@@ -62,7 +62,7 @@ for(const dep of deps)await transform(read(dep),{loader:'js',target:'chrome66',s
 assert.match(read('sangat.js'),/defaults=\{sg:true,sh:false,se:false,mp:false,mh:false,me:false/);
 assert.match(read('index.html'),/function pohAllowed\(key\).*pohEnabled/);
 assert.match(read('book.html'),/const viewLocked=false/);assert.match(read('projection.html'),/const viewLocked=false/);
-console.log('39 schedule entries, artwork, time boundaries, display-mode rules, Gurbani rendering, selection relay, mocked camera and Searcher link, and all page script syntax checked');
+console.log('44 schedule entries, artwork, time boundaries, display-mode rules, Gurbani rendering, selection relay, mocked camera and Searcher link, and all page script syntax checked');
 
 assert.match(read('index.html'),/if\(!isSearcher\)\{\s*\$\('menuDatabaseHost'\)\.append/);
 assert.match(read('index.html'),/offlineTools\.append\(\.\.\.Array\.from\(databasePanel\.children\)/);
