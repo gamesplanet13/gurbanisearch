@@ -143,8 +143,20 @@ body[data-poh-split] #stage,body[data-poh-split] #singleProjection{padding:12px 
 body[data-poh-split] #book,body[data-poh-split] #bookAlternate{padding:38px 12px 20px!important}
 body[data-poh-split] #rainbowScreen{position:absolute!important;inset:0!important}
 body[data-poh-split] #clock{position:absolute;left:12px;top:12px}
-body[data-poh-split] #verseMetaBar{left:calc(var(--gb-x) + 8px);right:auto;width:calc(var(--gb-w) - 16px);bottom:calc(100vh - var(--gb-y) - var(--gb-h) + 8px)}
-body[data-poh-split] #bookMetaTop{left:auto;right:calc(100vw - var(--gb-x) - var(--gb-w) + 8px);top:calc(var(--gb-y) + 8px);max-width:calc(var(--gb-w) - 16px)}
+/* Anchor the credit to the Gurbani pane, including right and bottom splits. */
+#verseMetaBar,#bookMetaTop{
+  left:0;right:auto;top:50%;bottom:auto;width:auto;max-width:none;min-height:0;
+  transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;
+  flex-direction:row;justify-content:center;align-items:center;gap:.4em;
+  padding:.35em .2em;white-space:nowrap;
+}
+#verseMetaBar .source-credit,#bookMetaTop .source-credit,
+#verseMetaBar .ang-indicator,#bookMetaTop .ang-indicator{
+  flex:none;text-align:center!important;white-space:nowrap;
+}
+body[data-poh-split] #verseMetaBar,body[data-poh-split] #bookMetaTop{
+  left:var(--gb-x);top:calc(var(--gb-y) + var(--gb-h) * .5);
+}
 body[data-poh-split] .gp-credit{display:none}
 body[data-poh-split] #lines.centered-reading,body[data-poh-split] #alternateLines.centered-reading{padding-top:calc(var(--gb-h) / 2);padding-bottom:calc(var(--gb-h) / 2)}
 body[data-poh-split] #menuButton{z-index:2147482000!important}
