@@ -221,7 +221,10 @@
     details.className = 'gb-poh-details';
     details.append(time, venue, organizer);
     copy.append(header, details);
-    artwork.append(image, copy);
+    const artFrame = document.createElement('div');
+    artFrame.className = 'gb-poh-art-frame';
+    artFrame.append(image);
+    artwork.append(artFrame, copy);
     const empty = document.createElement('p');
     empty.className = 'gb-poh-empty';
     empty.textContent = 'ਆਉਣ ਵਾਲੇ ਪੋਹ ਸਮਾਗਮ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ · Upcoming Poh programs are currently unavailable';
@@ -270,10 +273,12 @@
     function fitCopy() {
       if (overlay.hidden) return;
       if (document.body.dataset.pohSplit) {
-        const width = Math.min(frame.clientWidth,frame.clientHeight * 16 / 9);
-        artwork.style.width = width + 'px';
-        artwork.style.height = width * 9 / 16 + 'px';
-      } else { artwork.style.width = ''; artwork.style.height = ''; }
+        const artRows = {gurdwara:490, home:496, 'amrit-vela':484, 'kalgidhar-sahib':526};
+        const artHeight = artwork.clientWidth * (artRows[artwork.dataset.scene] || 490) / 1672;
+        const pictureHeight = Math.min(artwork.clientHeight / 2, artHeight);
+        artwork.style.setProperty('--poh-picture-height', pictureHeight + 'px');
+        image.style.setProperty('--poh-picture-offset', Math.min(0, (pictureHeight - artHeight) * .72) + 'px');
+      }
       const columns = [header, details];
       const fit = size => {
         copy.style.fontSize = size + 'px';
