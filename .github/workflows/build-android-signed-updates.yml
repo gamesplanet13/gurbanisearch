@@ -1,6 +1,10 @@
 name: Build verified Android in-place updates
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-android-signed-updates.yml'
 permissions:
   contents: read
 jobs:
