@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const ctx={window:{}};vm.createContext(ctx);vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../gurbani-layout.js'),'utf8'),ctx);
+const L=ctx.window.GurbaniLayout;
+const sample={verse:'ੴ',activeIndex:0,bookLines:['ੴ','ਸਤਿ ਨਾਮੁ','ਕਰਤਾ ਪੁਰਖੁ'],lineData:[{scripts:{gurmukhi:'ੴ'},meanings:{punjabi:'ਅਰਥ ੧'}},{scripts:{gurmukhi:'ਸਤਿ ਨਾਮੁ'},meanings:{punjabi:'ਅਰਥ ੨'}},{scripts:{gurmukhi:'ਕਰਤਾ ਪੁਰਖੁ'},meanings:{punjabi:'ਅਰਥ ੩'}}],obsData:{sg:'ੴ',mp:'ਅਰਥ ੧'}};
+assert.equal(L.projectionContent(sample,{sg:true,mp:false,mh:false,me:false},1).meanings.punjabi,'');
+assert.equal(L.projectionContent(sample,{sg:true,mp:true},1).meanings.punjabi,'ਅਰਥ ੧');
+assert.equal(L.projectionContent(sample,{sg:true,mp:true},2).scripts.gurmukhi,'ੴ\nਸਤਿ ਨਾਮੁ');
+assert.equal(L.projectionContent(sample,{sg:true,mp:true},3).meanings.punjabi,'ਅਰਥ ੧\nਅਰਥ ੨\nਅਰਥ ੩');
+assert.equal(L.projectionContent({...sample,activeIndex:2,obsData:{sg:'ਕਰਤਾ ਪੁਰਖੁ',mp:'ਅਰਥ ੩'}},{sg:true,mp:false},2).scripts.gurmukhi,'ਸਤਿ ਨਾਮੁ\nਕਰਤਾ ਪੁਰਖੁ');
+console.log('Arth opt-in and one/two/three Pankti projection passed');

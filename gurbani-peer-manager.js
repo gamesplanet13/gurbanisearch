@@ -25,7 +25,7 @@
     } catch (_) {} // Retain ordinary STUN connections if secure crypto is unavailable.
     return {iceServers};
   }
-  window.GurbaniPeer = {
+  const directManager = {
     start: function (options) {
       let current = null, timer = null, attempts = 0, opened = false, creating = false;
       const setStatus = message => options.onStatus(message);
@@ -51,12 +51,12 @@
         if (typeof window.RTCPeerConnection !== 'function') { setStatus('WebRTC unavailable. Update Android System WebView.'); return; }
         if (typeof Peer === 'undefined') { setStatus('Connection library unavailable — reopen app online'); schedule(10000); return; }
         setStatus('Connecting…'); opened = false; creating = true;
-        const config = await Promise.race([iceConfig(), new Promise(resolve => setTimeout(() => resolve(undefined), 2500))]);
+        const config = await iceConfig();
         creating = false;
         if (current && !current.destroyed) return;
         let p;
         try {
-          p = current = new Peer(options.id(), config ? {debug: 0, config} : {debug: 0});
+          p = current = new Peer(options.id(), config ? {debug: 0, secure:true, config} : {debug: 0, secure:true});
         } catch (error) {
           setStatus('Pairing could not start: ' + error.message);
           schedule(10000);
@@ -105,5 +105,118 @@
       return {retry};
     }
   };
+
+  // HTTPS mailbox is independent of WebRTC/NAT. It carries data only;
+  // media calls remain on PeerJS. Nearby and system casting are unchanged.
+  const relayUrl='https://sangat-view-live.gamesplanet.chatgpt.site/pairing-relay/v1';
+  const relayId=/^gurbani-(control|projection)-v1-\d{5}$/;
+  const hex=n=>Array.from(window.crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
+  function hybrid(options){
+    const id=options.id();
+    let proof=hex(32);
+    try { const key='gb-relay-proof-'+id; proof=localStorage.getItem(key)||proof; localStorage.setItem(key,proof); }catch(_){}
+    let raw=null,relayReady=false,lastPoll=0,ready=false,ack=0,polling=false;
+    const links=new Map(),events=new Map();
+    const dispatch=(map,k,v)=>{for(const f of map.get(k)||[])try{f(v)}catch(e){console.error(e)}};
+    const add=(map,k,f)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(f)};
+    async function request(body){
+      const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),5000);
+      try {
+        const r=await fetch(relayUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,proof,...body}),signal:abort.signal,cache:'no-store'});
+        if(!r.ok)throw Error('Relay '+r.status);
+        return await r.json();
+      }finally{clearTimeout(timer)}
+    }
+    function online(){
+      const now=!!(relayReady||raw?.open&&!raw.disconnected&&!raw.destroyed);
+      if(now&&!ready){ready=true;options.onOpen()}
+      else if(!now&&ready){ready=false;options.onStatus('Offline — reconnecting automatically')}
+    }
+    const facade={
+      get open(){return relayReady||!!raw?.open&&!raw.disconnected&&!raw.destroyed},
+      get disconnected(){return !this.open}, get destroyed(){return false}, id,
+      on(k,f){add(events,k,f)},
+      connect(target,opt={}){
+        if(!relayId.test(target)||target.split('-')[1]===id.split('-')[1])return raw?.connect(target,opt)||failed(target,opt);
+        const link=make(target,hex(16),opt.metadata);
+        links.set(link.connectionId,link);
+        if(relayReady) {
+          link.transmit('offer',opt.metadata||{}).then(()=>{
+            if(link.destroyed)return;
+            link.deadline=setTimeout(()=>{if(!link.open&&!link.destroyed)link.direct(opt)},6500);
+          }).catch(()=>link.direct(opt));
+        } else link.direct(opt);
+        return link;
+      },
+      call(...args){return raw?.open&&!raw.disconnected?raw.call(...args):null}
+    };
+    function failed(target,opt){const c=make(target,hex(16),opt.metadata);setTimeout(()=>c.fail('Connection server unavailable'),0);return c}
+    function make(target,connectionId,metadata){
+      const h=new Map();let chain=Promise.resolve(),direct=null,mode='relay',waiting=[];
+      const c={peer:target,connectionId,metadata:metadata||{},open:false,destroyed:false,relay:true,
+        on(k,f){add(h,k,f)}, emit(k,v){dispatch(h,k,v)},buffer(data){if(waiting.length<32)waiting.push(data)},
+        transmit(kind,payload){return request({action:'send',to:target,link:connectionId,kind,payload})},
+        opened(){if(this.destroyed||this.open)return;clearTimeout(this.deadline);this.open=true;this.emit('open');for(const data of waiting.splice(0))this.emit('data',data)},
+        direct(opt){
+          if(this.destroyed||this.open||direct)return;
+          clearTimeout(this.deadline);links.delete(connectionId);mode='direct';this.relay=false;
+          // Cancel any pending remote relay offer before switching transports.
+          this.transmit('close',null).catch(()=>{});
+          if(!raw?.open||raw.disconnected){this.fail('Target not reachable — check both devices');return}
+          try{direct=raw.connect(target,opt)}catch(e){this.fail(e.message);return}
+          direct.on('open',()=>this.opened());direct.on('data',m=>this.emit('data',m));
+          direct.on('close',()=>this.finish());direct.on('error',e=>this.fail(e.message));
+        },
+        send(payload){
+          if(!this.open||this.destroyed)return;
+          if(mode==='direct'){direct?.send(payload);return}
+          chain=chain.then(()=>this.transmit('data',payload)).catch(e=>this.fail(e.message));
+        },
+        fail(message){if(this.destroyed)return;this.emit('error',{message});this.finish()},
+        finish(){if(this.destroyed)return;this.destroyed=true;this.open=false;clearTimeout(this.deadline);links.delete(connectionId);try{direct?.close()}catch(_){}this.emit('close')},
+        close(){if(this.destroyed)return;if(mode==='relay')chain.then(()=>this.transmit('close',null)).catch(()=>{});this.finish()}
+      };
+      return c;
+    }
+    function receive(m){
+      let c=links.get(m.link);
+      if(m.kind==='offer'){
+        if(c||!relayId.test(m.sender)||links.size>=32)return;
+        let metadata;try{metadata=JSON.parse(m.payload)}catch{return}
+        c=make(m.sender,m.link,metadata);links.set(m.link,c);
+        options.onConnection(c);
+        c.transmit('accept',null).then(()=>c.opened()).catch(e=>c.fail(e.message));
+      }else if(c&&c.peer===m.sender){
+        if(m.kind==='accept')c.opened();
+        else if(m.kind==='close')c.finish();
+        else if(m.kind==='data'){try{const data=JSON.parse(m.payload);if(c.open)c.emit('data',data);else c.buffer(data)}catch(_){}}
+      }
+    }
+    async function poll(){
+      if(polling)return;polling=true;
+      try{
+        const r=await request({action:'poll',ack});lastPoll=Date.now();relayReady=true;online();
+        for(const m of r.messages||[]){if(m.seq<=ack)continue;receive(m);ack=m.seq}
+      }catch(_){
+        if(Date.now()-lastPoll>12000){relayReady=false;for(const c of [...links.values()])c.finish();online()}
+      }finally{polling=false;setTimeout(poll,links.size?700:1800)}
+    }
+    options.onPeer(facade);
+    const direct=directManager.start({...options,
+      onPeer:p=>{raw=p;p.on('call',c=>dispatch(events,'call',c));},
+      onOpen:()=>{const already=ready;online();if(already)options.onOpen()},
+      onStatus:m=>{online();if(!relayReady)options.onStatus(m)},
+      onCollision:()=>{if(!relayReady)options.onStatus('Code busy — retrying; choose a new code if needed')},
+      onTargetUnavailable:e=>options.onTargetUnavailable(e)
+    });
+    poll();
+    addEventListener('online',poll);
+    return {retry(){direct.retry();poll()}};
+  }
+  window.GurbaniPeer={start(options){
+    if(relayId.test(options.id())&&window.crypto?.getRandomValues&&typeof fetch==='function')return hybrid(options);
+    return directManager.start(options);
+  }};
+
 })();
 

@@ -24,22 +24,41 @@ window.GurbaniLayout = {
   },
   fitProjection(lines, sizes, auto, width, height) {
     const apply = scale => lines.forEach((line, index) => {
-      line.style.fontSize = Math.max(10, sizes[index] * scale) + 'px';
+      line.style.fontSize = Math.max(1, sizes[index] * scale) + 'px';
     });
+    for(const line of lines){line.style.whiteSpace='pre-wrap';line.style.flexShrink='';line.style.maxWidth='';}
     apply(1);
     if (!auto || !lines.length || !width || !height) return;
-    const maxWidth = width * .92, maxHeight = height * .86;
-    const gap = (lines.length - 1) * height * .03;
-    const fits = () => lines.reduce((sum, line) => sum + line.getBoundingClientRect().height, 0) + gap <= maxHeight
-      && lines.every(line => line.scrollWidth <= maxWidth + 2);
-    let low = .15, high = 4;
-    for (let trial = 0; trial < 12; trial++) {
-      const scale = (low + high) / 2;
-      apply(scale);
-      if (fits()) low = scale;
-      else high = scale;
+    const parent=lines[0].parentElement, style=parent&&getComputedStyle(parent);
+    const px=v=>parseFloat(v)||0;
+    const maxWidth=Math.max(1,Math.min(width,parent?.clientWidth||width)-px(style?.paddingLeft)-px(style?.paddingRight)-4);
+    const maxHeight=Math.max(1,Math.min(height,parent?.clientHeight||height)-px(style?.paddingTop)-px(style?.paddingBottom)-4);
+    const gap=(lines.length-1)*px(style?.rowGap);
+    for(const line of lines){line.style.flexShrink='0';line.style.maxWidth=maxWidth+'px';line.style.whiteSpace='pre-wrap';}
+    const fits=()=>lines.reduce((sum,line)=>sum+Math.max(line.scrollHeight,line.getBoundingClientRect().height),0)+gap<=maxHeight
+      && lines.every(line=>line.scrollWidth<=maxWidth+2);
+    let low=0,high=8;
+    for(let trial=0;trial<16;trial++){
+      const scale=(low+high)/2;apply(scale);
+      if(fits())low=scale;else high=scale;
     }
     apply(low);
+  },
+  projectionContent(content, choices, count) {
+    const c=this.languageContent(content,choices);
+    count=Math.max(1,Math.min(3,Number(count)||1));
+    if(count===1||!Array.isArray(c?.bookLines)||!c.bookLines.length||c.mode&&c.mode!=='shabad')return c;
+    const at=Math.max(0,Math.min(c.bookLines.length-1,Number(c.activeIndex)||0));
+    const start=Math.min(at,Math.max(0,c.bookLines.length-count));
+    const rows=c.bookLines.slice(start,start+count).map((verse,i)=>{
+      const data=c.lineData?.[start+i], current=start+i===at;
+      const scripts={gurmukhi:verse,...(data?.scripts||{})};
+      const meanings=data?.meanings||{};
+      return this.languageContent({verse,scripts,meanings,obsData:current?{sg:scripts.gurmukhi,sh:scripts.hindi,se:scripts.english,mp:meanings.punjabi,mh:meanings.hindi,me:meanings.english,...c.obsData}:{sg:scripts.gurmukhi,sh:scripts.hindi,se:scripts.english,mp:meanings.punjabi,mh:meanings.hindi,me:meanings.english}},choices);
+    });
+    const join=field=>Object.fromEntries(['gurmukhi','hindi','english','punjabi'].map(lang=>[lang,rows.map(r=>r[field]?.[lang]).filter(Boolean).join('\n')]));
+    const scripts=join('scripts'),meanings=join('meanings');
+    return {...c,scripts,meanings,verse:scripts.gurmukhi||scripts.hindi||scripts.english||Object.values(meanings).find(Boolean)||'',meaning:meanings.english,bookLineDetails:true};
   },
   compareSelections(a, b) {
     if (!a || !Number.isSafeInteger(a.time) || a.time < 0 || !/^[0-9a-f]{24}$/.test(a.id)) return -1;
@@ -68,16 +87,19 @@ window.GurbaniLayout = {
       .map(([key]) => [key, value[key]]));
   },
   languageContent(content, choices) {
-    if (!content?.obsData) return content;
+    if (!content || content.mode&&content.mode!=='shabad' || !content.obsData&&!content.verse&&!content.bookLines?.length) return content;
+    const obsData=content.obsData||{sg:content.scripts?.gurmukhi||content.verse,sh:content.scripts?.hindi,se:content.scripts?.english,mp:content.meanings?.punjabi,mh:content.meanings?.hindi,me:content.meanings?.english||content.meaning};
     const scripts = {}, meanings = {};
     for (const [key,,lang] of this.languageOptions) {
       const fields = key.startsWith('s') ? scripts : meanings;
       const previous = key.startsWith('s') ? content.scripts : content.meanings;
-      fields[lang] = choices?.[key] === true ? content.obsData[key] || ''
+      const row=content.lineData?.[content.activeIndex];
+      const raw=obsData[key] || (key.startsWith('s')?row?.scripts?.[lang]:row?.meanings?.[lang]) || previous?.[lang] || '';
+      fields[lang] = choices?.[key] === true ? raw
         : choices?.[key] === false ? '' : previous?.[lang] || '';
     }
     const verse = Object.values(scripts).concat(Object.values(meanings)).find(Boolean) || '';
-    return {...content, scripts, meanings, meaning:meanings.english, verse, bookLineDetails:true};
+    return {...content, obsData, scripts, meanings, meaning:meanings.english, verse, bookLineDetails:true};
   },
   languageMenu(root, change) {
     const inputs = new Map();
@@ -93,7 +115,7 @@ window.GurbaniLayout = {
     return (choices, content) => {
       for (const [key,,lang] of this.languageOptions) {
         const fields = key.startsWith('s') ? content?.scripts : content?.meanings;
-        inputs.get(key).checked = choices?.[key] ?? (key === 'sg' || !!fields?.[lang]);
+        inputs.get(key).checked = choices?.[key] ?? (key === 'sg');
       }
     };
   },
@@ -118,7 +140,7 @@ window.GurbaniLayout = {
     const pieces = text.split(/([^\s,;।॥]+(?=\s*[,;।॥]))/u);
     for (let i = 0; i < pieces.length; i++) {
       let piece = pieces[i];
-      if (larrivaar) piece = piece.replace(/\s+/gu, '');
+      if (larrivaar) piece = piece.replace(/[^\S\n]+/gu, '');
       if (!piece) continue;
       if (pauses && i % 2 === 1) {
         const span = document.createElement('span');

@@ -8,6 +8,11 @@ on:
       - 'assets/poh/**'
       - 'scripts/test-suite-regression.mjs'
       - 'index.html'
+      - 'projection.html'
+      - 'book.html'
+      - 'gurbani-peer-manager.js'
+      - 'tests/test_peer_relay.cjs'
+      - 'tests/test_projection_reading.cjs'
       - 'android/**'
       - 'scripts/build_android_gurbani.py'
       - 'scripts/export_shabados_offline.py'
@@ -54,6 +59,8 @@ jobs:
           curl -fLsS --retry 3 "https://codeload.github.com/shabados/shabados/tar.gz/$upstream" |
             tar -xz -C "$RUNNER_TEMP/shabados" --strip-components=1 --wildcards '*/database/collections/*'
           python3 scripts/build_android_gurbani.py "$RUNNER_TEMP/shabados/database/collections" data/bundled-gurbani
+      - name: Check connection relay
+        run: node tests/test_peer_relay.cjs && node tests/test_projection_reading.cjs
       - name: Check popup regressions
         run: node scripts/test-popup-regression.mjs
       - name: Check cross-app functions and Poh schedule
