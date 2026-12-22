@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Bundle Shabad OS public-domain primary text and ordered Bani readings for Android."""
 import argparse
+import gzip
+import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -29,6 +31,28 @@ def save(root, filename, data):
 
 
 def export(collections, root):
+    legacy = {}
+    legacy_root = Path(__file__).resolve().parent.parent / "data" / "offline-arth"
+    if (legacy_root / "manifest.json").exists():
+        manifest = json.loads((legacy_root / "manifest.json").read_text(encoding="utf-8"))
+        for part in manifest["parts"]:
+            payload = (legacy_root / part["path"]).read_bytes()
+            if hashlib.sha256(payload).hexdigest() != part["sha256"]:
+                raise ValueError(f"Invalid Arth pack checksum: {part['path']}")
+            rows = json.loads(gzip.decompress(payload))
+            if len(rows) != part["rows"]:
+                raise ValueError(f"Invalid Arth pack length: {part['path']}")
+            for row in rows:
+                if row["verseId"] in legacy:
+                    raise ValueError("Duplicate legacy Arth verse ID")
+                legacy[row["verseId"]] = row
+
+    def add_legacy_arth(row, identifier):
+        entry = legacy.get(identifier)
+        if entry and row["verse"]["unicode"] == entry["text"]:
+            row.setdefault("translation", {}).update(entry["translation"])
+            row.setdefault("arthSources", {}).update(entry["sources"])
+
     def load(kind, identifier):
         return read_toml(path_for(collections, kind, identifier))
 
@@ -93,6 +117,7 @@ def export(collections, root):
                     row = {"verse": {"unicode": text}, "verseId": line_id, "shabadId": group_id,
                            "source": {"name": title, "sourceId": source}}
                     add_historical_arth(row, line_id)
+                    add_legacy_arth(row, line_id)
                     if isinstance(content.get("page"), int):
                         row["pageNo"] = content["page"]
                     if line_id in bani_ids:
@@ -134,6 +159,7 @@ def export(collections, root):
                 if row is None:
                     row = {"verse": {"unicode": primary(line_id)["data"]}, "verseId": line_id}
                     add_historical_arth(row, line_id)
+                    add_legacy_arth(row, line_id)
                 rows.append(row)
         if not rows:
             raise ValueError(f"Empty reading: {path.stem}")
@@ -141,7 +167,7 @@ def export(collections, root):
         save(root, f"banis/{path.stem}.json", {"verses": rows, "sections": sections})
     save(root, "shabads.json", locations)
     save(root, "index.json", {"attribution": ATTRIBUTION, "pages": 1430, "sources": sources,
-                              "banis": compositions, "arthAttribution": "Faridkot Wala Teeka (historical commentary) · Shabad OS Database"})
+                              "banis": compositions, "arthAttribution": "Faridkot Wala Teeka (historical commentary) · Shabad OS Database; user-supplied gurbani-searcher SQLite (2015) English Arth"})
     print(f"{dict(sources)}, {len(compositions)} Banis, 1430 Angs")
 
 

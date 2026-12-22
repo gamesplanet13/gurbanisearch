@@ -1,0 +1,114 @@
+{
+  "schema": "gurbani-arth-chunks-v1",
+  "citation": "User-supplied gurbani-searcher-master.zip (2015), resources/gurbani.db",
+  "coverage": {
+    "english": 66459
+  },
+  "matched_sources": {
+    "matched_legacy_rows": 69513,
+    "B": 6261,
+    "D": 2185,
+    "G": 55598,
+    "N": 2293,
+    "P": 2,
+    "S": 120
+  },
+  "parts": [
+    {
+      "path": "legacy-en-01.json.gz",
+      "rows": 4200,
+      "sha256": "517c5ccb7dae9ae7e5bca0e221d6e811e4365e2485386640d00635f959b99a1a",
+      "bytes": 366174
+    },
+    {
+      "path": "legacy-en-02.json.gz",
+      "rows": 4200,
+      "sha256": "18bec7d1dc3b5ed83ee259f44721859eac498090895e9fd68e549a5d1bbf7341",
+      "bytes": 305263
+    },
+    {
+      "path": "legacy-en-03.json.gz",
+      "rows": 4200,
+      "sha256": "1bcb9941ca4ca1cf7aa834e902df805148f67e42a58d5f11f96a0c4f418168eb",
+      "bytes": 236239
+    },
+    {
+      "path": "legacy-en-04.json.gz",
+      "rows": 4200,
+      "sha256": "c5b7ef10a9b52b65070c5d973ec2356f0491f572de8c4d878cb25af4a54db86d",
+      "bytes": 237316
+    },
+    {
+      "path": "legacy-en-05.json.gz",
+      "rows": 4200,
+      "sha256": "970a9b51ae5c1c310f359c7289d199f5c87bf6e0cf79eefbfd920b12d7a5c186",
+      "bytes": 243591
+    },
+    {
+      "path": "legacy-en-06.json.gz",
+      "rows": 4200,
+      "sha256": "031f1d81d03cb477164f6233d4a598ce6fdd031fbf74fe08b10e02f78f3fed89",
+      "bytes": 261279
+    },
+    {
+      "path": "legacy-en-07.json.gz",
+      "rows": 4200,
+      "sha256": "29691511fad0c397cce7ef0972eb0355d22a971f77046f3365322fa81071e37e",
+      "bytes": 257857
+    },
+    {
+      "path": "legacy-en-08.json.gz",
+      "rows": 4200,
+      "sha256": "a01e8b7f5350aedd16bf7346cbf1b9f78571c3aa1f57c0ca882d47946ddb23de",
+      "bytes": 225188
+    },
+    {
+      "path": "legacy-en-09.json.gz",
+      "rows": 4200,
+      "sha256": "86545baf3fe9411d7799ed60adc76aaa695fee528af75ebb4bfacd4fa2125756",
+      "bytes": 223843
+    },
+    {
+      "path": "legacy-en-10.json.gz",
+      "rows": 4200,
+      "sha256": "769cf666c81e193fc70f3bd0c142ba69dd3e951cc712d0864011fc578aa44fc7",
+      "bytes": 239280
+    },
+    {
+      "path": "legacy-en-11.json.gz",
+      "rows": 4200,
+      "sha256": "606dd5b7a705ebb6164a1f4aedaad98b5e09ee233998f68d190320691b8b0f0d",
+      "bytes": 266919
+    },
+    {
+      "path": "legacy-en-12.json.gz",
+      "rows": 4200,
+      "sha256": "d634c10b485e9945fa2014b40b4a072e8cfe5a8a7e5690c01413dd853501f7d4",
+      "bytes": 255861
+    },
+    {
+      "path": "legacy-en-13.json.gz",
+      "rows": 4200,
+      "sha256": "7ef5329da1ea93390519ff659139095cfad080c91c0db3985a0c1ca975956ffa",
+      "bytes": 259099
+    },
+    {
+      "path": "legacy-en-14.json.gz",
+      "rows": 4200,
+      "sha256": "c0479784d43d115e908718354c77ceb50ba37d41268970f9bfe300da3a8289d0",
+      "bytes": 248646
+    },
+    {
+      "path": "legacy-en-15.json.gz",
+      "rows": 4200,
+      "sha256": "33add3f88a9b7c982de945d519c531ced27c0acac72b473e9841b155c5b6afb5",
+      "bytes": 237625
+    },
+    {
+      "path": "legacy-en-16.json.gz",
+      "rows": 3459,
+      "sha256": "38ad491b60fd9fef6f2e0d5dee06279023b9ac89600475c9d3a7772662755cf4",
+      "bytes": 212075
+    }
+  ]
+}

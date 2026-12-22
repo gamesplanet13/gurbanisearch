@@ -208,7 +208,7 @@ html.display-picker body{background:#101827}
  <p id="searcherLinkStatus" role="status"></p>
 </section>
 <section class="card" id="connectCard"><h2><span lang="pa">ਜੁੜੀਆਂ ਸਕ੍ਰੀਨਾਂ</span> · <span lang="en">Connected Displays</span></h2><div class="row"><div class="grow"><span class="muted"><span lang="pa">ਤੁਹਾਡਾ ਕੰਟਰੋਲ ਕੋਡ</span> · <span lang="en">Your Controller code</span></span><div id="code" class="code">•••••</div></div><span id="connStatus" class="muted">Connecting…</span></div><div class="row"><input id="newControllerCode" class="grow" inputmode="numeric" maxlength="5" placeholder="ਨਵਾਂ ਕੰਟਰੋਲ ਕੋਡ / New Controller code"><button id="changeControllerCode"><span lang="pa">ਕੋਡ ਬਦਲੋ</span> · <span lang="en">Change code</span></button></div><div class="row"><button id="searchWifi" class="primary"><span lang="pa">ਵਾਈ-ਫਾਈ ’ਤੇ ਸਕ੍ਰੀਨਾਂ ਲੱਭੋ</span> · <span lang="en">Search Wi-Fi Displays</span></button></div><p id="wifiStatus" class="small" aria-live="polite"><span lang="pa">ਇੱਕੋ ਵਾਈ-ਫਾਈ ’ਤੇ ਪ੍ਰੋਜੈਕਸ਼ਨ ਜਾਂ ਗ੍ਰੰਥ ਵਿਊ ਲੱਭੋ।</span><br><span lang="en">Wi-Fi discovery is local. Enter the five-digit code for pairing over the internet on different networks.</span></p><div id="wifiResults"></div><div class="row"><input id="pairCode" placeholder="ਸਕ੍ਰੀਨ ਦਾ ਕੋਡ / Display code" aria-label="ਸਕ੍ਰੀਨ ਦਾ 5 ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ / 5-digit display code" inputmode="numeric" maxlength="5" class="grow"><button id="pair" class="primary"><span lang="pa">ਜੋੜੋ</span> · <span lang="en">Connect</span></button></div><p class="small"><span lang="pa">ਸਕ੍ਰੀਨ ਦਾ ਪੰਜ ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ ਇੱਥੇ ਪਾਓ ਜਾਂ ਕੰਟਰੋਲ ਕੋਡ ਸਕ੍ਰੀਨ ਵਿੱਚ ਪਾਓ।</span><br><span lang="en">Enter the five-digit display code here, or enter the Controller code on the display.</span></p><p id="pairStatus" class="small" aria-live="polite">Connecting…</p><div id="devices"></div></section>
-<section class="card" id="searchCard"><h2>Search Gurbani</h2><div class="row"><label for="corpusSource" class="small">Source</label><select id="corpusSource" class="grow"><option value="all">All Sources</option><option value="G">Sri Guru Granth Sahib Ji</option><option value="D">Sri Dasam Granth</option><option value="B">Bhai Gurdas Ji Vaaran</option><option value="N">Bhai Nand Lal Ji</option><option value="A">Amrit Keertan</option><option value="S">Bhai Gurdas Singh Ji Vaaran</option><option value="R">Rehatnamas / Panthic Sources</option><option value="P" hidden>ARD</option><option value="L" hidden>SRBL</option></select></div><div class="row"><select id="keyboard" hidden aria-label="Keyboard language"><option value="en">English</option><option value="pa">Gurmukhi</option><option value="hi">Hindi</option></select><button id="keyboardToggle" class="icon-btn" title="Open language keyboard" aria-label="Open language keyboard" aria-expanded="false">⌨</button><select id="searchType"><option value="7">First letters (English)</option><option value="0">First letters (Gurmukhi)</option><option value="2">Full word (Gurmukhi)</option><option value="4">Romanized word</option></select></div><div class="row"><input id="query" class="grow" placeholder="Type first letters (e.g. ddss)"><button id="search" class="primary icon-btn" title="Search Gurbani" aria-label="Search Gurbani">⌕</button></div><div id="onscreenKeyboard" hidden><div id="keyboardLanguages" class="row"><button type="button" data-lang="en">EN</button><button type="button" data-lang="pa">ਗੁਰਮੁਖੀ</button><button type="button" data-lang="hi">हिन्दी</button><button id="keyboardHide" type="button" aria-label="Close keyboard">✕</button></div><div id="keyboardKeys"></div></div><div class="quick-actions" id="baniQuickActions"><button id="waheguru" class="waheguru-quick" aria-label="Project animated Waheguru">ਵਾਹਿਗੁਰੂ ✨</button><button id="nitnem" title="Nitnem morning Banis">ਨਿਤਨੇਮ</button><button id="japji" title="Japji Sahib">ਜਪੁਜੀ</button><button id="jaap" title="Jaap Sahib">ਜਾਪ</button><button id="tavPrasad" title="Tav Prasad Savaiye">ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ</button><button id="deenan" title="Savaiye Deenan Ki Pratipal">ਦੀਨਨ ਕੀ ਪ੍ਰਤਿਪਾਲ</button><button id="chaupai" title="Chaupai Sahib">ਚੌਪਈ</button><button id="anandFull" title="Full Anand Sahib">ਅਨੰਦ ਸਾਹਿਬ</button><button id="anandSix" title="Anand Sahib Six Pauris">ਅਨੰਦ 6</button><button id="rehras" title="Rehras Sahib">ਰਹਿਰਾਸ</button><button id="sohila" title="Kirtan Sohila Sahib">ਸੋਹਿਲਾ</button><button id="asaVar" title="Asa Di Vaar">ਆਸਾ ਦੀ ਵਾਰ</button><button id="ardas" title="Ardas">ਅਰਦਾਸ</button><button id="sukhmani" title="Sukhmani Sahib">ਸੁਖਮਨੀ</button><button id="aapeSangat" title="ਆਪੇ ਸੰਗਤਿ ਸਦਿ ਬਹਾਲੈ">ਆਪੇ ਸੰਗਤਿ…</button><button id="sehaj" title="Sehaj Path">ਸਹਿਜ ਪਾਠ</button></div><p id="searcherMessage" class="searcher-message" role="status" hidden></p><p id="pickerStatus" class="small" role="status"></p><div id="results" class="list" hidden></div><details class="offline-tools" id="offlineToolsDetails"><summary>Offline Library · Download &amp; Storage</summary><div class="row"><strong class="grow">Offline Gurbani Library</strong><span id="offlineBadge" class="small">Checking storage…</span></div><div class="row"><button id="offlineDownload" class="primary" title="Download Sri Guru Granth Sahib Ji Angs from Open Granth for offline search">↓ SGGS 1430 Angs</button><button id="offlineSourceDownload" class="primary" title="Save the chosen GitHub source pack on this device">↓ Selected Source</button><button id="offlineStop" title="Pause offline downloading">Ⅱ</button><button id="offlineRefresh" title="Check offline downloaded pages">↻</button></div><progress id="offlineProgress" value="0" max="1430"></progress><div class="row"><label class="small grow" for="offlineImport">Import vetted source pack (JSON)</label><input id="offlineImport" type="file" accept=".json,application/json" aria-label="Import locally saved scripture source pack"></div><div class="row"><label for="offlineArthImport" class="small grow">ਅਰਥ · Import offline Arth database (JSON)</label><input id="offlineArthImport" type="file" accept=".json,application/json"></div><p id="offlineArthStatus" class="small" aria-live="polite">Bundled historical Punjabi Arth where available. Import additional authorised language packs here.</p><div id="sourceAvailability" class="small" aria-live="polite"></div><p id="offlineMessage" class="small" aria-live="polite">Public-domain Gurbani text from Open Granth (Shabad OS source). Download once online; then search and read offline. English meaning is available when included in source.</p></details></section></div>
+<section class="card" id="searchCard"><h2>Search Gurbani</h2><div class="row"><label for="corpusSource" class="small">Source</label><select id="corpusSource" class="grow"><option value="all">All Sources</option><option value="G">Sri Guru Granth Sahib Ji</option><option value="D">Sri Dasam Granth</option><option value="B">Bhai Gurdas Ji Vaaran</option><option value="N">Bhai Nand Lal Ji</option><option value="A">Amrit Keertan</option><option value="S">Bhai Gurdas Singh Ji Vaaran</option><option value="R">Rehatnamas / Panthic Sources</option><option value="P" hidden>ARD</option><option value="L" hidden>SRBL</option></select></div><div class="row"><select id="keyboard" hidden aria-label="Keyboard language"><option value="en">English</option><option value="pa">Gurmukhi</option><option value="hi">Hindi</option></select><button id="keyboardToggle" class="icon-btn" title="Open language keyboard" aria-label="Open language keyboard" aria-expanded="false">⌨</button><select id="searchType"><option value="7">First letters (English)</option><option value="0">First letters (Gurmukhi)</option><option value="2">Full word (Gurmukhi)</option><option value="4">Romanized word</option></select></div><div class="row"><input id="query" class="grow" placeholder="Type first letters (e.g. ddss)"><button id="search" class="primary icon-btn" title="Search Gurbani" aria-label="Search Gurbani">⌕</button></div><div id="onscreenKeyboard" hidden><div id="keyboardLanguages" class="row"><button type="button" data-lang="en">EN</button><button type="button" data-lang="pa">ਗੁਰਮੁਖੀ</button><button type="button" data-lang="hi">हिन्दी</button><button id="keyboardHide" type="button" aria-label="Close keyboard">✕</button></div><div id="keyboardKeys"></div></div><div class="quick-actions" id="baniQuickActions"><button id="waheguru" class="waheguru-quick" aria-label="Project animated Waheguru">ਵਾਹਿਗੁਰੂ ✨</button><button id="nitnem" title="Nitnem morning Banis">ਨਿਤਨੇਮ</button><button id="japji" title="Japji Sahib">ਜਪੁਜੀ</button><button id="jaap" title="Jaap Sahib">ਜਾਪ</button><button id="tavPrasad" title="Tav Prasad Savaiye">ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ</button><button id="deenan" title="Savaiye Deenan Ki Pratipal">ਦੀਨਨ ਕੀ ਪ੍ਰਤਿਪਾਲ</button><button id="chaupai" title="Chaupai Sahib">ਚੌਪਈ</button><button id="anandFull" title="Full Anand Sahib">ਅਨੰਦ ਸਾਹਿਬ</button><button id="anandSix" title="Anand Sahib Six Pauris">ਅਨੰਦ 6</button><button id="rehras" title="Rehras Sahib">ਰਹਿਰਾਸ</button><button id="sohila" title="Kirtan Sohila Sahib">ਸੋਹਿਲਾ</button><button id="asaVar" title="Asa Di Vaar">ਆਸਾ ਦੀ ਵਾਰ</button><button id="ardas" title="Ardas">ਅਰਦਾਸ</button><button id="sukhmani" title="Sukhmani Sahib">ਸੁਖਮਨੀ</button><button id="aapeSangat" title="ਆਪੇ ਸੰਗਤਿ ਸਦਿ ਬਹਾਲੈ">ਆਪੇ ਸੰਗਤਿ…</button><button id="sehaj" title="Sehaj Path">ਸਹਿਜ ਪਾਠ</button></div><p id="searcherMessage" class="searcher-message" role="status" hidden></p><p id="pickerStatus" class="small" role="status"></p><div id="results" class="list" hidden></div><details class="offline-tools" id="offlineToolsDetails"><summary>Offline Library · Download &amp; Storage</summary><div class="row"><strong class="grow">Offline Gurbani Library</strong><span id="offlineBadge" class="small">Checking storage…</span></div><div class="row"><button id="offlineDownload" class="primary" title="Download Sri Guru Granth Sahib Ji Angs from Open Granth for offline search">↓ SGGS 1430 Angs</button><button id="offlineSourceDownload" class="primary" title="Save the chosen GitHub source pack on this device">↓ Selected Source</button><button id="offlineStop" title="Pause offline downloading">Ⅱ</button><button id="offlineRefresh" title="Check offline downloaded pages">↻</button></div><progress id="offlineProgress" value="0" max="1430"></progress><div class="row"><label class="small grow" for="offlineImport">Import vetted source pack (JSON)</label><input id="offlineImport" type="file" accept=".json,application/json" aria-label="Import locally saved scripture source pack"></div><div class="row"><label for="offlineArthImport" class="small grow">ਅਰਥ · Import offline Arth database (JSON)</label><input id="offlineArthImport" type="file" accept=".json,application/json"></div><button id="offlineLegacyArth" type="button">↓ Install existing English Arth</button><p id="offlineArthStatus" class="small" aria-live="polite">Bundled Punjabi and English Arth where available. Install or import additional offline language packs here.</p><div id="sourceAvailability" class="small" aria-live="polite"></div><p id="offlineMessage" class="small" aria-live="polite">Public-domain Gurbani text from Open Granth (Shabad OS source). Download once online; then search and read offline. English meaning is available when included in source.</p></details></section></div>
 <div><section class="card" id="shabadCard"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Shabad · Choose a Line <span id="readingAngLabel" class="reading-ang-label" hidden></span></h2><button id="projectionSwitch" class="icon-btn projection-enabled" type="button" title="Projection ON — click to turn off" aria-label="Projection ON" aria-pressed="true">▣</button><button id="closeReading" class="icon-btn icon-danger" type="button" title="Close opened Shabad / Path" aria-label="Close opened Shabad / Path">✕</button><button id="historyToggle" class="icon-btn" type="button" aria-expanded="false" title="Recent Shabads History" aria-label="Recent Shabads History">☷</button></div><section class="card" id="historyCard" hidden><div class="row" style="justify-content:space-between"><strong>Recent Shabads</strong><button id="historyClose" type="button">✕</button></div><div id="historyList"></div></section><div class="row"><button id="mainLine" class="primary icon-btn" title="Go to Main Line" aria-label="Go to Main Line">⌂</button><span id="mainLabel" class="small">Main: —</span></div><p class="small">Tap any line to project; use ☆ to set that line as Main.</p><div id="readingNavigator" hidden><div class="small" id="readingKindLabel"></div><div id="sukhmaniNavigation" hidden class="row"><button id="prevSalok" class="icon-btn" title="Previous Salok" aria-label="Previous Salok">◀</button><input id="salokNumber" type="number" min="1" max="24" inputmode="numeric" placeholder="Salok 1–24" style="width:120px"><button id="openSalok" class="icon-btn" title="Open selected Salok" aria-label="Open selected Salok">↵</button><button id="nextSalok" class="icon-btn" title="Next Salok" aria-label="Next Salok">▶</button><span id="salokPosition" class="small"></span></div><div id="asaNavigation" class="row" style="flex-wrap:wrap" hidden><button id="prevPauri">Previous Chhakka</button><label>Chhakka <input id="pauriNumber" type="number" min="1" max="24" inputmode="numeric" value="1"></label><button id="openPauri">Open</button><button id="nextPauri">Next Chhakka</button><span id="pauriPosition"></span></div><div id="sehajNavigation" hidden><div class="row"><input id="angInput" type="number" min="1" max="1430" inputmode="numeric" placeholder="Custom Ang 1–1430" class="grow"><button id="angSearch" class="icon-btn" title="Open selected Ang" aria-label="Open selected Ang">↵</button><button id="prevAng" class="icon-btn" title="Previous Ang" aria-label="Previous Ang">◀</button><button id="nextAng" class="icon-btn" title="Next Ang" aria-label="Next Ang">▶</button></div></div></div><div id="lines" class="list"></div><div class="row"><button id="previous" class="icon-btn" type="button" title="Previous line" aria-label="Previous line">◀</button><button id="next" class="icon-btn" type="button" title="Next line" aria-label="Next line">▶</button><button id="previousShabad" class="icon-btn" type="button" title="Previous searched Shabad" aria-label="Previous searched Shabad">↶</button><button id="nextShabad" class="icon-btn" type="button" title="Next visited Shabad" aria-label="Next visited Shabad" disabled>↷</button><button id="pohNow" class="icon-btn" type="button" aria-pressed="false" title="Show Poh pamphlet now" aria-label="Show Poh pamphlet now">▤</button><button id="clear" class="icon-btn icon-danger" type="button" title="Clear projection" aria-label="Clear projection">⌫</button></div></section>
 <details class="card" id="fontCard"><summary>Defaults for new displays</summary><p class="small">For individual displays, open ⚙ Settings beside each device. Granth font changes also apply to selected Granth View screens.</p><label class="field">Gurbani size <span id="vsLabel">64</span> px<input type="range" id="vs" min="24" max="360" value="64"></label><label class="field">Hindi shabad size <span id="hsvLabel">64</span> px<input type="range" id="hsv" min="24" max="360" value="64"></label><label class="field">English shabad size <span id="esvLabel">64</span> px<input type="range" id="esv" min="24" max="360" value="64"></label><label class="field">English meaning size <span id="enLabel">28</span> px<input type="range" id="enSize" min="16" max="180" value="28"></label><label class="field">Punjabi meaning size <span id="paLabel">28</span> px<input type="range" id="paSize" min="16" max="180" value="28"></label><label class="field">Hindi meaning size <span id="hiLabel">28</span> px<input type="range" id="hiSize" min="16" max="180" value="28"></label><label class="field">Projection line spacing <span id="projectionSpacingLabel">135</span>%<input type="range" id="projectionSpacing" min="90" max="220" step="5" value="135"></label><h2>Projection display</h2><label><input type="checkbox" id="projectionFit" checked> Fit to Screen</label><label class="field">Pankti count <select id="projectionLines"><option value="1">1 ਪੰਕਤੀ</option><option value="2">2 ਪੰਕਤੀਆਂ</option><option value="3">3 ਪੰਕਤੀਆਂ</option></select></label><label><input type="checkbox" id="projectionLari"> ਲੜੀਵਾਰ (Larrivaar)</label><label><input type="checkbox" id="projectionFlow"> Continuous shabad lines</label><label><input type="checkbox" id="projectionPause"> Colour words before punctuation</label><h2>Granth View Settings</h2><label><input type="checkbox" id="bookLari"> ਲੜੀਵਾਰ (Larrivaar)</label><label><input type="checkbox" id="bookFlow"> Continuous shabad lines</label><label><input type="checkbox" id="bookPause"> Colour words before punctuation</label><label class="field">Book font <span id="bookSizeLabel">48</span> px<input type="range" id="bookSize" min="14" max="180" value="48"></label><label class="field">Granth line spacing <span id="bookSpacingLabel">160</span>%<input type="range" id="bookSpacing" min="90" max="220" step="5" value="160"></label><p class="small">Changes apply to selected Granth View screens and are saved.</p><label><input id="clock" type="checkbox"> Show clock (top left)</label><p class="small">Font size changes live. No Apply needed.</p><p id="status" class="muted">Ready.</p><p class="small">Last projected line remains on the display when controller disconnects. Reconnection needs the Projection tab to remain open and online.</p></details></div></main><footer class="gp-credit">Developed by Rajinder Singh · <a href="mailto:harjas.info@gmail.com">harjas.info@gmail.com</a> · 2026</footer><aside id="functionsMenu" hidden><div class="row" style="justify-content:space-between"><strong>Functions</strong><button id="closeMenu">✕</button></div><div id="menuOptions"><details id="cameraMenu"><summary>📹 Live Camera</summary>
  <p class="small"><span lang="pa">ਦੂਜੇ ਫੋਨ ’ਤੇ ਕੈਮਰਾ ਐਪ ਖੋਲ੍ਹੋ, ਕੈਮਰੇ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ ਅਤੇ ਉਸ ਦਾ ਪੰਜ ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ ਇੱਥੇ ਪਾਓ।</span><br><span lang="en">On another phone open <a href="camera.html" target="_blank" rel="noopener">Camera Phone</a>, enable camera permission and enter its 5-digit code here.</span></p>
@@ -411,29 +411,31 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#functionsMenu
 
 let pics=[];
 function picRender(){const b=$('picList');b.replaceChildren();pics.forEach((p,i)=>{const row=document.createElement('div');row.className='row';const im=new Image();im.src=p.src;im.style.cssText='width:42px;height:30px;object-fit:contain';const nm=document.createElement('span');nm.className='grow small';nm.textContent=p.name;const up=document.createElement('button'),dn=document.createElement('button'),del=document.createElement('button');up.textContent='↑';dn.textContent='↓';del.textContent='×';up.onclick=()=>{if(i>0){[pics[i-1],pics[i]]=[pics[i],pics[i-1]];picRender()}};dn.onclick=()=>{if(i+1<pics.length){[pics[i+1],pics[i]]=[pics[i],pics[i+1]];picRender()}};del.onclick=()=>{pics.splice(i,1);picRender()};row.append(im,nm,up,dn,del);b.append(row)})}
+const photoAcks=new WeakMap();
+let photoSendRun=0;
+function waitPhotoAck(conn,payload,ack){
+ const key=payload.batch+':'+ack;
+ let pending=photoAcks.get(conn);
+ if(!pending){pending=new Map();photoAcks.set(conn,pending)}
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{pending.delete(key);reject(Error('Screen did not acknowledge picture; update Projection app and check the connection'))},30000);
+  pending.set(key,ok=>{clearTimeout(timer);pending.delete(key);ok?resolve():reject(Error('Screen rejected picture'))});
+  if(!send(conn,payload)){clearTimeout(timer);pending.delete(key);reject(Error('Screen disconnected'))}
+ });
+}
+function acceptPhotoAck(conn,m){
+ if(typeof m.batch==='string'&&typeof m.ack==='string')photoAcks.get(conn)?.get(m.batch+':'+m.ack)?.(m.ok===true);
+}
 async function readPictureForController(file){
- if(!file.type.startsWith('image/'))throw Error('Select an image file');
- const url=URL.createObjectURL(file);
- try {
-  const img=await new Promise((resolve,reject)=>{
-   const photo=new Image();photo.onload=()=>resolve(photo);photo.onerror=()=>reject(new Error('Cannot decode image'));
-   photo.src=url;
-  });
-  const scale=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight));
-  const cv=document.createElement('canvas');
-  cv.width=Math.max(1,Math.round(img.naturalWidth*scale));
-  cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
-  const ctx=cv.getContext('2d',{alpha:false});
-  if(!ctx)throw Error('Canvas unavailable');
-  ctx.drawImage(img,0,0,cv.width,cv.height);
-  let quality=.62,src=cv.toDataURL('image/jpeg',quality);
-  while(src.length>70000&&quality>.26){quality=Math.max(.25,quality-.10);src=cv.toDataURL('image/jpeg',quality)}
-  if(src.length>125000)throw Error('Picture is too large; choose a smaller photo');
-  return{name:file.name.slice(0,70),src};
- }finally{URL.revokeObjectURL(url)}
+ if(!/^image\/(jpeg|png|webp|gif|avif|bmp|x-ms-bmp)$/i.test(file.type))throw Error('Choose a JPEG, PNG, WebP, GIF, AVIF or BMP picture');
+ if(file.size>12*1024*1024)throw Error('Original picture exceeds 12 MB');
+ if(pics.reduce((n,p)=>n+p.bytes,0)+file.size>60*1024*1024)throw Error('Slideshow exceeds 60 MB');
+ const src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Cannot read picture'));reader.readAsDataURL(file)});
+ await new Promise((resolve,reject)=>{const image=new Image();image.onload=resolve;image.onerror=()=>reject(Error('This picture format cannot be opened'));image.src=src});
+ return{name:file.name.slice(0,70),src,bytes:file.size};
 }
 $('picFiles').onchange=async e=>{
- const ff=Array.from(e.target.files||[]).slice(0,20);
+ const ff=Array.from(e.target.files||[]).slice(0,Math.max(0,20-pics.length));
  e.target.value='';
  if(!ff.length)return;
  status('Preparing '+ff.length+' picture(s)…');
@@ -446,8 +448,37 @@ $('picFiles').onchange=async e=>{
  if(added)status(added+' picture(s) ready. Tap Send Slideshow.');
 };
 $('picInterval').oninput=()=>$('picSeconds').textContent=$('picInterval').value;
-$('picSend').onclick=async()=>{if(!pics.length)return status('Select pictures first');const ids=[...selected].filter(id=>!['book','obs'].includes(known[id]?.kind)&&connections.get(id)?.open);if(!ids.length)return status('Select online Projection first');const batch=String(Date.now());for(const id of ids)send(connections.get(id),{type:'photo-start',token:myToken,batch,total:pics.length,fade:$('picFade').checked,seconds:+$('picInterval').value});for(let i=0;i<pics.length;i++){for(const id of ids)send(connections.get(id),{type:'photo-add',token:myToken,batch,index:i,photo:pics[i]});await new Promise(r=>setTimeout(r,180))}for(const id of ids)send(connections.get(id),{type:'photo-play',token:myToken,batch});status('Slideshow sent to '+ids.length+' screen(s)')};
-$('picStop').onclick=()=>{for(const id of selected)if(!['book','obs'].includes(known[id]?.kind))send(connections.get(id),{type:'photo-stop',token:myToken});status('Pictures closed')};
+$('picSend').onclick=async()=>{
+ if(!pics.length)return status('Select pictures first');
+ const targets=[...selected].filter(id=>!['book','obs'].includes(known[id]?.kind)&&preferredView(id)!=='book'&&connections.get(id)?.open&&authorizedDisplays.has(connections.get(id)));
+ if(!targets.length)return status('Select online Projection first');
+ const run=++photoSendRun,batch=String(Date.now())+'-'+Math.random().toString(36).slice(2,8),items=pics.slice();
+ $('picSend').disabled=true;
+ const transfer=async id=>{
+  const conn=connections.get(id),base={token:myToken,batch};
+  const check=()=>{if(run!==photoSendRun||!conn.open)throw Error('Picture transfer stopped')};
+  const ack=(payload,key)=>{check();return waitPhotoAck(conn,{...base,...payload},key)};
+  try{
+   await ack({type:'photo-start',total:items.length,fade:$('picFade').checked,seconds:+$('picInterval').value,original:true},'start');
+   for(let index=0;index<items.length;index++){
+    const photo=items[index],chunkSize=conn.relay?240000:conn.nearby?18000:48000,total=Math.ceil(photo.src.length/chunkSize);
+    await ack({type:'photo-begin',index,name:photo.name,total,length:photo.src.length},'begin-'+index);
+    for(let i=0;i<total;i++){
+     check();
+     const confirm=(i%6===5||i===total-1),payload={...base,type:'photo-chunk',index,part:i,data:photo.src.slice(i*chunkSize,(i+1)*chunkSize),confirm};
+     if(confirm)await waitPhotoAck(conn,payload,'chunk-'+index+'-'+i);
+     else if(!send(conn,payload))throw Error('Screen disconnected');
+    }
+    await ack({type:'photo-end',index},'end-'+index);
+    status('Original quality: '+(index+1)+'/'+items.length+' sent to '+(known[id]?.name||id));
+   }
+   await ack({type:'photo-play'},'play');return {ok:true};
+  }catch(error){send(conn,{...base,type:'photo-stop'});return {ok:false,error:error.message}}
+ };
+ try{const finished=await Promise.all(targets.map(transfer));if(run===photoSendRun)status(finished.filter(x=>x.ok).length+' / '+targets.length+' screen(s) received original quality pictures. '+(finished.find(x=>!x.ok)?.error||''));}
+ finally{if(run===photoSendRun)$('picSend').disabled=false}
+};
+$('picStop').onclick=()=>{photoSendRun++;$('picSend').disabled=false;for(const id of selected)if(!['book','obs'].includes(known[id]?.kind))send(connections.get(id),{type:'photo-stop',token:myToken});status('Pictures closed')};
 function sendSahibzaadeCommand(action){
  let count=0;
  for(const id of selected){
@@ -765,7 +796,7 @@ function setupConn(conn,key,codeValue){
   if(connections.get(key)===conn)connections.delete(key);
   conn.close();renderDevices();
  },30000);
-conn.on('data',m=>{if(!m||typeof m!=='object')return;health.set(conn,Date.now());if(m.type==='camera-display-ready'){
+conn.on('data',m=>{if(!m||typeof m!=='object')return;health.set(conn,Date.now());if(m.type==='photo-ack'){if(authorizedDisplays.has(conn)&&m.token===myToken)acceptPhotoAck(conn,m);return}if(m.type==='camera-display-ready'){
  const route=activeCameraRoutes.get(String(m.code||''));
  if(authorizedDisplays.has(conn)&&connections.get(key)===conn&&route&&route.deviceId===key&&route.camera===String(m.cameraCode||'')){
   route.ready=true;
@@ -2812,12 +2843,7 @@ function renderLines(){
 }
 
 const offlineArthSeen=new WeakSet();
-$('offlineArthImport').onchange=async event=>{
- const input=event.target,file=input.files[0],notice=$('offlineArthStatus');
- if(!file)return;
- try{
-  notice.textContent='Validating Arth database…';
-  const pack=JSON.parse(await file.text());
+async function importArthPack(pack){
   if(pack.schema!=='gurbani-arth-v1'||typeof pack.citation!=='string'||!pack.citation.trim()||!Array.isArray(pack.rows)||!pack.rows.length)throw Error('Invalid Arth pack');
   const rows=new Map();
   for(const row of pack.rows){
@@ -2845,10 +2871,32 @@ $('offlineArthImport').onchange=async event=>{
    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error('Conflicting original verse text'));tx.onerror=()=>reject(tx.error);
   });
   for(const row of lines)offlineArthSeen.delete(row);
-  notice.textContent='Offline Arth saved: '+rows.size.toLocaleString()+' verse IDs · '+pack.citation;
-  if(active>=0)void ensureArth(active);
- }catch(error){notice.textContent='Arth import failed: '+error.message}
- finally{input.value=''}
+  return rows.size;
+}
+$('offlineArthImport').onchange=async event=>{
+ const input=event.target,file=input.files[0],notice=$('offlineArthStatus');if(!file)return;
+ try{notice.textContent='Validating Arth database…';const pack=JSON.parse(await file.text()),count=await importArthPack(pack);notice.textContent='Offline Arth saved: '+count.toLocaleString()+' verse IDs · '+pack.citation;if(active>=0)void ensureArth(active)}
+ catch(error){notice.textContent='Arth import failed: '+error.message}finally{input.value=''}
+};
+$('offlineLegacyArth').onclick=async()=>{
+ const button=$('offlineLegacyArth'),notice=$('offlineArthStatus');button.disabled=true;
+ try{
+  const root='data/offline-arth/';
+  const response=await fetch(root+'manifest.json',{cache:'no-cache'});if(!response.ok)throw Error('Database manifest unavailable');
+  const manifest=await response.json();if(manifest.schema!=='gurbani-arth-chunks-v1'||!Array.isArray(manifest.parts))throw Error('Invalid database manifest');
+  let count=0;
+  for(const part of manifest.parts){
+   if(!/^legacy-en-\d+\.json\.gz$/.test(part.path))throw Error('Invalid database part');
+   notice.textContent='Installing English Arth '+count.toLocaleString()+' / '+manifest.coverage.english.toLocaleString();
+   const response=await fetch(root+part.path);if(!response.ok)throw Error('Missing database part');
+   const bytes=await response.arrayBuffer(),digest=await crypto.subtle.digest('SHA-256',bytes);
+   if(bytes.byteLength!==part.bytes||Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')!==part.sha256)throw Error('Database checksum mismatch');
+   const rows=JSON.parse(typeof DecompressionStream==='undefined'?new TextDecoder().decode((await loadGzipFallback()).gunzipSync(new Uint8Array(bytes))):await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+   if(!Array.isArray(rows)||rows.length!==part.rows)throw Error('Incorrect database part length');
+   count+=await importArthPack({schema:'gurbani-arth-v1',citation:manifest.citation,rows});
+  }
+  notice.textContent='English Arth ready offline: '+count.toLocaleString()+' verse IDs';if(active>=0)void ensureArth(active);
+ }catch(error){notice.textContent='English Arth install failed: '+error.message}finally{button.disabled=false}
 };
 async function applyOfflineArth(rows){
  const pending=rows.filter(row=>!offlineArthSeen.has(row)&&typeof row.verseId==='string');
@@ -2908,7 +2956,7 @@ async function ensureArth(index){
  if(offlineChanged&&lines[active]===selectedRow){show(active,false);return}
  let changed=false;
  await Promise.all(rows.map(async row=>{
-  if(arthAttempts.has(row)||navigator.onLine===false)return;
+  if(arthAttempts.has(row))return;
   const ang=getAng(row),source=sourceLabelForLine(row,index,ang)?.code;
   if(source!=='SGGS'||!ang||ang>1430||['punjabi','english','hindi'].every(lang=>meaning(row,lang)))return;
   arthAttempts.add(row);

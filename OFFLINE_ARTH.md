@@ -1,32 +1,34 @@
 # Offline Arth
+The original user-uploaded archive `gurbani-searcher-master.zip` (2015) contains
+`resources/gurbani.db`, a 96,154-row SQLite database. Its Cargo package metadata
+declares MIT and identifies Gulshan Singh / gsingh93/libgurbani; the archive does
+not contain a separate translation-specific licence or identify the underlying
+translation authors. This is a user-supplied source, not a newly scraped BaniDB
+database. Do not assume that its package licence clears every underlying work or
+that non-commercial use automatically authorises redistribution.
 
-The primary text is still bundled from the pinned Shabad OS collections. The Android/Windows corpus builder additionally embeds Punjabi historical Faridkot Wala Teeka (original 1905–1906 publication) where an exact verse ID has an NKFT translation. Attribution: [Shabad OS database](https://github.com/shabados/shabados/blob/main/database/README.md), [Sikh Encyclopedia — Faridkot Tika](https://www.thesikhencyclopedia.com/sri-guru-granth-sahib-and-guru-gobind-singhs-bani/faridkot-tika/).
+The supplied database has 93,555 non-empty English translation rows and no
+separate Punjabi or Hindi meaning columns. Only 66,459 canonical verse IDs
+were matched by the conservative converter. It checks source, SGGS Ang where
+applicable, decoded original Gurbani text, and uniqueness of the English meaning.
+Unmatched/ambiguous text is left untranslated. See `data/offline-arth/manifest.json`
+for SHA-256, counts and source attribution.
 
-The Arth display switches remain off by default. Imported packs are saved in IndexedDB on the device, matched by both verse ID and original Gurbani text, and read offline before network fallback. The same import works for the Controller and the Searcher. It merges language fields with previous imports; no upload is made. It does not machine-translate missing verses.
+## Reproduce the legacy import from an authorised local copy
+```sh
+python scripts/import_legacy_arth.py gurbani.db data/bundled-gurbani english-arth.json
+```
+The native corpus build also includes the historical Punjabi Faridkot Teeka
+(55,369 SGGS verse IDs) via Shabad OS. The English pack is installed automatically
+as part of the native bundled corpus. On the web, select **Offline Library →
+Install existing English Arth** once. It validates chunk checksums and persists
+the imported data on the device. Both the manual and built-in packs match verse IDs
+and canonical text. All Arth switches remain off by default.
 
-## Coverage audit (upstream collection)
-Counts are unique verse IDs with a nonempty translation, not claims of verification or redistribution permission. Hindi is not present in this snapshot. Some SGGS headers/pankti subdivisions have no separate historical commentary.
-
-| Source | Unique verse IDs | Punjabi | English |
-|---|---:|---:|---:|
-| SGGS | 60,555 | 60,493 | 60,555 |
-| Dasam Granth | 67,758 | 67,720 | 33,704 |
-| Bhai Gurdas Ji Vaaran | 7,585 | 6,452 | 6,832 |
-| Kabit Savaiye | 2,761 | 2,753 | 2,759 |
-| Bhai Nand Lal (four collections) | 2,510 | 2,484 | 2,507 |
-| Ardas (source) | 17 | 0 | 17 |
-| Sarbloh Granth excerpt | 78 | 0 | 62 |
-
-The bundled NKFT source covers 55,369 SGGS verse IDs. Other modern translations are not automatically redistributed without source permission. BaniDB is subject to its own terms. Missing translations remain missing.
-
-## Importing more Arth
-
-Obtain permission for the specific source assets before distributing a pack. Using the same Shabad OS collections as the primary corpus:
-
+For further source assets from an authorised Shabad OS collection, run:
 ```sh
 python scripts/build_arth_pack.py /path/to/collections arth.json --assets NKFT
 ```
-
-For authorised additional sources, provide their comma-separated asset codes in preference order. The tool supports Punjabi, Hindi and English, preserves source names, and reports coverage. Only use packs you trust, with the same canonical verse IDs.
-
-Open Controller/Searcher → Offline Library → Import offline Arth database, and choose the JSON file. Turn on the desired Arth language. On devices with a bundled historical translation, the imported language takes precedence.
+The tool supports Punjabi, Hindi and English, preserves attribution and reports
+coverage. Use only datasets with appropriate permission. BaniDB has its own
+terms: https://www.banidb.com/tos/. Do not fabricate missing Arth.
