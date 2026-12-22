@@ -77,6 +77,7 @@ internal sealed class DesktopSession : ApplicationContext
     private Task<CoreWebView2Environment>? environment;
     private DesktopWindow? primary;
     private bool exiting;
+    private bool disposed;
     private readonly Dictionary<string, WindowPlacement> placements = new();
     internal bool TestPassed { get; private set; }
     internal string Assets { get; } = Path.Combine(AppContext.BaseDirectory, "web");
@@ -217,7 +218,7 @@ internal sealed class DesktopSession : ApplicationContext
     }
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { shutdown.Cancel(); shutdown.Dispose(); }
+        if (disposing && !disposed) { disposed = true; shutdown.Cancel(); shutdown.Dispose(); }
         base.Dispose(disposing);
     }
 }
@@ -420,11 +421,23 @@ internal sealed class DesktopWindow : Form
             {
                 if (!IsClosing) BeginInvoke(new Action(() => ShowError("The web view stopped unexpectedly. Click Retry to reopen this view.")));
             };
-            // These shortcuts also work when focus is inside the web content.
-            instance.KeyDown += (_, e) =>
+            core.WebMessageReceived += (_, e) =>
             {
-                if (HandleShortcut(e.KeyData)) { e.Handled = true; e.SuppressKeyPress = true; }
+                if (IsClosing || !LocalUri(e.Source)) return;
+                string command;
+                try { command = e.TryGetWebMessageAsString(); } catch { return; }
+                switch (command)
+                {
+                    case "gurbani-desktop-fullscreen": BeginInvoke(new Action(() => SetFullScreen(!fullScreen))); break;
+                    case "gurbani-desktop-escape": if (fullScreen) BeginInvoke(new Action(() => SetFullScreen(false))); break;
+                    case "gurbani-desktop-reload": BeginInvoke(new Action(() => _ = RecoverAsync())); break;
+                    case "gurbani-desktop-close": BeginInvoke(new Action(Close)); break;
+                }
             };
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(@"addEventListener('keydown',function(e){if(e.repeat)return;let c='';
+              if(e.key==='F11')c='fullscreen';else if(e.key==='Escape')c='escape';else if(e.ctrlKey&&!e.shiftKey&&e.key.toLowerCase()==='r')c='reload';else if(e.ctrlKey&&!e.shiftKey&&e.key.toLowerCase()==='w')c='close';
+              if(c){if(c!=='escape'){e.preventDefault();e.stopImmediatePropagation()}window.chrome.webview.postMessage('gurbani-desktop-'+c)}},true);");
+            if (IsClosing || IsDisposed || instance.IsDisposed) return;
             initialized.TrySetResult(core);
             if (navigate) core.Navigate(lastLocalUri ?? RoleUri());
         }

@@ -48,6 +48,7 @@ jobs:
           $exe = Join-Path $PWD "dist/Gurbani.exe"
           $p = Start-Process -FilePath $exe -ArgumentList "--self-test", ('"' + $result + '"') -PassThru
           if (-not $p.WaitForExit(165000)) { Stop-Process -Id $p.Id -Force; throw "Native smoke test timed out" }
+          Write-Host "Gurbani process exit code: $($p.ExitCode)"
           if (Test-Path $result) { Get-Content $result }
           if ($p.ExitCode -ne 0 -or -not (Test-Path $result) -or -not ((Get-Content $result -Raw).StartsWith("PASS:"))) { throw "Native window lifecycle smoke test failed" }
       - name: Build per-user Windows installer
