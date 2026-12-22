@@ -9,6 +9,7 @@ on:
       - '*.css'
       - 'assets/**'
       - 'data/**'
+      - 'scripts/build_android_gurbani.py'
       - '.github/workflows/build-windows.yml'
   workflow_dispatch:
 permissions:
@@ -16,6 +17,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -37,8 +39,32 @@ jobs:
           mkdir dist/web
           cp *.html *.js *.css *.json dist/web/
           cp -R assets data vendor dist/web/
+          cp windows/README.md dist/README.md
           test -s dist/web/data/bundled-gurbani/index.json
+      - name: Smoke test native window lifecycle
+        shell: pwsh
+        run: |
+          $result = Join-Path $env:RUNNER_TEMP "gurbani-native-smoke.txt"
+          $exe = Join-Path $PWD "dist/Gurbani.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList "--self-test", ('"' + $result + '"') -PassThru
+          if (-not $p.WaitForExit(165000)) { Stop-Process -Id $p.Id -Force; throw "Native smoke test timed out" }
+          if (Test-Path $result) { Get-Content $result }
+          if ($p.ExitCode -ne 0 -or -not (Test-Path $result) -or -not ((Get-Content $result -Raw).StartsWith("PASS:"))) { throw "Native window lifecycle smoke test failed" }
+      - name: Build per-user Windows installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "windows/Gurbani.iss"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path "setup/Gurbani-Setup-x64.exe")) { throw "Installer compilation failed" }
       - uses: actions/upload-artifact@v4
         with:
           name: Gurbani-Windows-x64
           path: dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gurbani-Windows-Setup-x64
+          path: setup/Gurbani-Setup-x64.exe

@@ -6,6 +6,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ApplicationIcon>controller.ico</ApplicationIcon>
+    <Version>2026.12.23.1</Version>
+    <AssemblyVersion>2026.12.23.1</AssemblyVersion>
+    <FileVersion>2026.12.23.1</FileVersion>
+    <Product>Gurbani Search</Product>
+    <Company>Games Planet</Company>
+    <Description>Offline Gurbani Search and Projection Suite</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
