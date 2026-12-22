@@ -50,6 +50,14 @@ def export(collections, root):
         line = load("lines", identifier)
         return next(entry for entry in line["content"] if entry["type"] == "primary" and entry.get("lang", "pa") != "en")
 
+    def add_historical_arth(row, identifier):
+        # Original Faridkot Teeka (published 1905–1906), not modern commentary.
+        for entry in load("lines", identifier)["content"]:
+            if entry["type"] == "translation" and entry.get("language") == "pa" and "NKFT" in entry.get("assets", []) and isinstance(entry.get("data"), str) and entry["data"].strip():
+                row["translation"] = {"punjabi": entry["data"]}
+                row["arthSources"] = {"punjabi": "Faridkot Wala Teeka · Shabad OS"}
+                break
+
     for identifier, default in SOURCES.items():
         source, title = default
         pending = []
@@ -84,6 +92,7 @@ def export(collections, root):
                         raise ValueError(f"Missing primary text: {line_id}")
                     row = {"verse": {"unicode": text}, "verseId": line_id, "shabadId": group_id,
                            "source": {"name": title, "sourceId": source}}
+                    add_historical_arth(row, line_id)
                     if isinstance(content.get("page"), int):
                         row["pageNo"] = content["page"]
                     if line_id in bani_ids:
@@ -124,6 +133,7 @@ def export(collections, root):
                 row = source_rows.get(line_id)
                 if row is None:
                     row = {"verse": {"unicode": primary(line_id)["data"]}, "verseId": line_id}
+                    add_historical_arth(row, line_id)
                 rows.append(row)
         if not rows:
             raise ValueError(f"Empty reading: {path.stem}")
@@ -131,7 +141,7 @@ def export(collections, root):
         save(root, f"banis/{path.stem}.json", {"verses": rows, "sections": sections})
     save(root, "shabads.json", locations)
     save(root, "index.json", {"attribution": ATTRIBUTION, "pages": 1430, "sources": sources,
-                              "banis": compositions})
+                              "banis": compositions, "arthAttribution": "Faridkot Wala Teeka (historical commentary) · Shabad OS Database"})
     print(f"{dict(sources)}, {len(compositions)} Banis, 1430 Angs")
 
 
