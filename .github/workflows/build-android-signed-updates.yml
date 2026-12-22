@@ -1,0 +1,73 @@
+name: Build verified Android in-place updates
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require original signing identity
+        env:
+          KS_B64: ${{ secrets.GURBANI_KEYSTORE_BASE64 }}
+          STOREPASS: ${{ secrets.GURBANI_KEYSTORE_PASSWORD }}
+          KEYALIAS: ${{ secrets.GURBANI_KEY_ALIAS }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$STOREPASS" ] || [ -z "$KEYALIAS" ]; then
+            echo "::error::The original signing keystore, password and alias are required. No replacement key will be generated."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate bundled offline Gurbani
+        run: |
+          set -euo pipefail
+          upstream=d0f2ef368aed7337adb7eecd116cb87733aeb2c5
+          mkdir -p "$RUNNER_TEMP/shabados"
+          curl -fLsS --retry 3 "https://codeload.github.com/shabados/shabados/tar.gz/$upstream" |
+            tar -xz -C "$RUNNER_TEMP/shabados" --strip-components=1 --wildcards '*/database/collections/*'
+          python3 scripts/build_android_gurbani.py "$RUNNER_TEMP/shabados/database/collections" data/bundled-gurbani
+          node tests/test_peer_relay.cjs
+          node tests/test_projection_reading.cjs
+          node tests/test_original_photo.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+      - name: Build six release APKs
+        working-directory: android
+        run: gradle --no-daemon assembleControllerRelease assembleProjectionRelease assembleBookRelease assembleCameraRelease assembleSearcherRelease assembleSangatRelease
+      - name: Sign using original identity and verify each update against current installed release
+        env:
+          KS_B64: ${{ secrets.GURBANI_KEYSTORE_BASE64 }}
+          STOREPASS: ${{ secrets.GURBANI_KEYSTORE_PASSWORD }}
+          KEYPASS: ${{ secrets.GURBANI_KEY_PASSWORD }}
+          KEYALIAS: ${{ secrets.GURBANI_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ks="$(mktemp "$RUNNER_TEMP/gurbani-signing.XXXXXX")"
+          trap 'rm -f "$ks"' EXIT
+          printf '%s' "$KS_B64" | base64 -d > "$ks"
+          export KEYPASS="${KEYPASS:-$STOREPASS}"
+          export APK_KEYSTORE="$ks"
+          python3 scripts/sign_android_updates.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gurbani-Verified-Signed-Android-Updates
+          path: signed-updates/

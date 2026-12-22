@@ -13,6 +13,8 @@ on:
       - 'gurbani-peer-manager.js'
       - 'tests/test_peer_relay.cjs'
       - 'tests/test_projection_reading.cjs'
+      - 'tests/test_original_photo.cjs'
+      - 'data/offline-arth/**'
       - 'android/**'
       - 'scripts/build_android_gurbani.py'
       - 'scripts/export_shabados_offline.py'
@@ -60,7 +62,7 @@ jobs:
             tar -xz -C "$RUNNER_TEMP/shabados" --strip-components=1 --wildcards '*/database/collections/*'
           python3 scripts/build_android_gurbani.py "$RUNNER_TEMP/shabados/database/collections" data/bundled-gurbani
       - name: Check connection relay
-        run: node tests/test_peer_relay.cjs && node tests/test_projection_reading.cjs
+        run: node tests/test_peer_relay.cjs && node tests/test_projection_reading.cjs && node tests/test_original_photo.cjs
       - name: Check popup regressions
         run: node scripts/test-popup-regression.mjs
       - name: Check cross-app functions and Poh schedule
@@ -116,3 +118,4 @@ jobs:
         with:
           name: Android-APK-Signer
           path: /usr/local/lib/android/sdk/build-tools/35.0.0/lib/apksigner.jar
+
