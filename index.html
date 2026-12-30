@@ -236,7 +236,7 @@ html.display-picker body{background:#101827}
  <video id="desktopPreviewVideo" aria-label="Camera preview" autoplay muted playsinline hidden></video>
  <p id="desktopPreviewStatus" class="small" role="status"></p>
 </aside>
-<script src="gurbani-layout.js?v=20261278"></script><script src="gurbani-bundled-text.js?v=20261266"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-controller-group.js?v=20261270"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
+<script src="gurbani-layout.js?v=20261278"></script><script src="gurbani-text-edition.js?v=20261280"></script><script src="gurbani-bundled-text.js?v=20261280"></script><script src="gurbani-book-motion.js?v=20261227"></script><script src="gurbani-searcher-sync.js?v=20261133"></script><script src="gurbani-controller-group.js?v=20261270"></script><script src="gurbani-waheguru-wide.js"></script><script src="gurbani-desktop-preview.js?v=1"></script>
 <script src="gurbani-display-menu.js?v=20261217"></script><script src="sangat-control.js?v=2026120401"></script><script src="gurbani-updates.js?v=20261121" defer></script><script src="peerjs-1.5.5.min.js?v=20261118"></script><script src="gurbani-nearby.js?v=20261270"></script><script src="gurbani-peer-manager.js?v=20261278"></script><script src="gurbani-camera.js?v=20261252"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -281,9 +281,10 @@ put(isSearcher?'gb-searcher-code':'gb-controller-code',myCode);put('gb-controlle
 const status=s=>{if(isDisplayPicker){$('pickerStatus').textContent=s;return}$('status').textContent=s;$('pairStatus').textContent=s;if(isSearcher)$('searcherMessage').textContent=/^(Ready to connect|Connecting…)$/.test(s)?'':s};
 const extract=v=>typeof v==='string'?v:(v?.unicode||v?.gurmukhi||v?.text||v?.translation||'');
 const verses=obj=>Array.isArray(obj)?obj:obj?.verses||obj?.shabads||obj?.results||obj?.data?.results||obj?.data?.verses||obj?.shabad?.verses||obj?.data||[];
-function verse(x){return extract(x?.verse)||extract(x?.gurmukhi)||extract(x?.line)||extract(x?.unicode)||extract(x?.text)||''}
+function rawVerse(x){return extract(x?.verse)||extract(x?.gurmukhi)||extract(x?.line)||extract(x?.unicode)||extract(x?.text)||''}
+function verse(x){return window.GurbaniTextEdition?.text(rawVerse(x),x)??rawVerse(x)}
 function sid(x){return x?.shabadId||x?.shabadID||x?.shabad_id||x?.shabad?.id||x?.shabad?.shabadId||x?.id}
-function getScript(x,lang){if(lang==='gurmukhi')return verse(x);const t=x?.transliteration||x?.transliterations||{};if(lang==='hindi')return extract(t?.hindi||t?.devanagari||t?.hi)||'';return extract(t?.english||t?.roman||t?.en||t?.romanized)||''}
+function getScript(x,lang){if(lang==='gurmukhi')return verse(x);if(window.GurbaniTextEdition?.variant(rawVerse(x),x))return '';const t=x?.transliteration||x?.transliterations||{};if(lang==='hindi')return extract(t?.hindi||t?.devanagari||t?.hi)||'';return extract(t?.english||t?.roman||t?.en||t?.romanized)||''}
 function getText(x){return getScript(x,'gurmukhi')||getScript(x,'hindi')||getScript(x,'english')}
 function asMeaning(v){
  if(typeof v==='string')return v;
@@ -295,6 +296,7 @@ function asMeaning(v){
  return ''
 }
 function meaning(x,lang){
+ if(window.GurbaniTextEdition?.variant(rawVerse(x),x))return '';
  const t=x?.translation||x?.translations||{};
  const keys={english:['en','english','bdb','ms'],punjabi:['pu','pa','punjabi','ss','ft'],hindi:['hi','hindi','sts']};
  if(typeof t==='string')return lang==='english'?t:'';
@@ -1694,7 +1696,7 @@ async function prepareAngFirstLetterIndex(){
  if(offlineIndexedCount!==1430)return null;
  if(offlineIndexPromise)return offlineIndexPromise;
  offlineIndexPromise=(async()=>{
-  const saved=await offlineGet('fastIndex','SGGS-trigrams-v2').catch(()=>null);
+  const saved=await offlineGet('fastIndex','SGGS-trigrams-v3-edition').catch(()=>null);
   if(saved?.pages===1430&&saved?.gurmukhi&&saved?.roman)return saved;
   const angs=await offlineAllAngs(),gurmukhi=Object.create(null),roman=Object.create(null);
   function addTerms(target,txt,ang,i){
@@ -1710,7 +1712,7 @@ async function prepareAngFirstLetterIndex(){
    addTerms(gurmukhi,x.first,page.number,i);
    addTerms(roman,x.romanFirst,page.number,i)
   }
-  const entry={key:'SGGS-trigrams-v2',pages:1430,gurmukhi,roman};
+  const entry={key:'SGGS-trigrams-v3-edition',pages:1430,gurmukhi,roman};
   try{await offlineStore('fastIndex','readwrite',store=>store.put(entry))}catch(e){console.warn('Fast-index persistence unavailable',e)}
   return entry
  })().catch(e=>{offlineIndexPromise=null;throw e});
@@ -1746,10 +1748,11 @@ async function searchBundledSource(source,query,type,limit){
  const match=type==='7'?compact.replace(/w/g,'v'):compact;
  const found=[];
  for(const [text,reference,index] of await bundledText.search(source)){
-  const candidate=initial?(type==='7'?approximateRomanInitials(text):firstLetters(text)):normalizeOfflineText(text);
+  const reading=window.GurbaniTextEdition?.text(text,{source:{sourceId:source}})??text;
+  const candidate=initial?(type==='7'?approximateRomanInitials(reading):firstLetters(reading)):normalizeOfflineText(reading);
   if(!candidate.includes(match))continue;
   const item=source==='G'?{kind:'ang',ang:reference}:{kind:'corpus',key:reference,title:SOURCE_META[source].label};
-  found.push({...item,row:{verse:{unicode:text}},source,index});
+  found.push({...item,row:{verse:{unicode:reading}},source,index});
   if(found.length>=limit)break;
  }
  return found;

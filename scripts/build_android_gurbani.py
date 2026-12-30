@@ -8,6 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from export_shabados_offline import path_for, read_toml
+from primary_text_edition import apply, EDITION
 
 SOURCES = {
     "SGGS": ("G", "Sri Guru Granth Sahib Ji"),
@@ -118,6 +119,7 @@ def export(collections, root):
                            "source": {"name": title, "sourceId": source}}
                     add_historical_arth(row, line_id)
                     add_legacy_arth(row, line_id)
+                    apply(row)
                     if isinstance(content.get("page"), int):
                         row["pageNo"] = content["page"]
                     if line_id in bani_ids:
@@ -160,13 +162,14 @@ def export(collections, root):
                     row = {"verse": {"unicode": primary(line_id)["data"]}, "verseId": line_id}
                     add_historical_arth(row, line_id)
                     add_legacy_arth(row, line_id)
+                    apply(row)
                 rows.append(row)
         if not rows:
             raise ValueError(f"Empty reading: {path.stem}")
         compositions[path.stem] = doc["name"]
         save(root, f"banis/{path.stem}.json", {"verses": rows, "sections": sections})
     save(root, "shabads.json", locations)
-    save(root, "index.json", {"attribution": ATTRIBUTION, "pages": 1430, "sources": sources,
+    save(root, "index.json", {"attribution": ATTRIBUTION, "pages": 1430, "textEdition": EDITION, "sources": sources,
                               "banis": compositions, "arthAttribution": "Faridkot Wala Teeka (historical commentary) · Shabad OS Database; user-supplied gurbani-searcher SQLite (2015) English Arth"})
     print(f"{dict(sources)}, {len(compositions)} Banis, 1430 Angs")
 

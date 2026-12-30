@@ -10,6 +10,8 @@ on:
       - 'assets/**'
       - 'data/**'
       - 'scripts/build_android_gurbani.py'
+      - 'scripts/primary_text_edition.py'
+      - 'tests/test_text_edition.cjs'
       - '.github/workflows/build-windows.yml'
   workflow_dispatch:
 permissions:
@@ -35,6 +37,7 @@ jobs:
           curl -fLsS --retry 3 "https://codeload.github.com/shabados/shabados/tar.gz/$upstream" |
             tar -xz -C upstream --strip-components=1 --wildcards '*/database/collections/*'
           python scripts/build_android_gurbani.py upstream/database/collections data/bundled-gurbani
+          node tests/test_text_edition.cjs
           dotnet publish windows/Gurbani.csproj -c Release -r win-x64 --self-contained true -o dist
           mkdir dist/web
           cp *.html *.js *.css *.json dist/web/

@@ -17,6 +17,9 @@ on:
       - 'data/offline-arth/**'
       - 'android/**'
       - 'scripts/build_android_gurbani.py'
+      - 'scripts/primary_text_edition.py'
+      - 'gurbani-text-edition.js'
+      - 'tests/test_text_edition.cjs'
       - 'scripts/export_shabados_offline.py'
       - 'gurbani-bundled-text.js'
       - 'gurbani-layout.js'
@@ -28,6 +31,9 @@ on:
     paths:
       - 'android/**'
       - 'scripts/build_android_gurbani.py'
+      - 'scripts/primary_text_edition.py'
+      - 'gurbani-text-edition.js'
+      - 'tests/test_text_edition.cjs'
       - 'scripts/export_shabados_offline.py'
       - 'gurbani-bundled-text.js'
       - 'gurbani-layout.js'
@@ -61,6 +67,8 @@ jobs:
           curl -fLsS --retry 3 "https://codeload.github.com/shabados/shabados/tar.gz/$upstream" |
             tar -xz -C "$RUNNER_TEMP/shabados" --strip-components=1 --wildcards '*/database/collections/*'
           python3 scripts/build_android_gurbani.py "$RUNNER_TEMP/shabados/database/collections" data/bundled-gurbani
+      - name: Check scripture edition and index integrity
+        run: node tests/test_text_edition.cjs
       - name: Check connection relay
         run: node tests/test_peer_relay.cjs && node tests/test_projection_reading.cjs && node tests/test_original_photo.cjs
       - name: Check popup regressions

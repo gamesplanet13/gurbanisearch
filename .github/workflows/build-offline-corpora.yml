@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - "scripts/export_shabados_offline.py"
+      - "scripts/primary_text_edition.py"
+      - "gurbani-text-edition.js"
       - ".github/workflows/build-offline-corpora.yml"
 
 permissions:
@@ -25,9 +27,9 @@ jobs:
           persist-credentials: true
       - name: Obtain Shabad OS Unicode corpus
         run: |
-          git clone --depth=1 --filter=blob:none --sparse https://github.com/shabados/shabados.git /tmp/shabados
-          cd /tmp/shabados
-          git sparse-checkout set database/collections
+          mkdir -p /tmp/shabados
+          curl -fLsS --retry 3 https://codeload.github.com/shabados/shabados/tar.gz/d0f2ef368aed7337adb7eecd116cb87733aeb2c5 |
+            tar -xz -C /tmp/shabados --strip-components=1 --wildcards '*/database/collections/*'
       - name: Build and publish each source independently
         shell: bash
         run: |

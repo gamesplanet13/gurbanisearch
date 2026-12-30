@@ -19,6 +19,7 @@ SOURCES = {
     "N": "Bhai Nand Lal Ji - Ganj Nama",
 }
 CITATION = "Shabad OS Database, Unicode primary corpus, https://github.com/shabados/shabados/tree/main/database/collections; follow Shabad OS source bibliography."
+from primary_text_edition import apply, EDITION
 MAX_LINES = 850
 
 def read_toml(path: pathlib.Path) -> dict:
@@ -94,13 +95,14 @@ def main() -> int:
                         item={"verse":{"unicode":text},"source":{"sourceId":src,"name":SOURCES[src]},"shabadId":group_id,"verseId":line_id,"section":section_name}
                         if isinstance(primary.get("page"),int):item["pageNo"]=primary["page"]
                         # Preserve canonical primary scripture only; editorial translations have independent rights.
-                        group_lines.append(item)
+                        group_lines.append(apply(item))
                     if len(batch)+len(group_lines)>MAX_LINES:flush()
                     batch.extend(group_lines);count+=len(group_lines)
         flush()
         if not count or not parts:raise ValueError(f"Exported no lines for {src}")
         manifest["sources"][src]={"label":SOURCES[src],"lines":count,"parts":parts,"origin":source_ids}
     manifest["status"]="published"
+    manifest["textEdition"]=EDITION
     (output/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Export complete: {json.dumps({k:v['lines'] for k,v in manifest['sources'].items()})}")
     return 0
