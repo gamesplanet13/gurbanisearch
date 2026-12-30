@@ -2,7 +2,7 @@
   "format": "gamesplanet-gurbani-packs-v1",
   "sourceRepository": "https://github.com/shabados/shabados",
   "status": "published",
-  "generatedAt": "2026-12-30T18:34:26.177376+00:00",
+  "generatedAt": "2026-12-30T18:34:38.338131+00:00",
   "sources": {
     "D": {
       "label": "Sri Dasam Granth",
@@ -512,80 +512,80 @@
         {
           "path": "B/chunk-0001.json.gz",
           "lines": 843,
-          "bytes": 27415,
-          "sha256": "3146d4d0bc9dbe767c0a7422245bf9e106322c93178706028f46be2af37cde16"
+          "bytes": 26821,
+          "sha256": "0997afa0f943940d53e3a970d688ceeeaec6fff003c029b096c6ec1f325b09e3"
         },
         {
           "path": "B/chunk-0002.json.gz",
           "lines": 849,
-          "bytes": 27257,
-          "sha256": "a2b258ac829284d068a0fff5cf11eb60f5151fd01b44480bf38e143a85c28654"
+          "bytes": 26670,
+          "sha256": "eeef4fd72a40d0c7a7f7672abe2a24a5a96635778f8e122737a6a545c5d49485"
         },
         {
           "path": "B/chunk-0003.json.gz",
           "lines": 846,
-          "bytes": 26085,
-          "sha256": "a1df238d0f0ecf09fe9e11b37426addd2012eda6067eddf0c99ed7c4e6210c39"
+          "bytes": 25601,
+          "sha256": "3cbbaa4500102e7f3c33b4d0a48df2a6469eae005de8526a97f141c0228e9c47"
         },
         {
           "path": "B/chunk-0004.json.gz",
           "lines": 844,
-          "bytes": 25544,
-          "sha256": "36903446d5adbf980dcd3ad43fa559d2c9697a6f79005d98bc0c8cf10e69229b"
+          "bytes": 25103,
+          "sha256": "9d929c4401d452998bfd109049224dced31b1e0b7ece97003d31c55d3b6af388"
         },
         {
           "path": "B/chunk-0005.json.gz",
           "lines": 844,
-          "bytes": 22286,
-          "sha256": "a202cb7001f273a660ca180b19031558a65c2981d295d314ff7f84ba426304b9"
+          "bytes": 21908,
+          "sha256": "93908b11c442a41ec7386ee15830276485e32b5af5e4fb9c7a9edd6caf6daedd"
         },
         {
           "path": "B/chunk-0006.json.gz",
           "lines": 846,
-          "bytes": 26250,
-          "sha256": "3c3ae35b583e19b3b9930e77599ec1733cf4565d4f5324916b566afa102fe810"
+          "bytes": 25719,
+          "sha256": "52696525452f38185327cd2202a1982088078e790e086147b8d09b386e00066d"
         },
         {
           "path": "B/chunk-0007.json.gz",
           "lines": 843,
-          "bytes": 27275,
-          "sha256": "859ec7719521b6aeaef0f2731b119aa9c0a3982dd987273f400e61de4598b1df"
+          "bytes": 26713,
+          "sha256": "81c269fd9096c17940365cf533d9b6bdaeed0d8be8b14cd1e82b7d8bf979f49b"
         },
         {
           "path": "B/chunk-0008.json.gz",
           "lines": 848,
-          "bytes": 26623,
-          "sha256": "ff79a21885e8807a12c06b02c75e1c971c048435012a6daa822d1543299c5d41"
+          "bytes": 26123,
+          "sha256": "ca0ade28ae8ab617fd3376f7d13871fa7ca38c0379105f888cba494594c262e8"
         },
         {
           "path": "B/chunk-0009.json.gz",
           "lines": 846,
-          "bytes": 24927,
-          "sha256": "e1c668fe81d50e42eecc978fb470e1ecabc3d806f20ba1e28115ee285c7b6f69"
+          "bytes": 24469,
+          "sha256": "3c8b564c4210a5c801e0ef1560084a99e0795eef605d75992a497b34972d4a3c"
         },
         {
           "path": "B/chunk-0010.json.gz",
           "lines": 848,
-          "bytes": 34232,
-          "sha256": "7205aa39eaef09d071eb66af5eef8fdd9fe391eb15355c88263666fdb5a7ecfb"
+          "bytes": 33559,
+          "sha256": "5485eb0396e7ab0391a15d1e2f9562fc12d60eed083b7d1c0669d7514100554c"
         },
         {
           "path": "B/chunk-0011.json.gz",
           "lines": 849,
-          "bytes": 38739,
-          "sha256": "9c0202d6b0d87bbfd5a7ed3d859671608df5186a9d7d96bfc638d9fd1c706dd2"
+          "bytes": 38004,
+          "sha256": "ebc4174790a899a4c1feb16edb82d6a16f363a8164659f0982eb587d954446a5"
         },
         {
           "path": "B/chunk-0012.json.gz",
           "lines": 848,
-          "bytes": 40657,
-          "sha256": "b1e6de0514b613c89640b2ac439687f42ebaa1c183da164b3d5851045715f46b"
+          "bytes": 39905,
+          "sha256": "a2595cc4207a65b1f11ac74d429efd695b11a3addb07a6c4fd1ec63c02ec988c"
         },
         {
           "path": "B/chunk-0013.json.gz",
           "lines": 192,
-          "bytes": 10139,
-          "sha256": "be2bb104a3eb8dd95a2f19b3902d9e6bb9ff88b63b7e694843a07cf5c7eada62"
+          "bytes": 9968,
+          "sha256": "4457e33d3d888b46742a4048376abf6db70631615d8f56faf43ead7fcfe97ad3"
         }
       ],
       "origin": [
